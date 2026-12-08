@@ -1,0 +1,308 @@
+/* ================================
+   HERO — full-width white section
+   ================================ */
+.yp-hero-section {
+  width: 100%;
+  background-color: #ffffff;
+
+  min-height: 78vh;
+  display: flex;
+  align-items: center;
+
+  padding: 5rem 4rem;
+
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
+}
+
+/* ================================
+   INNER — split grid
+   ================================ */
+.yp-hero-inner {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 5rem;
+  align-items: center;
+
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+/* ================================
+   LEFT — sign-in column
+   ================================ */
+.yp-hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2.75rem;
+  max-width: 720px;
+}
+
+.yp-hero-heading {
+  margin: 0;
+  font-family: "Georgia", "Times New Roman", "Iowan Old Style", serif;
+  font-size: 6rem;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  color: #10202f;
+}
+
+/* ================================
+   ACTIONS — stacked buttons
+   ================================ */
+.yp-hero-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.yp-hero-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+
+  width: 100%;
+  padding: 1.6rem 2rem;
+
+  font-size: 1.85rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+
+  border-radius: 999px;
+  transition: background-color 0.2s ease, border-color 0.2s ease,
+    color 0.2s ease, transform 0.15s ease;
+}
+
+/* Google */
+.yp-hero-btn-google {
+  background-color: #ffffff;
+  color: #10202f;
+  border: 2.5px solid rgba(16, 32, 47, 0.2);
+}
+
+.yp-hero-btn-google:hover {
+  border-color: #10202f;
+  background-color: rgba(16, 32, 47, 0.03);
+  transform: translateY(-1px);
+}
+
+.yp-google-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 44px;
+  height: 44px;
+
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #ffffff;
+  background-color: #4285f4;
+  border-radius: 50%;
+}
+
+/* Email */
+.yp-hero-btn-email {
+  background-color: #10202f;
+  color: #ffffff;
+  border: 2.5px solid #10202f;
+}
+
+.yp-hero-btn-email:hover {
+  background-color: #4f8bc0;
+  border-color: #4f8bc0;
+  transform: translateY(-1px);
+}
+
+/* ================================
+   Legal — now clearly visible
+   ================================ */
+.yp-hero-legal {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.6;
+  color: #4a5a6a;
+  text-align: center;
+  max-width: 700px;
+  align-self: center;
+}
+
+.yp-hero-legal a {
+  color: #10202f;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(16, 32, 47, 0.3);
+  text-underline-offset: 3px;
+}
+
+.yp-hero-legal a:hover {
+  color: #4f8bc0;
+  text-decoration-color: #4f8bc0;
+}
+
+/* Join line — big & bold */
+.yp-hero-join {
+  margin: 0;
+  font-size: 1.85rem;
+  color: #33475b;
+  text-align: center;
+  align-self: center;
+}
+
+.yp-hero-join a {
+  color: #10202f;
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-color: rgba(16, 32, 47, 0.3);
+  text-underline-offset: 4px;
+  margin-left: 0.4rem;
+}
+
+.yp-hero-join a:hover {
+  color: #4f8bc0;
+  text-decoration-color: #4f8bc0;
+}
+
+/* ================================
+   RIGHT — vector image
+   ================================ */
+.yp-hero-visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.yp-hero-image {
+  width: 100%;
+  height: auto;
+  max-height: 700px;
+  object-fit: contain;
+  display: block;
+}
+
+/* ================================
+   RESPONSIVE
+   ================================ */
+@media (max-width: 1300px) {
+  .yp-hero-section {
+    padding: 4.5rem 3rem;
+    min-height: 72vh;
+  }
+
+  .yp-hero-heading {
+    font-size: 5rem;
+  }
+
+  .yp-hero-inner {
+    gap: 3.5rem;
+  }
+
+  .yp-hero-btn {
+    font-size: 1.6rem;
+    padding: 1.4rem 1.75rem;
+  }
+
+  .yp-hero-legal {
+    font-size: 1.3rem;
+  }
+
+  .yp-hero-join {
+    font-size: 1.6rem;
+  }
+}
+
+@media (max-width: 1000px) {
+  .yp-hero-section {
+    min-height: auto;
+    padding: 4rem 2rem;
+  }
+
+  .yp-hero-inner {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+
+  .yp-hero-copy {
+    max-width: 100%;
+    align-items: center;
+    text-align: center;
+    gap: 2.25rem;
+  }
+
+  .yp-hero-heading {
+    font-size: 4rem;
+  }
+
+  .yp-hero-actions {
+    width: 100%;
+    max-width: 560px;
+  }
+
+  .yp-hero-legal {
+    max-width: 560px;
+    font-size: 1.15rem;
+  }
+
+  .yp-hero-join {
+    font-size: 1.4rem;
+  }
+
+  .yp-hero-image {
+    max-height: 460px;
+  }
+}
+
+@media (max-width: 600px) {
+  .yp-hero-section {
+    padding: 3rem 1.5rem;
+  }
+
+  .yp-hero-heading {
+    font-size: 3rem;
+  }
+
+  .yp-hero-btn {
+    font-size: 1.3rem;
+    padding: 1.15rem 1.5rem;
+  }
+
+  .yp-google-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 1.15rem;
+  }
+
+  .yp-hero-legal {
+    font-size: 1rem;
+    line-height: 1.55;
+  }
+
+  .yp-hero-join {
+    font-size: 1.2rem;
+  }
+}
+
+@media (max-width: 400px) {
+  .yp-hero-heading {
+    font-size: 2.4rem;
+  }
+
+  .yp-hero-btn {
+    font-size: 1.1rem;
+    padding: 1rem 1.25rem;
+  }
+
+  .yp-hero-legal {
+    font-size: 0.92rem;
+  }
+
+  .yp-hero-join {
+    font-size: 1.05rem;
+  }
+}

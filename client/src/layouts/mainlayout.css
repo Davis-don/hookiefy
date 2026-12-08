@@ -1,0 +1,13 @@
+/* mainlayout.css */
+
+.overall-main-layout-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: #faf9f6;
+  color: #1a1a1a;
+  scroll-behavior: smooth;
+
+  /* ⚠️ NO overflow-y here — it breaks sticky/fixed header positioning.
+     Let the window scroll instead. */
+}

@@ -1,0 +1,204 @@
+/* ================================
+   PAGE WRAPPER
+   ================================ */
+.yp-discover-page {
+  width: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
+  color: #10202f;
+}
+
+.yp-discover-container {
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 0 3rem;
+}
+
+/* ================================
+   HERO
+   ================================ */
+.yp-discover-hero {
+  background-color: #ffffff;
+  padding: 6.5rem 0 4.5rem;
+}
+
+.yp-discover-title {
+  margin: 0;
+  font-family: "Georgia", "Times New Roman", "Iowan Old Style", serif;
+  font-size: 6rem;                    /* up from 5rem */
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 1.03;
+  color: #10202f;
+}
+
+.yp-discover-subtitle {
+  margin: 1.75rem 0 0;
+  font-size: 2.1rem;                  /* up from 1.75rem */
+  line-height: 1.5;
+  color: #4a5a6a;
+  max-width: 1000px;
+}
+
+/* ================================
+   SECTION BASE
+   ================================ */
+.yp-discover-section {
+  padding: 5.5rem 0;
+}
+
+.yp-bg-white {
+  background-color: #ffffff;
+}
+
+.yp-bg-soft {
+  background-color: #f4f7fa;
+}
+
+/* Headings */
+.yp-section-heading {
+  margin: 0;
+  font-family: "Georgia", "Times New Roman", "Iowan Old Style", serif;
+  font-size: 4rem;                    /* up from 3.2rem */
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  color: #10202f;
+}
+
+.yp-section-desc {
+  margin: 1.5rem 0 2.5rem;
+  font-size: 1.85rem;                 /* up from 1.45rem */
+  line-height: 1.55;
+  color: #4a5a6a;
+  max-width: 1000px;
+}
+
+/* ================================
+   CHIP GRID
+   ================================ */
+.yp-chip-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.yp-chip-grid li {
+  padding: 1.6rem 1.75rem;
+  font-size: 1.5rem;                  /* up from 1.25rem */
+  font-weight: 500;
+  color: #10202f;
+
+  background-color: #ffffff;
+  border: 1px solid rgba(16, 32, 47, 0.12);
+  border-radius: 14px;
+
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.15s ease,
+    box-shadow 0.2s ease;
+}
+
+.yp-chip-grid li:hover {
+  border-color: #4f8bc0;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(16, 32, 47, 0.08);
+}
+
+/* ================================
+   RESPONSIVE
+   ================================ */
+@media (max-width: 1200px) {
+  .yp-discover-container {
+    padding: 0 2.5rem;
+  }
+
+  .yp-discover-title {
+    font-size: 5rem;
+  }
+
+  .yp-discover-subtitle {
+    font-size: 1.75rem;
+  }
+
+  .yp-section-heading {
+    font-size: 3.25rem;
+  }
+
+  .yp-section-desc {
+    font-size: 1.55rem;
+  }
+
+  .yp-chip-grid {
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+
+  .yp-chip-grid li {
+    font-size: 1.3rem;
+  }
+}
+
+@media (max-width: 1024px) {
+  .yp-discover-container {
+    padding: 0 2rem;
+  }
+
+  .yp-discover-title {
+    font-size: 4rem;
+  }
+
+  .yp-discover-subtitle {
+    font-size: 1.5rem;
+  }
+
+  .yp-section-heading {
+    font-size: 2.75rem;
+  }
+
+  .yp-section-desc {
+    font-size: 1.35rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .yp-discover-container {
+    padding: 0 1.25rem;
+  }
+
+  .yp-discover-hero {
+    padding: 4rem 0 2.5rem;
+  }
+
+  .yp-discover-title {
+    font-size: 3rem;
+  }
+
+  .yp-discover-subtitle {
+    font-size: 1.25rem;
+  }
+
+  .yp-discover-section {
+    padding: 3.5rem 0;
+  }
+
+  .yp-section-heading {
+    font-size: 2.2rem;
+  }
+
+  .yp-section-desc {
+    font-size: 1.15rem;
+    margin: 1.1rem 0 1.85rem;
+  }
+
+  .yp-chip-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .yp-chip-grid li {
+    padding: 1.15rem 1.3rem;
+    font-size: 1.15rem;
+  }
+}
