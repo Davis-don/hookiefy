@@ -1,6 +1,9 @@
+import { useNavigate } from 'react-router-dom'
 import './homediscover.css'
 
 function Homediscover() {
+  const navigate = useNavigate()
+
   return (
     <div className="yp-discover-page">
       {/* ================================
@@ -26,21 +29,26 @@ function Homediscover() {
             <p className="yp-section-desc">
               Explore the industries, skills, and conversations shaping SMEs today.
             </p>
-            <button className="yp-show-all">Show all</button>
+            <button
+              className="yp-show-all"
+              onClick={() => navigate('/services')}
+            >
+              Show all
+            </button>
           </div>
 
           <div className="yp-split-col-right">
             <ul className="yp-chip-grid">
-              <li>Business Registration</li>
-              <li>Retail & E-commerce</li>
-              <li>Finance & Funding</li>
-              <li>Marketing</li>
-              <li>Customer Service</li>
-              <li>Operations</li>
-              <li>Technology</li>
-              <li>Leadership</li>
-              <li>Employment & Hiring</li>
-              <li>Supply Chain</li>
+              <li onClick={() => navigate('/services')}>Business Registration</li>
+              <li onClick={() => navigate('/services')}>Retail & E-commerce</li>
+              <li onClick={() => navigate('/services')}>Finance & Funding</li>
+              <li onClick={() => navigate('/services')}>Marketing</li>
+              <li onClick={() => navigate('/services')}>Customer Service</li>
+              <li onClick={() => navigate('/services')}>Operations</li>
+              <li onClick={() => navigate('/services')}>Technology</li>
+              <li onClick={() => navigate('/services')}>Leadership</li>
+              <li onClick={() => navigate('/services')}>Employment & Hiring</li>
+              <li onClick={() => navigate('/services')}>Supply Chain</li>
             </ul>
           </div>
         </div>
@@ -95,21 +103,26 @@ function Homediscover() {
               Whether you're hiring or looking for work, Youpata connects SMEs
               with skilled talent across Kenya and beyond.
             </p>
-            <button className="yp-show-all">Show more</button>
+            <button
+              className="yp-show-all"
+              onClick={() => navigate('/services')}
+            >
+              Show more
+            </button>
           </div>
 
           <div className="yp-split-col-right">
             <ul className="yp-chip-grid">
-              <li>Engineering</li>
-              <li>Business Development</li>
-              <li>Finance</li>
-              <li>Administrative</li>
-              <li>Retail Associate</li>
-              <li>Customer Service</li>
-              <li>Operations</li>
-              <li>Information Technology</li>
-              <li>Marketing</li>
-              <li>Human Resources</li>
+              <li onClick={() => navigate('/services')}>Engineering</li>
+              <li onClick={() => navigate('/services')}>Business Development</li>
+              <li onClick={() => navigate('/services')}>Finance</li>
+              <li onClick={() => navigate('/services')}>Administrative</li>
+              <li onClick={() => navigate('/services')}>Retail Associate</li>
+              <li onClick={() => navigate('/services')}>Customer Service</li>
+              <li onClick={() => navigate('/services')}>Operations</li>
+              <li onClick={() => navigate('/services')}>Information Technology</li>
+              <li onClick={() => navigate('/services')}>Marketing</li>
+              <li onClick={() => navigate('/services')}>Human Resources</li>
             </ul>
           </div>
         </div>
@@ -145,20 +158,25 @@ function Homediscover() {
               Connect with buyers who have first-hand experience to find the
               best products for your business.
             </p>
-            <button className="yp-show-all">Show all</button>
+            <button
+              className="yp-show-all"
+              onClick={() => navigate('/services')}
+            >
+              Show all
+            </button>
           </div>
 
           <div className="yp-split-col-right">
             <ul className="yp-chip-grid">
-              <li>E-Commerce Platforms</li>
-              <li>CRM Software</li>
-              <li>Human Resources Management Systems</li>
-              <li>Recruiting Software</li>
-              <li>Sales Intelligence Software</li>
-              <li>Project Management Software</li>
-              <li>Help Desk Software</li>
-              <li>Social Networking Software</li>
-              <li>Desktop Publishing Software</li>
+              <li onClick={() => navigate('/services')}>E-Commerce Platforms</li>
+              <li onClick={() => navigate('/services')}>CRM Software</li>
+              <li onClick={() => navigate('/services')}>Human Resources Management Systems</li>
+              <li onClick={() => navigate('/services')}>Recruiting Software</li>
+              <li onClick={() => navigate('/services')}>Sales Intelligence Software</li>
+              <li onClick={() => navigate('/services')}>Project Management Software</li>
+              <li onClick={() => navigate('/services')}>Help Desk Software</li>
+              <li onClick={() => navigate('/services')}>Social Networking Software</li>
+              <li onClick={() => navigate('/services')}>Desktop Publishing Software</li>
             </ul>
           </div>
         </div>
