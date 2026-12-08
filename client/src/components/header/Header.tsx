@@ -27,7 +27,7 @@ function Header() {
             <ul>
               <li onClick={() => navigate('/services')}>Our Services</li>
               <li onClick={() => navigate('/contact')}>Contact us</li>
-              <li onClick={() => navigate('/story')}>Our Story</li>
+              <li onClick={() => navigate('/about')}>About Us</li>
             </ul>
           </div>
 
