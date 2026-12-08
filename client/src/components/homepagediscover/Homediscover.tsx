@@ -3,120 +3,164 @@ import './homediscover.css'
 function Homediscover() {
   return (
     <div className="yp-discover-page">
-      {/* INTRO */}
+      {/* ================================
+          INTRO
+          ================================ */}
       <section className="yp-discover-hero">
         <div className="yp-discover-container">
           <h1 className="yp-discover-title">Explore top Youpata content</h1>
           <p className="yp-discover-subtitle">
-            Discover relevant businesses, expert insights, and opportunities —
-            curated by topic and in one place.
+            The platform where SMEs get discovered, connect with each other,
+            hire talent, and grow with AI-powered insights.
           </p>
         </div>
       </section>
 
-      {/* TOPICS */}
+      {/* ================================
+          TOPICS — title left, chips right
+          ================================ */}
       <section className="yp-discover-section yp-bg-soft">
+        <div className="yp-discover-container yp-split-row">
+          <div className="yp-split-col-left">
+            <h2 className="yp-section-heading">Browse by topic</h2>
+            <p className="yp-section-desc">
+              Explore the industries, skills, and conversations shaping SMEs today.
+            </p>
+            <button className="yp-show-all">Show all</button>
+          </div>
+
+          <div className="yp-split-col-right">
+            <ul className="yp-chip-grid">
+              <li>Business Registration</li>
+              <li>Retail & E-commerce</li>
+              <li>Finance & Funding</li>
+              <li>Marketing</li>
+              <li>Customer Service</li>
+              <li>Operations</li>
+              <li>Technology</li>
+              <li>Leadership</li>
+              <li>Employment & Hiring</li>
+              <li>Supply Chain</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* ================================
+          VISIBILITY
+          ================================ */}
+      <section className="yp-discover-section yp-bg-white">
         <div className="yp-discover-container">
-          <h2 className="yp-section-heading">Browse by topic</h2>
+          <h2 className="yp-section-heading">Get your business seen by the right people</h2>
           <p className="yp-section-desc">
-            Explore the industries, skills, and conversations shaping SMEs today.
+            List your business on Youpata and let customers, partners, and
+            suppliers find you — matched by need, location, and what you offer.
           </p>
 
-          <ul className="yp-chip-grid">
-            <li>Business Registration</li>
-            <li>Retail & E-commerce</li>
-            <li>Finance & Funding</li>
-            <li>Marketing</li>
-            <li>Customer Service</li>
-            <li>Operations</li>
-            <li>Technology</li>
-            <li>Leadership</li>
-            <li>Employment & Hiring</li>
-            <li>Supply Chain</li>
+          <ul className="yp-signal-list">
+            <li>Show up when buyers search your category</li>
+            <li>Reach people looking for exactly what you do</li>
+            <li>Build trust with a complete, verified profile</li>
           </ul>
         </div>
       </section>
 
-      {/* REGISTER BUSINESS */}
-      <section className="yp-discover-section yp-bg-white">
-        <div className="yp-discover-container">
-          <h2 className="yp-section-heading">Register your business on Youpata</h2>
-          <p className="yp-section-desc">
-            Create a free profile for your SME in minutes. Showcase what you
-            do, where you operate, and the products or services you offer —
-            then let customers and partners find you.
-          </p>
-        </div>
-      </section>
-
-      {/* CONNECT WITH CUSTOMERS */}
+      {/* ================================
+          B2B CONNECTIONS
+          ================================ */}
       <section className="yp-discover-section yp-bg-soft">
         <div className="yp-discover-container">
-          <h2 className="yp-section-heading">Connect with customers near you</h2>
+          <h2 className="yp-section-heading">Connect your business to other businesses</h2>
           <p className="yp-section-desc">
-            Reach buyers actively searching for what you offer. Publish your
-            catalogue, respond to enquiries, and build trust with reviews
-            from real customers.
-          </p>
-        </div>
-      </section>
-
-      {/* B2B */}
-      <section className="yp-discover-section yp-bg-white">
-        <div className="yp-discover-container">
-          <h2 className="yp-section-heading">Link your business to other businesses</h2>
-          <p className="yp-section-desc">
-            Find suppliers, distributors, and partners you can rely on.
-            Youpata helps SMEs build the B2B relationships that unlock
-            growth, better pricing, and new markets.
-          </p>
-        </div>
-      </section>
-
-      {/* EMPLOYMENT */}
-      <section className="yp-discover-section yp-bg-soft">
-        <div className="yp-discover-container">
-          <h2 className="yp-section-heading">Find the right people for your business</h2>
-          <p className="yp-section-desc">
-            Whether you're hiring or looking for work, Youpata connects SMEs
-            with skilled talent across Kenya and beyond.
+            Youpata links SMEs that need each other — a car seller to
+            mechanics, a caterer to event planners, a supplier to retailers.
           </p>
 
-          <ul className="yp-chip-grid">
-            <li>Engineering</li>
-            <li>Business Development</li>
-            <li>Finance</li>
-            <li>Administrative</li>
-            <li>Retail Associate</li>
-            <li>Customer Service</li>
-            <li>Operations</li>
-            <li>Information Technology</li>
-            <li>Marketing</li>
-            <li>Human Resources</li>
+          <ul className="yp-signal-list">
+            <li>Find suppliers and distributors you can trust</li>
+            <li>Build partnerships that open new markets</li>
+            <li>Get matched with businesses that need what you offer</li>
           </ul>
         </div>
       </section>
 
-      {/* SOFTWARE & TOOLS */}
+      {/* ================================
+          EMPLOYMENT — title left, chips right
+          ================================ */}
       <section className="yp-discover-section yp-bg-white">
+        <div className="yp-discover-container yp-split-row">
+          <div className="yp-split-col-left">
+            <h2 className="yp-section-heading">List opportunities and find the right people</h2>
+            <p className="yp-section-desc">
+              Whether you're hiring or looking for work, Youpata connects SMEs
+              with skilled talent across Kenya and beyond.
+            </p>
+            <button className="yp-show-all">Show more</button>
+          </div>
+
+          <div className="yp-split-col-right">
+            <ul className="yp-chip-grid">
+              <li>Engineering</li>
+              <li>Business Development</li>
+              <li>Finance</li>
+              <li>Administrative</li>
+              <li>Retail Associate</li>
+              <li>Customer Service</li>
+              <li>Operations</li>
+              <li>Information Technology</li>
+              <li>Marketing</li>
+              <li>Human Resources</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* ================================
+          AI INSIGHTS
+          ================================ */}
+      <section className="yp-discover-section yp-bg-soft">
         <div className="yp-discover-container">
-          <h2 className="yp-section-heading">Discover tools that grow your business</h2>
+          <h2 className="yp-section-heading">AI insights that help your business perform</h2>
           <p className="yp-section-desc">
-            Connect with vendors and buyers with first-hand experience — find
-            the software that fits your SME.
+            Youpata uses AI to surface the opportunities, trends, and
+            connections that matter most to your business.
           </p>
 
-          <ul className="yp-chip-grid">
-            <li>E-Commerce Platforms</li>
-            <li>CRM Software</li>
-            <li>HR Management</li>
-            <li>Recruiting Software</li>
-            <li>Sales Intelligence</li>
-            <li>Project Management</li>
-            <li>Help Desk Software</li>
-            <li>Accounting</li>
-            <li>Marketing Automation</li>
+          <ul className="yp-signal-list">
+            <li>Smart matches to the right customers and partners</li>
+            <li>Trends and insights tailored to your industry</li>
+            <li>Recommendations that help you grow faster</li>
           </ul>
+        </div>
+      </section>
+
+      {/* ================================
+          SOFTWARE & TOOLS — title left, chips right
+          ================================ */}
+      <section className="yp-discover-section yp-bg-white">
+        <div className="yp-discover-container yp-split-row">
+          <div className="yp-split-col-left">
+            <h2 className="yp-section-heading">Discover the best software tools</h2>
+            <p className="yp-section-desc">
+              Connect with buyers who have first-hand experience to find the
+              best products for your business.
+            </p>
+            <button className="yp-show-all">Show all</button>
+          </div>
+
+          <div className="yp-split-col-right">
+            <ul className="yp-chip-grid">
+              <li>E-Commerce Platforms</li>
+              <li>CRM Software</li>
+              <li>Human Resources Management Systems</li>
+              <li>Recruiting Software</li>
+              <li>Sales Intelligence Software</li>
+              <li>Project Management Software</li>
+              <li>Help Desk Software</li>
+              <li>Social Networking Software</li>
+              <li>Desktop Publishing Software</li>
+            </ul>
+          </div>
         </div>
       </section>
     </div>

@@ -26,7 +26,7 @@
 .yp-discover-title {
   margin: 0;
   font-family: "Georgia", "Times New Roman", "Iowan Old Style", serif;
-  font-size: 6rem;                    /* up from 5rem */
+  font-size: 6rem;
   font-weight: 400;
   letter-spacing: -0.04em;
   line-height: 1.03;
@@ -35,7 +35,7 @@
 
 .yp-discover-subtitle {
   margin: 1.75rem 0 0;
-  font-size: 2.1rem;                  /* up from 1.75rem */
+  font-size: 2.1rem;
   line-height: 1.5;
   color: #4a5a6a;
   max-width: 1000px;
@@ -60,7 +60,7 @@
 .yp-section-heading {
   margin: 0;
   font-family: "Georgia", "Times New Roman", "Iowan Old Style", serif;
-  font-size: 4rem;                    /* up from 3.2rem */
+  font-size: 4rem;
   font-weight: 400;
   letter-spacing: -0.03em;
   line-height: 1.12;
@@ -69,37 +69,86 @@
 
 .yp-section-desc {
   margin: 1.5rem 0 2.5rem;
-  font-size: 1.85rem;                 /* up from 1.45rem */
+  font-size: 1.85rem;
   line-height: 1.55;
   color: #4a5a6a;
   max-width: 1000px;
 }
 
 /* ================================
-   CHIP GRID
+   SPLIT ROW — title left, chips right
+   ================================ */
+.yp-split-row {
+  display: grid;
+  grid-template-columns: 1fr 1.6fr;
+  gap: 4rem;
+  align-items: start;
+}
+
+.yp-split-col-left {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.yp-split-col-left .yp-section-desc {
+  margin: 0;
+}
+
+.yp-split-col-right {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Show all button */
+.yp-show-all {
+  align-self: flex-start;
+  margin-top: 0.75rem;
+
+  padding: 0.75rem 1.5rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  font-family: inherit;
+  color: #10202f;
+
+  background-color: transparent;
+  border: 1.5px solid rgba(16, 32, 47, 0.25);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.yp-show-all:hover {
+  border-color: #10202f;
+  background-color: rgba(16, 32, 47, 0.04);
+}
+
+/* ================================
+   CHIP GRID — flexible rows, no fixed columns
    ================================ */
 .yp-chip-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
 .yp-chip-grid li {
-  padding: 1.6rem 1.75rem;
-  font-size: 1.5rem;                  /* up from 1.25rem */
+  padding: 1rem 1.5rem;
+  font-size: 1.25rem;
   font-weight: 500;
   color: #10202f;
 
   background-color: #ffffff;
   border: 1px solid rgba(16, 32, 47, 0.12);
-  border-radius: 14px;
+  border-radius: 999px;   /* fully rounded pill */
 
   cursor: pointer;
   transition: border-color 0.2s ease, transform 0.15s ease,
     box-shadow 0.2s ease;
+  white-space: nowrap;
 }
 
 .yp-chip-grid li:hover {
@@ -109,7 +158,39 @@
 }
 
 /* ================================
-   RESPONSIVE
+   SIGNAL LIST — short supporting points
+   ================================ */
+.yp-signal-list {
+  list-style: none;
+  margin: 1.75rem 0 0;
+  padding: 0;
+
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem 1.75rem;
+}
+
+.yp-signal-list li {
+  position: relative;
+  padding-left: 1.85rem;
+  font-size: 1.2rem;
+  line-height: 1.55;
+  color: #33475b;
+}
+
+.yp-signal-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.6em;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background-color: #4f8bc0;
+}
+
+/* ================================
+   RESPONSIVE — 1200px
    ================================ */
 @media (max-width: 1200px) {
   .yp-discover-container {
@@ -132,15 +213,19 @@
     font-size: 1.55rem;
   }
 
-  .yp-chip-grid {
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  .yp-chip-grid li {
+    font-size: 1.15rem;
+    padding: 0.9rem 1.35rem;
   }
 
-  .yp-chip-grid li {
-    font-size: 1.3rem;
+  .yp-split-row {
+    gap: 3rem;
   }
 }
 
+/* ================================
+   RESPONSIVE — 1024px
+   ================================ */
 @media (max-width: 1024px) {
   .yp-discover-container {
     padding: 0 2rem;
@@ -161,8 +246,24 @@
   .yp-section-desc {
     font-size: 1.35rem;
   }
+
+  .yp-split-row {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+
+  .yp-signal-list {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
+
+  .yp-signal-list li {
+    font-size: 1.1rem;
+  }
 }
 
+/* ================================
+   RESPONSIVE — 600px
+   ================================ */
 @media (max-width: 600px) {
   .yp-discover-container {
     padding: 0 1.25rem;
@@ -193,12 +294,36 @@
     margin: 1.1rem 0 1.85rem;
   }
 
+  .yp-split-col-left .yp-section-desc {
+    margin: 0;
+  }
+
+  .yp-show-all {
+    font-size: 1rem;
+    padding: 0.65rem 1.25rem;
+  }
+
   .yp-chip-grid {
-    grid-template-columns: 1fr;
+    gap: 0.75rem;
   }
 
   .yp-chip-grid li {
-    padding: 1.15rem 1.3rem;
-    font-size: 1.15rem;
+    padding: 0.85rem 1.15rem;
+    font-size: 1.05rem;
+  }
+
+  .yp-signal-list {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .yp-signal-list li {
+    font-size: 1rem;
+    padding-left: 1.6rem;
+  }
+
+  .yp-signal-list li::before {
+    width: 10px;
+    height: 10px;
   }
 }
