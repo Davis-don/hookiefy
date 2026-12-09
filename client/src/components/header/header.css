@@ -41,7 +41,7 @@
    ================================ */
 .brand_name_header h1 {
   margin: 0;
-  font-size: 3.5rem;                 /* larger brand */
+  font-size: 3.5rem;
   font-weight: 900;
   letter-spacing: -0.05em;
   color: #10202f;
@@ -77,7 +77,7 @@
 
 .sectional_areas_navs li {
   position: relative;
-  font-size: 1.6rem;                 /* larger nav links */
+  font-size: 1.6rem;
   font-weight: 500;
   color: #33475b;
   cursor: pointer;
@@ -106,7 +106,7 @@
 }
 
 /* ================================
-   CTA BUTTONS
+   CTA BUTTONS — larger and more prominent
    ================================ */
 .call_to_action_header_btns ul {
   display: flex;
@@ -114,14 +114,14 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  gap: 1.5rem;
+  gap: 1.75rem;
   align-items: center;
 }
 
 .call_to_action_header_btns .btn {
-  font-size: 1.45rem !important;     /* larger buttons */
+  font-size: 1.8rem !important;      /* ⬆ bumped from 1.45rem */
   font-weight: 600;
-  padding: 1rem 2.4rem;
+  padding: 1.25rem 3rem;             /* ⬆ taller + wider */
   border-radius: 999px;
   white-space: nowrap;
   transition: all 0.2s ease;
@@ -131,7 +131,7 @@
 /* Sign in — outline */
 .call_to_action_header_btns .btn-outline-primary {
   color: #10202f !important;
-  border: 2px solid #10202f !important;
+  border: 2.5px solid #10202f !important;
   background-color: transparent !important;
 }
 
@@ -144,13 +144,14 @@
 .call_to_action_header_btns li:last-child button {
   background-color: #10202f;
   color: #ffffff;
-  border: 2px solid #10202f;
-  font-size: 1.45rem;
+  border: 2.5px solid #10202f;
+  font-size: 1.8rem;                 /* ⬆ bumped from 1.45rem */
   font-weight: 600;
-  padding: 1rem 2.4rem;
+  padding: 1.25rem 3rem;             /* ⬆ taller + wider */
   border-radius: 999px;
   cursor: pointer;
   transition: all 0.2s ease;
+  font-family: inherit;
 }
 
 .call_to_action_header_btns li:last-child button:hover {
@@ -160,7 +161,7 @@
 }
 
 /* ================================
-   RESPONSIVE
+   RESPONSIVE — 1280px
    ================================ */
 @media (max-width: 1280px) {
   .brand_name_header h1 {
@@ -173,8 +174,8 @@
 
   .call_to_action_header_btns .btn,
   .call_to_action_header_btns li:last-child button {
-    font-size: 1.2rem !important;
-    padding: 0.85rem 1.9rem;
+    font-size: 1.5rem !important;
+    padding: 1.05rem 2.25rem;
   }
 
   .navigations_header_container {
@@ -186,6 +187,9 @@
   }
 }
 
+/* ================================
+   RESPONSIVE — 1024px
+   ================================ */
 @media (max-width: 1024px) {
   .overall-header-container {
     padding: 1.5rem 2rem;
@@ -201,11 +205,14 @@
 
   .call_to_action_header_btns .btn,
   .call_to_action_header_btns li:last-child button {
-    font-size: 1.05rem !important;
-    padding: 0.75rem 1.6rem;
+    font-size: 1.3rem !important;
+    padding: 0.95rem 1.9rem;
   }
 }
 
+/* ================================
+   RESPONSIVE — 900px (nav collapses, buttons stay prominent)
+   ================================ */
 @media (max-width: 900px) {
   .header-content {
     flex-wrap: wrap;
@@ -225,20 +232,33 @@
   .brand_name_header h1 {
     font-size: 2.2rem;
   }
+
+  .call_to_action_header_btns .btn,
+  .call_to_action_header_btns li:last-child button {
+    font-size: 1.25rem !important;
+    padding: 0.9rem 1.75rem;
+  }
 }
 
+/* ================================
+   RESPONSIVE — 520px (phone)
+   ================================ */
 @media (max-width: 520px) {
   .overall-header-container {
-    padding: 1rem 1.25rem;
+    padding: 1.1rem 1.25rem;
   }
 
   .brand_name_header h1 {
-    font-size: 1.9rem;
+    font-size: 2.1rem;
+  }
+
+  .call_to_action_header_btns ul {
+    gap: 0.75rem;
   }
 
   .call_to_action_header_btns .btn,
   .call_to_action_header_btns li:last-child button {
-    font-size: 1rem !important;
-    padding: 0.65rem 1.4rem;
+    font-size: 1.05rem !important;
+    padding: 0.7rem 1.15rem;
   }
 }
