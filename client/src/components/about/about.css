@@ -1,0 +1,614 @@
+/* ================================
+   PAGE WRAPPER
+   ================================ */
+.yp-about-page {
+  width: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
+  color: #10202f;
+}
+
+.yp-about-container {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 0 3rem;
+}
+
+/* ================================
+   HERO
+   ================================ */
+.yp-about-hero {
+  background-color: #ffffff;
+  padding: 7.5rem 0 5.5rem;
+  text-align: center;
+}
+
+.yp-about-eyebrow {
+  margin: 0 0 1.5rem;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #4f8bc0;
+}
+
+.yp-about-title {
+  margin: 0;
+  font-family: "Georgia", "Times New Roman", "Iowan Old Style", serif;
+  font-size: 7.5rem;
+  font-weight: 400;
+  letter-spacing: -0.04em;
+  line-height: 1.0;
+  color: #10202f;
+}
+
+.yp-about-lead {
+  margin: 2.5rem auto 0;
+  max-width: 1100px;
+  font-size: 2.4rem;
+  line-height: 1.5;
+  color: #4a5a6a;
+}
+
+/* ================================
+   SECTION BASE
+   ================================ */
+.yp-about-section {
+  padding: 7rem 0;
+}
+
+.yp-about-bg-soft {
+  background-color: #f4f7fa;
+}
+
+.yp-about-bg-white {
+  background-color: #ffffff;
+}
+
+.yp-about-heading {
+  margin: 0 0 2.5rem;
+  font-family: "Georgia", "Times New Roman", "Iowan Old Style", serif;
+  font-size: 5.25rem;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: #10202f;
+}
+
+.yp-about-text {
+  margin: 0 0 1.75rem;
+  font-size: 2.1rem;
+  line-height: 1.6;
+  color: #33475b;
+}
+
+.yp-about-text-wide {
+  max-width: 1200px;
+  margin-bottom: 4rem;
+}
+
+/* ================================
+   SPLIT — why youpata exists
+   ================================ */
+.yp-about-split {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 5.5rem;
+  align-items: start;
+}
+
+.yp-about-split-left {
+  display: flex;
+  flex-direction: column;
+}
+
+.yp-about-split-right {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.yp-about-stat-card {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+
+  padding: 2.75rem;
+  background-color: #ffffff;
+  border: 1px solid rgba(16, 32, 47, 0.1);
+  border-radius: 20px;
+  box-shadow: 0 4px 14px rgba(16, 32, 47, 0.04);
+}
+
+.yp-about-stat-number {
+  font-family: "Georgia", "Times New Roman", serif;
+  font-size: 4.5rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #4f8bc0;
+}
+
+.yp-about-stat-label {
+  font-size: 1.7rem;
+  line-height: 1.45;
+  color: #33475b;
+}
+
+/* ================================
+   AUDIENCES — who youpata serves
+   ================================ */
+.yp-about-audiences {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 2rem;
+}
+
+.yp-about-audience {
+  padding: 3rem;
+  background-color: #ffffff;
+  border: 1px solid rgba(16, 32, 47, 0.1);
+  border-radius: 20px;
+  transition: border-color 0.2s ease;
+}
+
+.yp-about-audience:hover {
+  border-color: #4f8bc0;
+}
+
+.yp-about-audience h4 {
+  margin: 0 0 1rem;
+  font-family: "Georgia", "Times New Roman", serif;
+  font-size: 2.25rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: #10202f;
+}
+
+.yp-about-audience p {
+  margin: 0;
+  font-size: 1.65rem;
+  line-height: 1.6;
+  color: #4a5a6a;
+}
+
+/* ================================
+   VISION
+   ================================ */
+.yp-about-vision {
+  text-align: center;
+}
+
+.yp-about-vision-quote {
+  margin: 1.5rem auto 2rem;
+  max-width: 1200px;
+  font-family: "Georgia", "Times New Roman", serif;
+  font-size: 3rem;
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.45;
+  color: #10202f;
+  letter-spacing: -0.015em;
+}
+
+.yp-about-vision-author {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: #4f8bc0;
+}
+
+/* ================================
+   CTA
+   ================================ */
+.yp-about-cta-section {
+  padding: 8rem 0;
+  background-color: #10202f;
+  color: #ffffff;
+}
+
+.yp-about-cta-inner {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.75rem;
+}
+
+.yp-about-cta-heading {
+  margin: 0;
+  font-family: "Georgia", "Times New Roman", serif;
+  font-size: 4.75rem;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: #ffffff;
+  max-width: 1100px;
+}
+
+.yp-about-cta-text {
+  margin: 0;
+  max-width: 1000px;
+  font-size: 2rem;
+  line-height: 1.55;
+  color: #b8c4d0;
+}
+
+.yp-about-cta-btn {
+  margin-top: 1.5rem;
+  padding: 1.5rem 3.5rem;
+  font-size: 1.85rem;
+  font-weight: 600;
+  font-family: inherit;
+  color: #10202f;
+  background-color: #ffffff;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.yp-about-cta-btn:hover {
+  background-color: #8fb8d9;
+  transform: translateY(-1px);
+}
+
+/* ================================
+   RESPONSIVE — 1400px
+   ================================ */
+@media (max-width: 1400px) {
+  .yp-about-container {
+    padding: 0 2.75rem;
+  }
+
+  .yp-about-title {
+    font-size: 6.25rem;
+  }
+
+  .yp-about-lead {
+    font-size: 2.1rem;
+  }
+
+  .yp-about-heading {
+    font-size: 4.5rem;
+  }
+
+  .yp-about-text {
+    font-size: 1.85rem;
+  }
+
+  .yp-about-stat-number {
+    font-size: 4rem;
+  }
+
+  .yp-about-stat-label {
+    font-size: 1.5rem;
+  }
+
+  .yp-about-audience h4 {
+    font-size: 2rem;
+  }
+
+  .yp-about-audience p {
+    font-size: 1.5rem;
+  }
+
+  .yp-about-vision-quote {
+    font-size: 2.65rem;
+  }
+
+  .yp-about-vision-author {
+    font-size: 1.55rem;
+  }
+
+  .yp-about-cta-heading {
+    font-size: 4.1rem;
+  }
+
+  .yp-about-cta-text {
+    font-size: 1.8rem;
+  }
+
+  .yp-about-cta-btn {
+    font-size: 1.65rem;
+    padding: 1.35rem 3rem;
+  }
+}
+
+/* ================================
+   RESPONSIVE — 1200px
+   ================================ */
+@media (max-width: 1200px) {
+  .yp-about-container {
+    padding: 0 2.5rem;
+  }
+
+  .yp-about-title {
+    font-size: 5.25rem;
+  }
+
+  .yp-about-lead {
+    font-size: 1.85rem;
+  }
+
+  .yp-about-heading {
+    font-size: 4rem;
+  }
+
+  .yp-about-text {
+    font-size: 1.65rem;
+  }
+
+  .yp-about-stat-number {
+    font-size: 3.5rem;
+  }
+
+  .yp-about-stat-label {
+    font-size: 1.35rem;
+  }
+
+  .yp-about-audience {
+    padding: 2.5rem;
+  }
+
+  .yp-about-audience h4 {
+    font-size: 1.85rem;
+  }
+
+  .yp-about-audience p {
+    font-size: 1.35rem;
+  }
+
+  .yp-about-vision-quote {
+    font-size: 2.4rem;
+  }
+
+  .yp-about-cta-heading {
+    font-size: 3.5rem;
+  }
+
+  .yp-about-cta-text {
+    font-size: 1.6rem;
+  }
+}
+
+/* ================================
+   RESPONSIVE — 1024px
+   ================================ */
+@media (max-width: 1024px) {
+  .yp-about-container {
+    padding: 0 2rem;
+  }
+
+  .yp-about-title {
+    font-size: 4.5rem;
+  }
+
+  .yp-about-lead {
+    font-size: 1.6rem;
+  }
+
+  .yp-about-heading {
+    font-size: 3.5rem;
+  }
+
+  .yp-about-text {
+    font-size: 1.5rem;
+  }
+
+  .yp-about-split {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+
+  .yp-about-stat-number {
+    font-size: 3.25rem;
+  }
+
+  .yp-about-stat-label {
+    font-size: 1.2rem;
+  }
+
+  .yp-about-vision-quote {
+    font-size: 2.1rem;
+  }
+
+  .yp-about-cta-heading {
+    font-size: 3rem;
+  }
+}
+
+/* ================================
+   RESPONSIVE — 768px
+   ================================ */
+@media (max-width: 768px) {
+  .yp-about-hero {
+    padding: 5.5rem 0 4rem;
+  }
+
+  .yp-about-eyebrow {
+    font-size: 1.3rem;
+  }
+
+  .yp-about-title {
+    font-size: 3.75rem;
+  }
+
+  .yp-about-lead {
+    font-size: 1.4rem;
+    margin-top: 1.75rem;
+  }
+
+  .yp-about-section {
+    padding: 5rem 0;
+  }
+
+  .yp-about-heading {
+    font-size: 3rem;
+    margin-bottom: 2rem;
+  }
+
+  .yp-about-text {
+    font-size: 1.35rem;
+  }
+
+  .yp-about-audiences {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .yp-about-vision-quote {
+    font-size: 1.75rem;
+  }
+
+  .yp-about-vision-author {
+    font-size: 1.3rem;
+  }
+
+  .yp-about-cta-section {
+    padding: 5.5rem 0;
+  }
+
+  .yp-about-cta-heading {
+    font-size: 2.5rem;
+  }
+
+  .yp-about-cta-text {
+    font-size: 1.35rem;
+  }
+
+  .yp-about-cta-btn {
+    font-size: 1.35rem;
+    padding: 1.15rem 2.5rem;
+  }
+}
+
+/* ================================
+   RESPONSIVE — 600px
+   ================================ */
+@media (max-width: 600px) {
+  .yp-about-container {
+    padding: 0 1.25rem;
+  }
+
+  .yp-about-hero {
+    padding: 4rem 0 2.75rem;
+  }
+
+  .yp-about-eyebrow {
+    font-size: 1.1rem;
+  }
+
+  .yp-about-title {
+    font-size: 3rem;
+  }
+
+  .yp-about-lead {
+    font-size: 1.25rem;
+    margin-top: 1.5rem;
+  }
+
+  .yp-about-section {
+    padding: 4rem 0;
+  }
+
+  .yp-about-heading {
+    font-size: 2.5rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .yp-about-text {
+    font-size: 1.2rem;
+  }
+
+  .yp-about-stat-card {
+    padding: 1.85rem;
+    gap: 1.35rem;
+  }
+
+  .yp-about-stat-number {
+    font-size: 2.75rem;
+  }
+
+  .yp-about-stat-label {
+    font-size: 1.15rem;
+  }
+
+  .yp-about-audience {
+    padding: 2rem 1.75rem;
+  }
+
+  .yp-about-audience h4 {
+    font-size: 1.65rem;
+  }
+
+  .yp-about-audience p {
+    font-size: 1.2rem;
+  }
+
+  .yp-about-vision-quote {
+    font-size: 1.6rem;
+  }
+
+  .yp-about-vision-author {
+    font-size: 1.2rem;
+  }
+
+  .yp-about-cta-section {
+    padding: 4.5rem 0;
+  }
+
+  .yp-about-cta-heading {
+    font-size: 2.1rem;
+  }
+
+  .yp-about-cta-text {
+    font-size: 1.15rem;
+  }
+
+  .yp-about-cta-btn {
+    font-size: 1.15rem;
+    padding: 1rem 2.25rem;
+  }
+}
+
+/* ================================
+   RESPONSIVE — 400px
+   ================================ */
+@media (max-width: 400px) {
+  .yp-about-title {
+    font-size: 2.5rem;
+  }
+
+  .yp-about-lead {
+    font-size: 1.1rem;
+  }
+
+  .yp-about-heading {
+    font-size: 2.1rem;
+  }
+
+  .yp-about-text {
+    font-size: 1.05rem;
+  }
+
+  .yp-about-audience h4 {
+    font-size: 1.4rem;
+  }
+
+  .yp-about-audience p {
+    font-size: 1.05rem;
+  }
+
+  .yp-about-vision-quote {
+    font-size: 1.35rem;
+  }
+
+  .yp-about-cta-heading {
+    font-size: 1.85rem;
+  }
+
+  .yp-about-cta-text {
+    font-size: 1.05rem;
+  }
+}
