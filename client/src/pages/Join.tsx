@@ -137,11 +137,7 @@ function Join() {
                 </button>
               </p>
 
-              {/* Business page help */}
-              <p className="join-business-line">
-                Looking to create a page for a business?{' '}
-                <a href="/help/business">Get help</a>
-              </p>
+            
             </div>
           </Reveal>
         </div>

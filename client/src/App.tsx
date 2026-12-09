@@ -12,6 +12,9 @@ import Homepage from './pages/Homepage';
 import Mainlayout from './layouts/Mainlayout';
 import Signin from './pages/Signin';
 import Join from './pages/Join';
+import Terms from './pages/Terms';
+import Privacy from './pages/Privacy';
+import Cookies from './pages/Cookies';
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
 
@@ -31,7 +34,10 @@ function App() {
       <Routes>
         <Route path="/" element={<Mainlayout><Homepage /></Mainlayout>} />
         <Route path="/signin" element={<Signin />} /> 
-        <Route path="/join" element={<Join />} />  
+        <Route path="/join" element={<Join />} /> 
+        <Route path="/terms" element={<Terms />} /> 
+        <Route path="/privacy" element={<Privacy />} />
+        <Route path="/cookies" element={<Cookies />} />
       </Routes>
     </Router>
    </div>
