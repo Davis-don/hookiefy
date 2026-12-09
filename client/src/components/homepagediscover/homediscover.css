@@ -287,11 +287,11 @@
   }
 
   .yp-discover-title {
-    font-size: 5rem;
+    font-size: 5.5rem;
   }
 
   .yp-discover-subtitle {
-    font-size: 2rem;
+    font-size: 2.25rem;
     margin-top: 1.5rem;
   }
 
@@ -300,41 +300,46 @@
   }
 
   .yp-section-heading {
-    font-size: 3.75rem;
+    font-size: 4rem;
   }
 
   .yp-section-desc {
-    font-size: 1.85rem;
-    margin: 1.35rem 0 2.25rem;
+    font-size: 2rem;
+    margin: 1.5rem 0 2.25rem;
   }
 
   .yp-show-all {
-    font-size: 1.5rem;
-    padding: 1.05rem 2rem;
+    font-size: 1.65rem;
+    padding: 1.15rem 2.25rem;
   }
 
   .yp-chip-grid {
-    gap: 1rem;
+    gap: 1.1rem;
   }
 
   .yp-chip-grid li {
-    font-size: 1.55rem;
-    padding: 1.25rem 1.85rem;
+    font-size: 1.7rem;
+    padding: 1.4rem 2rem;
   }
 
   .yp-signal-list {
     grid-template-columns: 1fr;
-    gap: 1rem;
+    gap: 1.1rem;
   }
 
   .yp-signal-list li {
-    font-size: 1.5rem;
-    padding-left: 2.1rem;
+    font-size: 1.65rem;
+    padding-left: 2.4rem;
+  }
+
+  .yp-signal-list li::before {
+    width: 15px;
+    height: 15px;
   }
 }
 
 /* ================================
-   RESPONSIVE — 600px  (PHONE — all fonts much larger)
+   RESPONSIVE — 600px  (PHONE — all fonts larger again)
    ================================ */
 @media (max-width: 600px) {
   .yp-discover-container {
@@ -346,12 +351,13 @@
   }
 
   .yp-discover-title {
-    font-size: 4.5rem;
+    font-size: 5rem;
   }
 
   .yp-discover-subtitle {
-    font-size: 2rem;
-    margin-top: 1.5rem;
+    font-size: 2.25rem;
+    margin-top: 1.6rem;
+    line-height: 1.55;
   }
 
   .yp-discover-section {
@@ -359,13 +365,14 @@
   }
 
   .yp-section-heading {
-    font-size: 3.5rem;
-    margin-bottom: 0;
+    font-size: 4rem;
+    line-height: 1.15;
   }
 
   .yp-section-desc {
-    font-size: 1.85rem;
-    margin: 1.35rem 0 2.25rem;
+    font-size: 2.1rem;
+    margin: 1.5rem 0 2.5rem;
+    line-height: 1.6;
   }
 
   .yp-split-col-left .yp-section-desc {
@@ -373,73 +380,74 @@
   }
 
   .yp-show-all {
-    font-size: 1.65rem;
-    padding: 1.15rem 2.25rem;
-    margin-top: 1rem;
+    font-size: 1.85rem;
+    padding: 1.3rem 2.5rem;
+    margin-top: 1.1rem;
   }
 
-  /* ⬇⬇ Chips — very readable on phone ⬇⬇ */
+  /* ⬇⬇ Chips — very large on phone ⬇⬇ */
   .yp-chip-grid {
-    gap: 1.1rem;
+    gap: 1.25rem;
   }
 
   .yp-chip-grid li {
-    padding: 1.35rem 2rem;
-    font-size: 1.75rem;
-    line-height: 1.3;
+    padding: 1.55rem 2.25rem;
+    font-size: 2rem;
+    line-height: 1.25;
   }
 
   /* ⬇⬇ Bullet lists — also large ⬇⬇ */
   .yp-signal-list {
     grid-template-columns: 1fr;
-    gap: 1.1rem;
-    margin-top: 2rem;
+    gap: 1.25rem;
+    margin-top: 2.25rem;
   }
 
   .yp-signal-list li {
-    font-size: 1.7rem;
+    font-size: 1.95rem;
     line-height: 1.55;
-    padding-left: 2.4rem;
+    padding-left: 2.75rem;
   }
 
   .yp-signal-list li::before {
-    width: 15px;
-    height: 15px;
+    width: 17px;
+    height: 17px;
+    top: 0.55em;
   }
 }
 
 /* ================================
-   RESPONSIVE — 400px  (SMALL PHONE — still readable)
+   RESPONSIVE — 400px  (SMALL PHONE — still large)
    ================================ */
 @media (max-width: 400px) {
   .yp-discover-title {
-    font-size: 3.5rem;
+    font-size: 4rem;
   }
 
   .yp-discover-subtitle {
-    font-size: 1.65rem;
+    font-size: 1.9rem;
   }
 
   .yp-section-heading {
-    font-size: 2.85rem;
+    font-size: 3.25rem;
   }
 
   .yp-section-desc {
-    font-size: 1.55rem;
+    font-size: 1.8rem;
   }
 
   .yp-show-all {
-    font-size: 1.4rem;
-    padding: 1rem 1.85rem;
+    font-size: 1.6rem;
+    padding: 1.15rem 2.15rem;
   }
 
   .yp-chip-grid li {
-    font-size: 1.5rem;
-    padding: 1.15rem 1.65rem;
+    font-size: 1.75rem;
+    padding: 1.35rem 1.95rem;
   }
 
   .yp-signal-list li {
-    font-size: 1.45rem;
-    padding-left: 2.1rem;
+    font-size: 1.7rem;
+    padding-left: 2.45rem;
   }
 }
