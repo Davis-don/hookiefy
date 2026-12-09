@@ -10,7 +10,7 @@ import {
 
 import Homepage from './pages/Homepage';
 import Mainlayout from './layouts/Mainlayout';
-import Aboutus from './pages/Aboutus';
+import Join from './pages/Join';
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
 
@@ -29,7 +29,7 @@ function App() {
       <ScrollToTop />
       <Routes>
         <Route path="/" element={<Mainlayout><Homepage /></Mainlayout>} />
-        <Route path="/about" element={<Mainlayout><Aboutus /></Mainlayout>} />
+        <Route path="/join" element={<Join />} />  
       </Routes>
     </Router>
    </div>

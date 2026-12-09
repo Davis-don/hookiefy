@@ -1,0 +1,521 @@
+/* ================================
+   PAGE WRAPPER
+   ================================ */
+.overall-join-page {
+  min-height: 100vh;
+  width: 100%;
+  background-color: #f7f4ec;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
+  color: #10202f;
+  padding-bottom: 4rem;
+}
+
+/* ================================
+   HEADER — brand only
+   ================================ */
+.header-join-container {
+  padding: 3rem 0 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding-left: 3rem;
+  padding-right: 3rem;
+}
+
+.header-join-container h1 {
+  margin: 0;
+  font-size: 3.5rem;
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  color: #10202f;
+  cursor: pointer;
+  line-height: 1;
+  transition: color 0.2s ease;
+}
+
+.header-join-container h1:hover {
+  color: #4f8bc0;
+}
+
+/* ================================
+   MAIN FORM AREA
+   ================================ */
+.join-form-container {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding: 1rem 1.5rem 0;
+}
+
+.actual-form-container-join {
+  width: 100%;
+  max-width: 500px;
+  display: flex;
+  flex-direction: column;
+}
+
+.join-heading {
+  margin: 0 0 2.25rem;
+  font-family: "Georgia", "Times New Roman", "Iowan Old Style", serif;
+  font-size: 4rem;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: #10202f;
+}
+
+/* ================================
+   FORM CARD
+   ================================ */
+.form_itself_join {
+  width: 100%;
+  background-color: #ffffff;
+  border: 1px solid rgba(16, 32, 47, 0.08);
+  border-radius: 16px;
+  box-shadow: 0 6px 24px rgba(16, 32, 47, 0.06);
+  padding: 2.5rem 2.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+/* ================================
+   FIELDS
+   ================================ */
+.join-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.join-field label {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #33475b;
+}
+
+.join-field input {
+  width: 100%;
+  padding: 1.15rem 1.25rem;
+  font-size: 1.5rem;
+  font-family: inherit;
+  color: #10202f;
+
+  background-color: #ffffff;
+  border: 1.5px solid rgba(16, 32, 47, 0.25);
+  border-radius: 8px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.join-field input::placeholder {
+  color: #8a9bac;
+}
+
+.join-field input:focus {
+  border-color: #10202f;
+  box-shadow: 0 0 0 4px rgba(16, 32, 47, 0.08);
+}
+
+/* Password + show/hide toggle */
+.join-password-wrap {
+  position: relative;
+  display: flex;
+}
+
+.join-password-wrap input {
+  padding-right: 6.5rem;
+}
+
+.join-show-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.85rem;
+  transform: translateY(-50%);
+
+  padding: 0.45rem 0.85rem;
+  font-size: 1.3rem;
+  font-weight: 600;
+  font-family: inherit;
+  color: #4f8bc0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background-color 0.2s ease;
+}
+
+.join-show-toggle:hover {
+  background-color: rgba(79, 139, 192, 0.08);
+}
+
+/* ================================
+   REMEMBER ME
+   ================================ */
+.join-remember {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 1.45rem;
+  color: #33475b;
+  cursor: pointer;
+  user-select: none;
+}
+
+.join-remember input[type="checkbox"] {
+  width: 26px;
+  height: 26px;
+  accent-color: #10202f;
+  cursor: pointer;
+}
+
+/* ================================
+   LEGAL TEXT
+   ================================ */
+.join-legal {
+  margin: 0.5rem 0 0;
+  font-size: 1.25rem;
+  line-height: 1.6;
+  color: #6b7b8c;
+  text-align: center;
+}
+
+.join-legal a {
+  color: #10202f;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(16, 32, 47, 0.3);
+  text-underline-offset: 2px;
+}
+
+.join-legal a:hover {
+  color: #4f8bc0;
+  text-decoration-color: #4f8bc0;
+}
+
+/* ================================
+   SUBMIT BUTTON
+   ================================ */
+.join-submit-btn {
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 1.25rem 1.5rem;
+
+  font-size: 1.75rem;
+  font-weight: 600;
+  font-family: inherit;
+  color: #ffffff;
+
+  background-color: #10202f;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.join-submit-btn:hover {
+  background-color: #4f8bc0;
+  transform: translateY(-1px);
+}
+
+/* ================================
+   DIVIDER
+   ================================ */
+.join-divider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0.5rem 0;
+}
+
+.join-divider::before,
+.join-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background-color: rgba(16, 32, 47, 0.1);
+}
+
+.join-divider span {
+  font-size: 1.3rem;
+  color: #6b7b8c;
+  font-weight: 500;
+}
+
+/* ================================
+   SIGN IN LINE
+   ================================ */
+.join-signin-line {
+  margin: 0;
+  text-align: center;
+  font-size: 1.5rem;
+  color: #33475b;
+}
+
+.join-signin-link {
+  padding: 0;
+  font-size: inherit;
+  font-weight: 700;
+  font-family: inherit;
+  color: #10202f;
+  background: none;
+  border: none;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: rgba(16, 32, 47, 0.3);
+  text-underline-offset: 2px;
+  transition: color 0.2s ease;
+}
+
+.join-signin-link:hover {
+  color: #4f8bc0;
+}
+
+/* ================================
+   BUSINESS HELP
+   ================================ */
+.join-business-line {
+  margin: 1rem 0 0;
+  text-align: center;
+  font-size: 1.25rem;
+  color: #6b7b8c;
+}
+
+.join-business-line a {
+  color: #10202f;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(16, 32, 47, 0.3);
+  text-underline-offset: 2px;
+}
+
+.join-business-line a:hover {
+  color: #4f8bc0;
+}
+
+/* ================================
+   RESPONSIVE — 900px
+   ================================ */
+@media (max-width: 900px) {
+  .header-join-container {
+    padding: 2.5rem 2rem 1.75rem;
+  }
+
+  .header-join-container h1 {
+    font-size: 3rem;
+  }
+
+  .join-heading {
+    font-size: 3.25rem;
+    margin-bottom: 2rem;
+  }
+
+  .form_itself_join {
+    padding: 2.25rem 2rem;
+  }
+
+  .join-field label {
+    font-size: 1.5rem;
+  }
+
+  .join-field input {
+    font-size: 1.5rem;
+  }
+
+  .join-remember {
+    font-size: 1.45rem;
+  }
+
+  .join-legal {
+    font-size: 1.25rem;
+  }
+
+  .join-submit-btn {
+    font-size: 1.7rem;
+  }
+
+  .join-signin-line {
+    font-size: 1.45rem;
+  }
+
+  .join-divider span {
+    font-size: 1.3rem;
+  }
+
+  .join-business-line {
+    font-size: 1.25rem;
+  }
+}
+
+/* ================================
+   RESPONSIVE — 600px (PHONE — form vertically centered + larger fonts)
+   ================================ */
+@media (max-width: 600px) {
+  .overall-join-page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    padding-bottom: 2rem;
+  }
+
+  .header-join-container {
+    padding: 1.75rem 1.25rem 1rem;
+    width: 100%;
+  }
+
+  .header-join-container h1 {
+    font-size: 3.25rem;
+  }
+
+  /* Fill remaining space and vertically center */
+  .join-form-container {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem 1.25rem 2rem;
+  }
+
+  .actual-form-container-join {
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .join-heading {
+    font-size: 3.25rem;
+    margin-bottom: 2rem;
+    text-align: center;
+    line-height: 1.15;
+  }
+
+  .form_itself_join {
+    padding: 2rem 1.75rem;
+    border-radius: 16px;
+    gap: 1.75rem;
+  }
+
+  /* ⬇⬇ All font sizes bumped up on phone ⬇⬇ */
+  .join-field label {
+    font-size: 1.65rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .join-field input {
+    font-size: 1.75rem;
+    padding: 1.15rem 1.25rem;
+  }
+
+  .join-show-toggle {
+    font-size: 1.5rem;
+    padding: 0.5rem 0.85rem;
+  }
+
+  .join-password-wrap input {
+    padding-right: 7rem;
+  }
+
+  .join-remember {
+    font-size: 1.65rem;
+    gap: 0.85rem;
+  }
+
+  .join-remember input[type="checkbox"] {
+    width: 30px;
+    height: 30px;
+  }
+
+  .join-legal {
+    font-size: 1.45rem;
+    line-height: 1.6;
+  }
+
+  .join-submit-btn {
+    font-size: 1.85rem;
+    padding: 1.35rem 1.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .join-divider {
+    margin: 0.75rem 0;
+  }
+
+  .join-divider span {
+    font-size: 1.5rem;
+  }
+
+  .join-signin-line {
+    font-size: 1.65rem;
+  }
+
+  .join-business-line {
+    font-size: 1.45rem;
+    margin-top: 1.25rem;
+  }
+}
+
+/* ================================
+   RESPONSIVE — 400px (SMALL PHONE — still large)
+   ================================ */
+@media (max-width: 400px) {
+  .header-join-container h1 {
+    font-size: 2.75rem;
+  }
+
+  .join-heading {
+    font-size: 2.75rem;
+  }
+
+  .form_itself_join {
+    padding: 1.75rem 1.35rem;
+    gap: 1.5rem;
+  }
+
+  .join-field label {
+    font-size: 1.45rem;
+  }
+
+  .join-field input {
+    font-size: 1.5rem;
+    padding: 1rem 1.1rem;
+  }
+
+  .join-show-toggle {
+    font-size: 1.3rem;
+    padding: 0.45rem 0.7rem;
+  }
+
+  .join-password-wrap input {
+    padding-right: 6rem;
+  }
+
+  .join-remember {
+    font-size: 1.45rem;
+    gap: 0.75rem;
+  }
+
+  .join-remember input[type="checkbox"] {
+    width: 26px;
+    height: 26px;
+  }
+
+  .join-legal {
+    font-size: 1.3rem;
+  }
+
+  .join-submit-btn {
+    font-size: 1.6rem;
+    padding: 1.2rem 1.3rem;
+  }
+
+  .join-divider span {
+    font-size: 1.35rem;
+  }
+
+  .join-signin-line {
+    font-size: 1.45rem;
+  }
+
+  .join-business-line {
+    font-size: 1.3rem;
+  }
+}
