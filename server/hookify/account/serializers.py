@@ -2,57 +2,30 @@
 
 import re
 
-from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
+from django.db import transaction
 
 from rest_framework import serializers
 
-from .models import Accounts
-
-
-User = get_user_model()
+from .models import Accounts, UserProfile
 
 
 # ============================================================
 # KENYAN PHONE VALIDATION
 # ============================================================
 
-# +254, then 9 digits starting with 7 or 1.
-# Examples: +254712345678, +254112345678
 KENYAN_PHONE_RE = re.compile(r"^\+254[71]\d{8}$")
 
 
 def validate_kenyan_phone(value):
-    """
-    Validate a Kenyan phone number in international format.
-
-    Rules:
-        - Must start with +254
-        - Exactly 9 digits after +254
-        - First digit after +254 must be 7 or 1
-
-    Cleaning applied before checking:
-        - Spaces, dashes and brackets are removed.
-        - A single leading 0 directly after +254 is stripped.
-          So "+2540712345678" becomes "+254712345678",
-          and "+2540112345678" becomes "+254112345678".
-
-    Blank input returns None (stored as NULL).
-    """
-
     if value is None:
         return value
 
-    # Normalise: remove spaces, dashes, brackets
     value = re.sub(r"[\s\-()]", "", value)
 
-    # Allow clearing the field
     if value == "":
         return None
 
-    # Strip a stray 0 directly after the country code.
-    # +2540712345678 -> +254712345678
-    # +2540112345678 -> +254112345678
     value = re.sub(r"^\+2540", "+254", value)
 
     if not KENYAN_PHONE_RE.match(value):
@@ -68,22 +41,14 @@ def validate_kenyan_phone(value):
 # EMAIL VALIDATION
 # ============================================================
 
-# Basic shape: local@domain.tld
 EMAIL_SHAPE_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 
-# A reasonable set of real TLDs. Catches obvious junk while
-# accepting every real address in common use.
 COMMON_TLDS = {
-    # generic
     "com", "org", "net", "edu", "gov", "mil", "int", "info", "biz",
     "io", "co", "app", "dev", "ai", "me", "tv", "xyz", "online",
     "site", "store", "tech", "cloud", "email", "pro", "name",
-
-    # country codes — Africa / Kenya focus + common
     "ke", "tz", "ug", "rw", "bi", "et", "so", "ss", "sd", "eg",
     "za", "ng", "gh", "zm", "zw", "mw", "mz", "na", "bw",
-
-    # common others
     "uk", "us", "ca", "au", "nz", "de", "fr", "es", "it", "nl",
     "be", "ch", "at", "se", "no", "dk", "fi", "ie", "pt", "gr",
     "pl", "cz", "ro", "hu", "ru", "ua", "tr", "il", "ae", "sa",
@@ -91,7 +56,6 @@ COMMON_TLDS = {
     "id", "ph", "th", "vn", "hk", "tw",
 }
 
-# Common typo domains → correct domain.
 EMAIL_TYPO_DOMAINS = {
     "gmial.com":  "gmail.com",
     "gmai.com":   "gmail.com",
@@ -102,38 +66,30 @@ EMAIL_TYPO_DOMAINS = {
     "gnail.com":  "gmail.com",
     "gmaill.com": "gmail.com",
     "gmail.comm": "gmail.com",
-
     "yaho.com":   "yahoo.com",
     "yahooo.com": "yahoo.com",
     "yahoo.co":   "yahoo.com",
     "yahoo.con":  "yahoo.com",
     "yhaoo.com":  "yahoo.com",
-
     "hotmial.com": "hotmail.com",
     "hotmai.com":  "hotmail.com",
     "hotmail.co":  "hotmail.com",
     "hotmail.con": "hotmail.com",
     "homail.com":  "hotmail.com",
-
     "outlok.com":  "outlook.com",
     "outloo.com":  "outlook.com",
     "outlook.co":  "outlook.com",
     "outlook.con": "outlook.com",
     "outllok.com": "outlook.com",
-
     "iclod.com":   "icloud.com",
     "icloud.co":   "icloud.com",
     "icoud.com":   "icloud.com",
-
     "protonmai.com": "protonmail.com",
     "protonmal.com": "protonmail.com",
-
     "yandex.co":   "yandex.com",
     "yandex.con":  "yandex.com",
 }
 
-# Optional — throwaway inboxes. Delete this set (or the check)
-# if you'd rather allow them.
 DISPOSABLE_DOMAINS = {
     "mailinator.com",
     "10minutemail.com",
@@ -151,19 +107,6 @@ DISPOSABLE_DOMAINS = {
 
 
 def validate_email_address(value):
-    """
-    Validate an email address beyond a simple shape check.
-
-    Rules:
-        1. Shape: local@domain.tld  (basic regex)
-        2. Local part ≤ 64 chars, whole address ≤ 254 chars.
-        3. Domain must end in a known TLD.
-        4. Common typo domains are rejected with a suggestion.
-        5. Common disposable inboxes are rejected.
-
-    Returns the cleaned (lowercased, trimmed) address.
-    """
-
     if value is None:
         return value
 
@@ -172,11 +115,9 @@ def validate_email_address(value):
     if value == "":
         return value
 
-    # 1. Shape
     if not EMAIL_SHAPE_RE.match(value):
         raise serializers.ValidationError("Enter a valid email address.")
 
-    # 2. Length guards
     if len(value) > 254:
         raise serializers.ValidationError("Email address is too long.")
 
@@ -190,7 +131,6 @@ def validate_email_address(value):
             "The part before @ cannot exceed 64 characters."
         )
 
-    # 3. Known TLD
     if "." not in domain:
         raise serializers.ValidationError("Enter a valid email address.")
 
@@ -201,14 +141,12 @@ def validate_email_address(value):
             f"'.{tld}' is not a recognised email domain ending."
         )
 
-    # 4. Common typos
     if domain in EMAIL_TYPO_DOMAINS:
         suggestion = EMAIL_TYPO_DOMAINS[domain]
         raise serializers.ValidationError(
             f"Did you mean {local}@{suggestion}?"
         )
 
-    # 5. Disposable inboxes
     if domain in DISPOSABLE_DOMAINS:
         raise serializers.ValidationError(
             "Disposable email addresses are not allowed."
@@ -221,33 +159,13 @@ def validate_email_address(value):
 # PASSWORD VALIDATION
 # ============================================================
 
-# At least one uppercase letter
 PASSWORD_UPPER_RE = re.compile(r"[A-Z]")
-
-# At least one lowercase letter
 PASSWORD_LOWER_RE = re.compile(r"[a-z]")
-
-# At least one digit
 PASSWORD_DIGIT_RE = re.compile(r"\d")
-
-# At least one special character (anything that is NOT a letter or digit)
 PASSWORD_SPECIAL_RE = re.compile(r"[^A-Za-z0-9]")
 
 
 def validate_strong_password(value, user=None):
-    """
-    Enforce password policy:
-
-        - At least 8 characters.
-        - At least one UPPERCASE letter (A–Z).
-        - At least one lowercase letter (a–z).
-        - At least one digit (0–9).
-        - At least one special character
-          (anything that is not a letter or digit).
-
-    Also runs Django's built-in password validators.
-    """
-
     if not value:
         raise serializers.ValidationError("Password is required.")
 
@@ -277,7 +195,6 @@ def validate_strong_password(value, user=None):
             "(e.g. ! @ # $ % ^ & *)."
         )
 
-    # Django's built-in checks (too common, too similar to email, etc.)
     validate_password(value, user=user)
 
     return value
@@ -289,40 +206,71 @@ def validate_strong_password(value, user=None):
 
 class UserSerializer(serializers.ModelSerializer):
     """
-    Read-only serializer for returning user information through the API.
+    Read-only serializer for returning user information.
 
-    Used for:
-      - login / register responses
-      - GET /account/me/
-      - the "user" object returned by /account/profile/
+    Merges Accounts + UserProfile fields into one flat object.
     """
 
     full_name = serializers.ReadOnlyField()
-    has_profile_image = serializers.ReadOnlyField()
-    is_google_user = serializers.ReadOnlyField()
+
+    # ── From profile ──────────────────────────────────────────
+    role = serializers.CharField(
+        source="profile.role",
+        read_only=True,
+    )
+    phone_number = serializers.CharField(
+        source="profile.phone_number",
+        read_only=True,
+    )
+    bio = serializers.CharField(
+        source="profile.bio",
+        read_only=True,
+    )
+    location = serializers.CharField(
+        source="profile.location",
+        read_only=True,
+    )
+    profile_image_url = serializers.URLField(
+        source="profile.profile_image_url",
+        read_only=True,
+    )
+    profile_image_public_id = serializers.CharField(
+        source="profile.profile_image_public_id",
+        read_only=True,
+    )
+
+    # ── Google identity (from UserProfile) ────────────────────
+    auth_provider = serializers.CharField(
+        source="profile.auth_provider",
+        read_only=True,
+    )
+    is_google_user = serializers.BooleanField(
+        source="profile.is_google_user",
+        read_only=True,
+    )
 
     class Meta:
         model = Accounts
 
         fields = (
-            # identity
+            # identity (from Accounts)
             "id",
             "email",
             "first_name",
             "last_name",
             "full_name",
 
-            # profile
-            "gender",
+            # profile (from UserProfile)
+            "role",
             "phone_number",
+            "bio",
+            "location",
             "profile_image_url",
             "profile_image_public_id",
-
-            # account meta
-            "role",
             "auth_provider",
             "is_google_user",
-            "has_profile_image",
+
+            # account meta (from Accounts)
             "is_active",
             "date_joined",
             "last_login",
@@ -332,35 +280,42 @@ class UserSerializer(serializers.ModelSerializer):
 
 
 # ============================================================
-# CREATE USER
+# CREATE USER  —  password + password2 both required
 # ============================================================
 
 class CreateNewUserSerializer(serializers.ModelSerializer):
     """
-    Serializer used when creating a normal user account.
+    Serializer used when creating a user account.
 
-    Required: email, password, password2, first_name, last_name.
-    Optional: gender, phone_number.
+    The client provides:
+        - first_name, last_name, email
+        - password    (required)
+        - password2   (required)  ← confirm-password
+        - phone_number (optional)
 
-    Role and authentication provider are controlled by the server.
+    Server-controlled (client can never set these):
+        - role          → "individual" via post_save signal
+        - is_active     → True
+        - is_staff      → False
+        - is_superuser  → False
     """
 
     password = serializers.CharField(
         write_only=True,
-        min_length=8,
         style={"input_type": "password"},
+        error_messages={
+            "required": "Password is required.",
+            "blank": "Password is required.",
+        },
     )
 
     password2 = serializers.CharField(
         write_only=True,
         style={"input_type": "password"},
-    )
-
-    # Optional fields — the client may omit or send blank.
-    gender = serializers.CharField(
-        required=False,
-        allow_blank=True,
-        allow_null=True,
+        error_messages={
+            "required": "Please confirm your password.",
+            "blank": "Please confirm your password.",
+        },
     )
 
     phone_number = serializers.CharField(
@@ -378,29 +333,39 @@ class CreateNewUserSerializer(serializers.ModelSerializer):
             "password2",
             "first_name",
             "last_name",
-            "gender",
             "phone_number",
-            "role",
-            "auth_provider",
-        )
-
-        read_only_fields = (
-            "role",
-            "auth_provider",
         )
 
         extra_kwargs = {
-            "first_name": {"required": True, "allow_blank": False},
-            "last_name":  {"required": True, "allow_blank": False},
-            "email":      {"required": True, "allow_blank": False},
+            "first_name": {
+                "required": True,
+                "allow_blank": False,
+                "error_messages": {
+                    "required": "First name is required.",
+                    "blank": "First name is required.",
+                },
+            },
+            "last_name": {
+                "required": True,
+                "allow_blank": False,
+                "error_messages": {
+                    "required": "Last name is required.",
+                    "blank": "Last name is required.",
+                },
+            },
+            "email": {
+                "required": True,
+                "allow_blank": False,
+                "error_messages": {
+                    "required": "Email is required.",
+                    "blank": "Email is required.",
+                },
+            },
         }
 
-    def validate_email(self, value):
-        """
-        Full email validation: shape, TLD, typo, disposable.
-        Then check uniqueness.
-        """
+    # ── Field-level validation ────────────────────────────────
 
+    def validate_email(self, value):
         value = validate_email_address(value)
 
         if Accounts.objects.filter(email__iexact=value).exists():
@@ -410,88 +375,99 @@ class CreateNewUserSerializer(serializers.ModelSerializer):
 
         return value
 
+    def validate_password(self, value):
+        """Validate strength of the password field itself."""
+        return validate_strong_password(value, user=None)
+
     def validate_phone_number(self, value):
-        """
-        Optional — blank / None is allowed and normalised to None.
-        """
         if value in (None, ""):
             return None
-
         return validate_kenyan_phone(value)
 
-    def validate_gender(self, value):
-        """
-        Optional — blank / None is allowed and normalised to None.
-        If present, must be one of M / F / O.
-        """
-        if value in (None, ""):
-            return None
-
-        if value not in ("M", "F", "O"):
-            raise serializers.ValidationError(
-                "Gender must be one of: M, F, O."
-            )
-
-        return value
+    # ── Object-level validation ───────────────────────────────
 
     def validate(self, attrs):
+        """
+        Confirm that password and password2 match.
+
+        Runs AFTER field-level validators, so password strength
+        has already been checked.
+        """
         password = attrs.get("password")
-        password2 = attrs.pop("password2", None)
+        password2 = attrs.get("password2")
 
         if password != password2:
             raise serializers.ValidationError(
                 {"password2": "Passwords do not match."}
             )
 
-        # Strong-password policy
-        validate_strong_password(password, user=None)
-
         return attrs
 
+    # ── Create ────────────────────────────────────────────────
+
     def create(self, validated_data):
+        """
+        Create the Accounts row and set the phone number on the
+        auto-created UserProfile.
+
+        `password2` is removed before creating — it is not a
+        database field.
+        """
         password = validated_data.pop("password")
+        validated_data.pop("password2")  # already validated
+        phone_number = validated_data.pop("phone_number", None)
 
-        validated_data["role"] = "user"
-        validated_data["auth_provider"] = "local"
+        if phone_number in ("", None):
+            phone_number = None
 
-        # Normalise blanks to None for optional fields
-        if validated_data.get("phone_number") in ("", None):
-            validated_data["phone_number"] = None
+        with transaction.atomic():
+            user = Accounts.objects.create_user(
+                password=password,
+                **validated_data,
+            )
 
-        if validated_data.get("gender") in ("", None):
-            validated_data["gender"] = None
-
-        user = Accounts.objects.create_user(
-            password=password,
-            **validated_data,
-        )
+            # Signal already created the profile with role="individual".
+            # Attach the phone number if one was provided.
+            if phone_number:
+                UserProfile.objects.update_or_create(
+                    user=user,
+                    defaults={
+                        "role": "individual",
+                        "phone_number": phone_number,
+                    },
+                )
 
         return user
 
 
 # ============================================================
 # UPDATE — GENERAL ACCOUNT DETAILS
-# (everything except: role, image, password, auth_provider)
 # ============================================================
 
 class UpdateUserSerializer(serializers.ModelSerializer):
     """
     Update the authenticated user's general details.
 
-    Editable fields:
-        - email
-        - first_name
-        - last_name
-        - gender
-        - phone_number
-
-    NOT editable here:
-        - role
-        - profile_image_url / profile_image_public_id
-        - password
-        - auth_provider
-        - is_active
+    Editable:
+        - email, first_name, last_name       (Accounts)
+        - phone_number, bio, location        (UserProfile)
     """
+
+    phone_number = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        allow_null=True,
+    )
+    bio = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        allow_null=True,
+    )
+    location = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        allow_null=True,
+    )
 
     class Meta:
         model = Accounts
@@ -500,15 +476,12 @@ class UpdateUserSerializer(serializers.ModelSerializer):
             "email",
             "first_name",
             "last_name",
-            "gender",
             "phone_number",
+            "bio",
+            "location",
         )
 
     def validate_email(self, value):
-        """
-        Full email validation + uniqueness against other users.
-        """
-
         value = validate_email_address(value)
 
         user = self.instance
@@ -539,27 +512,33 @@ class UpdateUserSerializer(serializers.ModelSerializer):
         return value
 
     def validate_phone_number(self, value):
-        """
-        Optional — blank / None is allowed and normalised to None.
-        """
         if value in (None, ""):
             return None
-
         return validate_kenyan_phone(value)
 
-    def validate_gender(self, value):
-        """
-        Optional — blank / None is allowed and normalised to None.
-        """
-        if value in (None, ""):
-            return None
+    def update(self, instance, validated_data):
+        phone_number = validated_data.pop("phone_number", "__missing__")
+        bio = validated_data.pop("bio", "__missing__")
+        location = validated_data.pop("location", "__missing__")
 
-        if value not in ("M", "F", "O"):
-            raise serializers.ValidationError(
-                "Gender must be one of: M, F, O."
-            )
+        # Update Accounts fields
+        for field, value in validated_data.items():
+            setattr(instance, field, value)
+        instance.save()
 
-        return value
+        # Update UserProfile fields
+        profile, _ = UserProfile.objects.get_or_create(user=instance)
+
+        if phone_number != "__missing__":
+            profile.phone_number = phone_number
+        if bio != "__missing__":
+            profile.bio = bio
+        if location != "__missing__":
+            profile.location = location
+
+        profile.save()
+
+        return instance
 
 
 # ============================================================
@@ -569,27 +548,33 @@ class UpdateUserSerializer(serializers.ModelSerializer):
 class UpdatePasswordSerializer(serializers.Serializer):
     """
     Change the authenticated user's password.
-
-    Requires:
-        - old_password
-        - new_password
-        - new_password2
     """
 
     old_password = serializers.CharField(
         write_only=True,
         style={"input_type": "password"},
+        error_messages={
+            "required": "Current password is required.",
+            "blank": "Current password is required.",
+        },
     )
 
     new_password = serializers.CharField(
         write_only=True,
-        min_length=8,
         style={"input_type": "password"},
+        error_messages={
+            "required": "New password is required.",
+            "blank": "New password is required.",
+        },
     )
 
     new_password2 = serializers.CharField(
         write_only=True,
         style={"input_type": "password"},
+        error_messages={
+            "required": "Please confirm the new password.",
+            "blank": "Please confirm the new password.",
+        },
     )
 
     def validate_old_password(self, value):
@@ -607,6 +592,13 @@ class UpdatePasswordSerializer(serializers.Serializer):
 
         return value
 
+    def validate_new_password(self, value):
+        """Validate strength of the new password."""
+        return validate_strong_password(
+            value,
+            user=self.context["request"].user,
+        )
+
     def validate(self, attrs):
         new_password = attrs.get("new_password")
         new_password2 = attrs.get("new_password2")
@@ -616,7 +608,6 @@ class UpdatePasswordSerializer(serializers.Serializer):
                 {"new_password2": "Passwords do not match."}
             )
 
-        # Prevent reusing the same password
         if new_password == attrs.get("old_password"):
             raise serializers.ValidationError(
                 {
@@ -627,20 +618,10 @@ class UpdatePasswordSerializer(serializers.Serializer):
                 }
             )
 
-        # Strong-password policy
-        validate_strong_password(
-            new_password,
-            user=self.context["request"].user,
-        )
-
         return attrs
 
     def save(self, **kwargs):
         user = self.context["request"].user
-
-        user.set_password(
-            self.validated_data["new_password"]
-        )
+        user.set_password(self.validated_data["new_password"])
         user.save(update_fields=["password"])
-
         return user

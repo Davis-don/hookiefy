@@ -1,5 +1,5 @@
 /* ================================
-   PAGE WRAPPER
+   PAGE WRAPPER — flex column
    ================================ */
 .overall-join-page {
   min-height: 100vh;
@@ -9,17 +9,17 @@
     Helvetica, Arial, sans-serif;
   color: #10202f;
   padding-bottom: 4rem;
+
+  display: flex;
+  flex-direction: column;
 }
 
 /* ================================
-   HEADER — brand only
+   HEADER — stays at top
    ================================ */
 .header-join-container {
-  padding: 3rem 0 2rem;
-  max-width: 1400px;
-  margin: 0 auto;
-  padding-left: 3rem;
-  padding-right: 3rem;
+  padding: 2rem 3rem;
+  width: 100%;
 }
 
 .header-join-container h1 {
@@ -38,13 +38,16 @@
 }
 
 /* ================================
-   MAIN FORM AREA
+   FORM AREA — takes remaining space
+   and centers the form vertically
    ================================ */
 .join-form-container {
-  width: 100%;
+  flex: 1 1 auto;
   display: flex;
+  align-items: center;
   justify-content: center;
-  padding: 1rem 1.5rem 0;
+  padding: 2rem 1.5rem 4rem;
+  min-height: 0;
 }
 
 .actual-form-container-join {
@@ -62,6 +65,7 @@
   letter-spacing: -0.03em;
   line-height: 1.1;
   color: #10202f;
+  text-align: center;
 }
 
 /* ================================
@@ -80,13 +84,13 @@
 }
 
 /* ================================
-   GOOGLE BUTTON
+   GOOGLE BUTTON — custom, no iframe
    ================================ */
 .join-google-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1rem;
+  gap: 0.9rem;
 
   width: 100%;
   padding: 1.15rem 1.5rem;
@@ -102,28 +106,35 @@
   cursor: pointer;
 
   transition: border-color 0.2s ease, background-color 0.2s ease,
-    transform 0.15s ease;
+    transform 0.15s ease, box-shadow 0.2s ease;
 }
 
-.join-google-btn:hover {
+.join-google-btn:hover:not(:disabled) {
   border-color: #10202f;
   background-color: rgba(16, 32, 47, 0.03);
   transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(16, 32, 47, 0.08);
+}
+
+.join-google-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .join-google-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 
-  width: 38px;
-  height: 38px;
+  width: 28px;
+  height: 28px;
+}
 
-  font-size: 1.3rem;
-  font-weight: 800;
-  color: #ffffff;
-  background-color: #4285f4;
-  border-radius: 50%;
+.join-google-icon svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 /* ================================
@@ -211,26 +222,6 @@
 }
 
 /* ================================
-   REMEMBER ME
-   ================================ */
-.join-remember {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  font-size: 1.45rem;
-  color: #33475b;
-  cursor: pointer;
-  user-select: none;
-}
-
-.join-remember input[type="checkbox"] {
-  width: 26px;
-  height: 26px;
-  accent-color: #10202f;
-  cursor: pointer;
-}
-
-/* ================================
    LEGAL TEXT
    ================================ */
 .join-legal {
@@ -274,9 +265,22 @@
   transition: background-color 0.2s ease, transform 0.15s ease;
 }
 
-.join-submit-btn:hover {
+.join-submit-btn:hover:not(:disabled) {
   background-color: #4f8bc0;
   transform: translateY(-1px);
+}
+
+.join-submit-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* Inline spinner inside the submit button */
+.join-btn-loading {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
 }
 
 /* ================================
@@ -333,37 +337,19 @@
 }
 
 /* ================================
-   BUSINESS HELP
-   ================================ */
-.join-business-line {
-  margin: 1rem 0 0;
-  text-align: center;
-  font-size: 1.25rem;
-  color: #6b7b8c;
-}
-
-.join-business-line a {
-  color: #10202f;
-  font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: rgba(16, 32, 47, 0.3);
-  text-underline-offset: 2px;
-}
-
-.join-business-line a:hover {
-  color: #4f8bc0;
-}
-
-/* ================================
    RESPONSIVE — 900px
    ================================ */
 @media (max-width: 900px) {
   .header-join-container {
-    padding: 2.5rem 2rem 1.75rem;
+    padding: 2rem 2rem;
   }
 
   .header-join-container h1 {
     font-size: 3rem;
+  }
+
+  .join-form-container {
+    padding: 1.5rem 2rem 3rem;
   }
 
   .join-heading {
@@ -381,10 +367,6 @@
 
   .join-field input {
     font-size: 1.5rem;
-  }
-
-  .join-remember {
-    font-size: 1.45rem;
   }
 
   .join-legal {
@@ -406,26 +388,18 @@
   .join-divider span {
     font-size: 1.3rem;
   }
-
-  .join-business-line {
-    font-size: 1.25rem;
-  }
 }
 
 /* ================================
-   RESPONSIVE — 600px (PHONE — larger fonts + vertical centering)
+   RESPONSIVE — 600px (PHONE)
    ================================ */
 @media (max-width: 600px) {
   .overall-join-page {
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
     padding-bottom: 2rem;
   }
 
   .header-join-container {
     padding: 1.75rem 1.25rem 1rem;
-    width: 100%;
   }
 
   .header-join-container h1 {
@@ -433,22 +407,16 @@
   }
 
   .join-form-container {
-    flex: 1 1 auto;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     padding: 0.5rem 1.25rem 2rem;
   }
 
   .actual-form-container-join {
     max-width: 100%;
-    width: 100%;
   }
 
   .join-heading {
     font-size: 3.25rem;
     margin-bottom: 2rem;
-    text-align: center;
     line-height: 1.15;
   }
 
@@ -458,6 +426,7 @@
     gap: 1.5rem;
   }
 
+  /* Google button — bigger on phone */
   .join-google-btn {
     font-size: 1.7rem;
     padding: 1.2rem 1.5rem;
@@ -465,9 +434,8 @@
   }
 
   .join-google-icon {
-    width: 42px;
-    height: 42px;
-    font-size: 1.5rem;
+    width: 32px;
+    height: 32px;
   }
 
   /* Name row — stack on phone */
@@ -500,16 +468,6 @@
     padding-right: 7rem;
   }
 
-  .join-remember {
-    font-size: 1.65rem;
-    gap: 0.85rem;
-  }
-
-  .join-remember input[type="checkbox"] {
-    width: 30px;
-    height: 30px;
-  }
-
   .join-legal {
     font-size: 1.45rem;
     line-height: 1.6;
@@ -531,11 +489,6 @@
 
   .join-signin-line {
     font-size: 1.65rem;
-  }
-
-  .join-business-line {
-    font-size: 1.45rem;
-    margin-top: 1.25rem;
   }
 }
 
@@ -562,9 +515,8 @@
   }
 
   .join-google-icon {
-    width: 38px;
-    height: 38px;
-    font-size: 1.35rem;
+    width: 28px;
+    height: 28px;
   }
 
   .join-field label {
@@ -585,16 +537,6 @@
     padding-right: 6rem;
   }
 
-  .join-remember {
-    font-size: 1.45rem;
-    gap: 0.75rem;
-  }
-
-  .join-remember input[type="checkbox"] {
-    width: 26px;
-    height: 26px;
-  }
-
   .join-legal {
     font-size: 1.3rem;
   }
@@ -610,9 +552,5 @@
 
   .join-signin-line {
     font-size: 1.45rem;
-  }
-
-  .join-business-line {
-    font-size: 1.3rem;
   }
 }

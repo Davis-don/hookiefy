@@ -1,93 +1,104 @@
 # account/admin.py
 
 from django.contrib import admin
+from django.contrib.auth.admin import UserAdmin
 
-from .models import Accounts
+from .models import Accounts, UserProfile
 
+
+# ============================================================
+# USER PROFILE  —  inline inside Accounts
+# ============================================================
+
+class UserProfileInline(admin.StackedInline):
+    model = UserProfile
+    can_delete = False
+    verbose_name = "Profile"
+    verbose_name_plural = "Profile"
+    fk_name = "user"
+    extra = 0
+    max_num = 1
+
+    fields = (
+        "role",
+        "auth_provider",
+        "google_id",
+        "phone_number",
+        "bio",
+        "location",
+        "profile_image_url",
+        "profile_image_public_id",
+        "created_at",
+        "updated_at",
+    )
+
+    readonly_fields = (
+        "created_at",
+        "updated_at",
+    )
+
+
+# ============================================================
+# ACCOUNTS ADMIN  —  ONLY ONE registration
+# ============================================================
 
 @admin.register(Accounts)
-class AccountsAdmin(admin.ModelAdmin):
+class AccountsAdmin(UserAdmin):
+    model = Accounts
 
     # ── List view ─────────────────────────────────────────
     list_display = (
         "email",
         "first_name",
         "last_name",
-        "role",
-        "is_youpata_managed",
-        "current_plan",      # ← computed from subscription
-        "auth_provider",
+        "get_role",            # ← role from profile
+        "get_auth_provider",   # ← auth provider from profile
         "is_active",
+        "is_staff",
+        "is_superuser",
         "date_joined",
     )
 
-    # ── Filters ───────────────────────────────────────────
     list_filter = (
-        "role",
-        "is_youpata_managed",
-        "auth_provider",
         "is_active",
-        "gender",
+        "is_staff",
+        "is_superuser",
+        "profile__role",          # ← filter by profile role
+        "profile__auth_provider", # ← filter by auth provider
     )
 
-    # ── Search ────────────────────────────────────────────
     search_fields = (
         "email",
         "first_name",
         "last_name",
-        "phone_number",
+        "profile__phone_number",
     )
 
-    # ── Ordering ──────────────────────────────────────────
     ordering = ("-date_joined",)
 
-    # ── Read-only ─────────────────────────────────────────
+    # ── Read-only fields ──────────────────────────────────
     readonly_fields = (
+        "id",
         "date_joined",
         "last_login",
-        "current_plan_readonly",
     )
 
     # ── Detail page layout ────────────────────────────────
     fieldsets = (
         ("Identity", {
             "fields": (
+                "id",
                 "email",
                 "first_name",
                 "last_name",
-                "gender",
-                "phone_number",
             ),
         }),
         ("Authentication", {
             "fields": (
-                "auth_provider",
-                "google_id",
+                "password",
                 "is_active",
                 "is_staff",
                 "is_superuser",
-                "role",
-            ),
-        }),
-        ("Youpata management", {
-            "fields": ("is_youpata_managed",),
-            "description": (
-                "Only non-superadmin accounts can be marked as "
-                "Youpata-managed."
-            ),
-        }),
-        ("Profile", {
-            "fields": (
-                "profile_image_url",
-                "profile_image_public_id",
-            ),
-        }),
-        ("Subscription", {
-            "fields": ("current_plan_readonly",),
-            "description": (
-                "The plan below is derived from this user's "
-                "active Subscription. To change it, edit the "
-                "subscription from the Subscriptions admin."
             ),
         }),
         ("Important dates", {
@@ -99,72 +110,142 @@ class AccountsAdmin(admin.ModelAdmin):
         }),
     )
 
+    add_fieldsets = (
+        ("New user", {
+            "classes": ("wide",),
+            "fields": (
+                "email",
+                "first_name",
+                "last_name",
+                "password1",
+                "password2",
+                "is_active",
+                "is_staff",
+            ),
+        }),
+    )
+
+    # ── Inline profile ────────────────────────────────────
+    inlines = (UserProfileInline,)
+
+    # ── Query optimisation ────────────────────────────────
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        return qs.select_related("profile")
+
     # ── Computed columns ──────────────────────────────────
+    @admin.display(description="Role", ordering="profile__role")
+    def get_role(self, obj):
+        profile = getattr(obj, "profile", None)
+        return profile.role if profile else "—"
 
-    @admin.display(description="Plan")
-    def current_plan(self, obj):
-        """
-        Show the plan name in the changelist.
-
-        Uses the effective plan — active subscription first,
-        then the system default fallback.
-        """
-        plan = obj.effective_plan
-        if plan is None:
+    @admin.display(
+        description="Auth",
+        ordering="profile__auth_provider",
+    )
+    def get_auth_provider(self, obj):
+        profile = getattr(obj, "profile", None)
+        if not profile:
             return "—"
+        return profile.get_auth_provider_display()
 
-        label = plan.plan_name
-        if plan.is_default:
-            label += " · default"
-        return label
-
-    @admin.display(description="Plan")
-    def current_plan_readonly(self, obj):
+    # ── Auto-create profile on save ───────────────────────
+    def save_model(self, request, obj, form, change):
         """
-        Detail-page display. Shows the subscription's plan,
-        status, and how much time is left.
+        Save the user, then ensure a UserProfile exists.
         """
-        sub = obj.active_subscription
+        super().save_model(request, obj, form, change)
+        UserProfile.objects.get_or_create(user=obj)
 
-        if sub is None:
-            plan = obj.effective_plan
-            if plan is None:
-                return "No subscription and no default plan configured."
-            return (
-                f"{plan.plan_name} "
-                f"(no active subscription — falling back to default)"
-            )
+    # ── Auto-create profile on add (when form saves the inline) ──
+    def save_related(self, request, form, formsets, change):
+        """
+        Save the user + inlines, then ensure a profile exists
+        even if the inline didn't create one.
+        """
+        super().save_related(request, form, formsets, change)
+        UserProfile.objects.get_or_create(user=form.instance)
 
-        return (
-            f"{sub.plan.plan_name} · "
-            f"status: {sub.status} · "
-            f"{sub.duration_display}"
-        )
+    # ── Protect superusers from deletion ──────────────────
+    def has_delete_permission(self, request, obj=None):
+        if obj is not None and obj.is_superuser:
+            return False
+        return super().has_delete_permission(request, obj)
 
-    # ── Form hardening ────────────────────────────────────
-    #
-    # Hide the is_youpata_managed checkbox from the form when
-    # editing a superadmin, so admins can't even attempt the
-    # invalid combination. The model's clean() and the DB
-    # CheckConstraint are still the real enforcement.
-    # ───────────────────────────────────────────────────────
 
-    def get_fieldsets(self, request, obj=None):
-        fieldsets = super().get_fieldsets(request, obj)
+# ============================================================
+# USER PROFILE  —  standalone admin (optional but useful)
+# ============================================================
 
-        if obj is not None and obj.is_superadmin:
-            fieldsets = tuple(
-                (
-                    title,
-                    {
-                        **options,
-                        "fields": tuple(
-                            f for f in options["fields"]
-                            if f != "is_youpata_managed"
-                        ),
-                    },
-                )
-                for title, options in fieldsets
-            )
+@admin.register(UserProfile)
+class UserProfileAdmin(admin.ModelAdmin):
+    list_display = (
+        "user",
+        "role",
+        "auth_provider",
+        "phone_number",
+        "location",
+        "created_at",
+    )
 
-        return fieldsets
+    list_filter = (
+        "role",
+        "auth_provider",
+    )
+
+    search_fields = (
+        "user__email",
+        "user__first_name",
+        "user__last_name",
+        "phone_number",
+        "location",
+        "google_id",
+    )
+
+    ordering = ("-created_at",)
+
+    list_select_related = ("user",)
+
+    readonly_fields = (
+        "created_at",
+        "updated_at",
+    )
+
+    fieldsets = (
+        ("User", {
+            "fields": ("user",),
+        }),
+        ("Role & contact", {
+            "fields": (
+                "role",
+                "phone_number",
+                "location",
+            ),
+        }),
+        ("Authentication", {
+            "fields": (
+                "auth_provider",
+                "google_id",
+            ),
+            "description": (
+                "auth_provider and google_id are normally set "
+                "automatically by the Google sign-in flow. "
+                "Only edit them manually if you're fixing a "
+                "misconfigured account."
+            ),
+        }),
+        ("Profile details", {
+            "fields": (
+                "bio",
+                "profile_image_url",
+                "profile_image_public_id",
+            ),
+        }),
+        ("Timestamps", {
+            "fields": (
+                "created_at",
+                "updated_at",
+            ),
+            "classes": ("collapse",),
+        }),
+    )

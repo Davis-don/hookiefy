@@ -1,0 +1,123 @@
+/* src/components/toaster/toast.css */
+
+/* ============================================================
+   BIG, BOLD TOASTS — top-right, left-aligned content
+   ============================================================ */
+
+.app-sonner-toast {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 1.1rem !important;
+  text-align: left !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif !important;
+  border-radius: 22px !important;
+  box-shadow: 0 24px 60px rgba(16, 32, 47, 0.3) !important;
+}
+
+/* Bigger icon */
+.app-sonner-toast [data-icon] {
+  font-size: 2rem !important;
+  flex-shrink: 0;
+}
+
+/* Bigger title text */
+.app-sonner-toast [data-title] {
+  font-size: 1.65rem !important;
+  font-weight: 700 !important;
+  line-height: 1.5 !important;
+  text-align: left !important;
+  flex: 1;
+  letter-spacing: -0.01em !important;
+}
+
+/* Bigger description (if any) */
+.app-sonner-toast [data-description] {
+  font-size: 1.35rem !important;
+  text-align: left !important;
+  font-weight: 500 !important;
+}
+
+/* Bigger close button */
+.app-sonner-toast [data-close-button] {
+  width: 34px !important;
+  height: 34px !important;
+  font-size: 1.2rem !important;
+  top: 12px !important;
+  right: 12px !important;
+}
+
+/* ============================================================
+   TABLET — still big
+   ============================================================ */
+
+@media (max-width: 900px) {
+  .app-sonner-toast {
+    font-size: 1.5rem !important;
+    padding: 1.75rem 2rem !important;
+    min-width: 400px !important;
+    max-width: 600px !important;
+  }
+
+  .app-sonner-toast [data-title] {
+    font-size: 1.5rem !important;
+  }
+
+  .app-sonner-toast [data-icon] {
+    font-size: 1.8rem !important;
+  }
+}
+
+/* ============================================================
+   PHONE — bigger but still fits the screen
+   ============================================================ */
+
+@media (max-width: 600px) {
+  .app-sonner-toast {
+    font-size: 1.3rem !important;
+    padding: 1.5rem 1.75rem !important;
+    min-width: 340px !important;
+    max-width: calc(100vw - 1.5rem) !important;
+    border-radius: 18px !important;
+  }
+
+  .app-sonner-toast [data-icon] {
+    font-size: 1.7rem !important;
+  }
+
+  .app-sonner-toast [data-title] {
+    font-size: 1.35rem !important;
+  }
+
+  .app-sonner-toast [data-description] {
+    font-size: 1.15rem !important;
+  }
+
+  .app-sonner-toast [data-close-button] {
+    width: 30px !important;
+    height: 30px !important;
+    font-size: 1.1rem !important;
+  }
+}
+
+/* ============================================================
+   EXTRA SMALL PHONE
+   ============================================================ */
+
+@media (max-width: 400px) {
+  .app-sonner-toast {
+    font-size: 1.2rem !important;
+    padding: 1.35rem 1.5rem !important;
+    min-width: 300px !important;
+    max-width: calc(100vw - 1rem) !important;
+  }
+
+  .app-sonner-toast [data-title] {
+    font-size: 1.2rem !important;
+  }
+
+  .app-sonner-toast [data-icon] {
+    font-size: 1.55rem !important;
+  }
+}

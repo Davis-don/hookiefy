@@ -1,0 +1,184 @@
+/* src/components/Spinner/spinner.css */
+
+/* ============================================================
+   BASE SPINNER
+   ============================================================ */
+
+.yp-spinner {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Helvetica, Arial, sans-serif;
+}
+
+.yp-spinner-ring {
+  display: block;
+  border-radius: 50%;
+  border-style: solid;
+  animation: yp-spin 0.9s linear infinite;
+}
+
+/* ============================================================
+   VARIANTS — colours
+   ============================================================ */
+
+/* Brand — sky blue on light backgrounds (default) */
+.yp-spinner-brand .yp-spinner-ring {
+  border-color: rgba(79, 139, 192, 0.15);
+  border-top-color: #4f8bc0;
+}
+
+.yp-spinner-brand .yp-spinner-label {
+  color: #4f8bc0;
+}
+
+/* Dark — navy on light backgrounds */
+.yp-spinner-dark .yp-spinner-ring {
+  border-color: rgba(16, 32, 47, 0.12);
+  border-top-color: #10202f;
+}
+
+.yp-spinner-dark .yp-spinner-label {
+  color: #10202f;
+}
+
+/* Light — white on dark backgrounds */
+.yp-spinner-light .yp-spinner-ring {
+  border-color: rgba(255, 255, 255, 0.2);
+  border-top-color: #ffffff;
+}
+
+.yp-spinner-light .yp-spinner-label {
+  color: #ffffff;
+}
+
+/* Muted — gray, subtle */
+.yp-spinner-muted .yp-spinner-ring {
+  border-color: rgba(16, 32, 47, 0.08);
+  border-top-color: #8a9bac;
+}
+
+.yp-spinner-muted .yp-spinner-label {
+  color: #8a9bac;
+}
+
+/* ============================================================
+   SIZES
+   ============================================================ */
+
+.yp-spinner-xs .yp-spinner-ring {
+  width: 16px;
+  height: 16px;
+  border-width: 2px;
+}
+
+.yp-spinner-xs .yp-spinner-label {
+  font-size: 0.8rem;
+}
+
+.yp-spinner-sm .yp-spinner-ring {
+  width: 24px;
+  height: 24px;
+  border-width: 2.5px;
+}
+
+.yp-spinner-sm .yp-spinner-label {
+  font-size: 0.9rem;
+}
+
+.yp-spinner-md .yp-spinner-ring {
+  width: 40px;
+  height: 40px;
+  border-width: 3.5px;
+}
+
+.yp-spinner-md .yp-spinner-label {
+  font-size: 1.05rem;
+}
+
+.yp-spinner-lg .yp-spinner-ring {
+  width: 56px;
+  height: 56px;
+  border-width: 4.5px;
+}
+
+.yp-spinner-lg .yp-spinner-label {
+  font-size: 1.2rem;
+}
+
+.yp-spinner-xl .yp-spinner-ring {
+  width: 80px;
+  height: 80px;
+  border-width: 5.5px;
+}
+
+.yp-spinner-xl .yp-spinner-label {
+  font-size: 1.4rem;
+  font-weight: 500;
+}
+
+/* ============================================================
+   LABEL
+   ============================================================ */
+
+.yp-spinner-label {
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  text-align: center;
+  line-height: 1.4;
+}
+
+/* ============================================================
+   FULLSCREEN WRAPPER
+   ============================================================ */
+
+.yp-spinner-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background-color: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+
+  animation: yp-fade-in 0.2s ease;
+}
+
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
+
+@keyframes yp-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes yp-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ============================================================
+   ACCESSIBILITY — respect reduced motion
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  .yp-spinner-ring {
+    animation-duration: 2s;
+  }
+}

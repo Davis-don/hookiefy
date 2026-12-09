@@ -4,15 +4,13 @@ from django.contrib.auth import authenticate
 from django.db import IntegrityError, models, transaction
 
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import AllowAny, IsAdminUser, IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from account.models import Accounts
+from account.models import Accounts, UserProfile
 from account.serializers import CreateNewUserSerializer, UserSerializer
-from plans.models import Plan
-from subscription.services import subscribe
 
 
 # ============================================================
@@ -146,10 +144,8 @@ def validate_phone_number(raw: str) -> str:
 # ============================================================
 
 FORBIDDEN_CREATE_KEYS = (
-    # role / auth
+    # role — server-controlled, defaults to "individual"
     "role",
-    "auth_provider",
-    "google_id",
 
     # active state
     "is_active",
@@ -159,12 +155,7 @@ FORBIDDEN_CREATE_KEYS = (
     # server-controlled status
     "status",
 
-    # Youpata-managed flag is server-controlled: it is set
-    # automatically based on whether the request is made by
-    # an authenticated superadmin. Clients must never set it.
-    "is_youpata_managed",
-
-    # images
+    # images (managed via profile upload endpoint)
     "profile_image_url",
     "profile_image_public_id",
 
@@ -172,6 +163,8 @@ FORBIDDEN_CREATE_KEYS = (
     "date_joined",
     "last_login",
     "last_login_at",
+    "created_at",
+    "updated_at",
 
     # passwords
     "password",
@@ -185,7 +178,6 @@ FORBIDDEN_CREATE_KEYS = (
 
 def generate_tokens(user):
     refresh = RefreshToken.for_user(user)
-
     return {
         "refresh": str(refresh),
         "access": str(refresh.access_token),
@@ -193,7 +185,22 @@ def generate_tokens(user):
 
 
 # ============================================================
-# CREATE USER
+# CREATE USER  —  single public route
+# ============================================================
+#
+# Profile is created automatically by the post_save signal
+# on Accounts (see account/models.py).
+#
+# The signal sets:
+#   role = "superadmin"  if is_superuser=True
+#   role = "individual"  otherwise
+#
+# Because public signup always creates is_superuser=False,
+# the profile role is always "individual".
+#
+# If the view needs to set a non-default phone number, it
+# updates the profile AFTER the signal creates it — using
+# update_or_create, never create().
 # ============================================================
 
 @api_view(["POST"])
@@ -202,78 +209,27 @@ def create_user(request):
     """
     Create an account using first name, last name, email and password.
 
-    Two modes, decided purely by who is making the request:
+    Endpoint: POST /account/register/
 
-      1. Anonymous (public signup)
-         → role = "user", is_youpata_managed = False
-
-      2. Authenticated superadmin (super admin dashboard)
-         → role = "user", is_youpata_managed = True
-
-    In BOTH cases the client can never influence role,
-    auth_provider, is_staff, is_superuser, or is_youpata_managed —
-    those are all set server-side.
-
-    Registration requires a plan marked as the default.
+    Behaviour:
+      - The Accounts row is created.
+      - The post_save signal auto-creates the UserProfile
+        with role="individual".
+      - The view only updates phone_number on the profile.
+      - The client cannot set role, is_staff, is_superuser,
+        or any other server-controlled field.
     """
 
-    # ── 0. Who is calling? ───────────────────────────────────
-    # Permission is AllowAny so public signup still works.
-    # We only treat the caller as a superadmin if the request
-    # is authenticated *and* their role is superadmin.
-    requesting_user = request.user if request.user.is_authenticated else None
-    caller_is_superadmin = bool(
-        requesting_user and requesting_user.is_superadmin
-    )
-
-    # ── 1. Plans must exist ──────────────────────────────────
-    if not Plan.objects.exists():
-        return Response(
-            {
-                "message": (
-                    "Registration is temporarily unavailable. "
-                    "No subscription plan has been configured."
-                )
-            },
-            status=status.HTTP_503_SERVICE_UNAVAILABLE,
-        )
-
-    # ── 2. A default plan must be set ────────────────────────
-    default_plan = Plan.objects.filter(is_default=True).first()
-
-    if default_plan is None:
-        return Response(
-            {
-                "message": (
-                    "Registration is temporarily unavailable. "
-                    "No default plan has been set. "
-                    "Please contact the administrator."
-                )
-            },
-            status=status.HTTP_503_SERVICE_UNAVAILABLE,
-        )
-
-    # ── 3. Sanitise the payload ──────────────────────────────
+    # ── 1. Sanitise the payload ──────────────────────────────
     data = request.data.copy()
 
-    # Server-set values (role/provider are always "user"/"local";
-    # superadmins are only ever created via createsuperuser).
-    data["role"] = "user"
-    data["auth_provider"] = "local"
-
-    # The Youpata-managed flag is fully derived from the caller.
-    # Client-supplied values are stripped below regardless.
-    data["is_youpata_managed"] = caller_is_superadmin
-
-    # Strip every key the client must never set — including
-    # `is_youpata_managed`, `status`, etc.
+    # Strip every forbidden key except the two password fields.
     for key in FORBIDDEN_CREATE_KEYS:
-        # Keep `password` and `password2` — they ARE allowed on create.
         if key in ("password", "password2"):
             continue
         data.pop(key, None)
 
-    # ── 4. Backend-side validation (email + phone) ───────────
+    # ── 2. Backend validation (email + phone) ────────────────
     errors = {}
 
     email_error = validate_email_address(data.get("email", ""))
@@ -284,18 +240,16 @@ def create_user(request):
     if phone_error:
         errors["phone_number"] = [phone_error]
 
-    if "phone_number" in data and not phone_error:
-        raw_phone = data.get("phone_number")
-        if raw_phone and str(raw_phone).strip():
-            local = normalize_local_phone(raw_phone)
-            data["phone_number"] = f"+254{local}"
-        else:
-            data["phone_number"] = None
+    normalized_phone = None
+    if not phone_error and data.get("phone_number"):
+        local = normalize_local_phone(data.get("phone_number"))
+        if local:
+            normalized_phone = f"+254{local}"
 
     if errors:
         return Response(errors, status=status.HTTP_400_BAD_REQUEST)
 
-    # ── 5. Serializer validation ─────────────────────────────
+    # ── 3. Serializer validation ─────────────────────────────
     serializer = CreateNewUserSerializer(data=data)
 
     if not serializer.is_valid():
@@ -304,31 +258,43 @@ def create_user(request):
             status=status.HTTP_400_BAD_REQUEST,
         )
 
-    # ── 6. Create + subscribe atomically ─────────────────────
+    # ── 4. Create user (signal creates profile) ──────────────
     try:
         with transaction.atomic():
             user = serializer.save()
 
-            # Belt-and-braces: even if the serializer's field list
-            # ever changes, force the flag here too so the DB
-            # constraint can never be violated and the intended
-            # value can never be silently dropped.
-            user.is_youpata_managed = caller_is_superadmin
-            user.role = "user"
-            user.save(update_fields=["is_youpata_managed", "role"])
-
-            subscribe(
-                user,
-                default_plan,
-                note="Auto-subscribed on signup.",
+            # Force server-controlled fields — never trust
+            # what the client sent for these.
+            user.is_active = True
+            user.is_staff = False
+            user.is_superuser = False
+            user.save(
+                update_fields=[
+                    "is_active",
+                    "is_staff",
+                    "is_superuser",
+                ]
             )
+
+            # Signal already created the profile with
+            # role="individual". Only update the phone
+            # number if one was provided.
+            if normalized_phone:
+                UserProfile.objects.update_or_create(
+                    user=user,
+                    defaults={
+                        "role": "individual",
+                        "phone_number": normalized_phone,
+                    },
+                )
+
     except IntegrityError:
         return Response(
             {"message": "An account with this email already exists."},
             status=status.HTTP_400_BAD_REQUEST,
         )
 
-    # ── 7. Issue tokens + respond ────────────────────────────
+    # ── 5. Issue tokens + respond ────────────────────────────
     tokens = generate_tokens(user)
 
     return Response(
@@ -375,13 +341,20 @@ def login_view(request):
             status=status.HTTP_403_FORBIDDEN,
         )
 
-    tokens = generate_tokens(user)
+    # Ensure a profile exists (backfill legacy users from
+    # before the signal was added).
+    UserProfile.objects.get_or_create(
+        user=user,
+        defaults={
+            "role": "superadmin" if user.is_superuser else "individual"
+        },
+    )
 
     return Response(
         {
             "message": "Login successful.",
             "user": UserSerializer(user).data,
-            "tokens": tokens,
+            "tokens": generate_tokens(user),
         },
         status=status.HTTP_200_OK,
     )
@@ -403,14 +376,11 @@ def logout_view(request):
         )
 
     try:
-        token = RefreshToken(refresh_token)
-        token.blacklist()
-
+        RefreshToken(refresh_token).blacklist()
         return Response(
             {"message": "Logout successful."},
             status=status.HTTP_200_OK,
         )
-
     except Exception:
         return Response(
             {"message": "Invalid or expired refresh token."},
@@ -435,121 +405,36 @@ def auth_check(request):
 
 
 # ============================================================
-# YOUPATA-MANAGED ACCOUNTS (superadmin only)
+# USER LOOKUP BY EMAIL (superadmin only)
 # ============================================================
 
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
-def youpata_managed_accounts(request):
-    """
-    List all accounts that are flagged is_youpata_managed=True.
-
-    Access is restricted to authenticated superadmins. Any other
-    authenticated user (regular user, staff-but-not-superadmin)
-    gets 403. Anonymous callers get 401 from the permission class.
-
-    Query params:
-        ?search=<text>   case-insensitive filter on email / first / last name
-        ?ordering=<field> one of: date_joined, email, first_name, last_name
-                          (prefix with - for descending)
-
-    Default ordering: -date_joined
-    """
-
-    # ── 1. Superadmin check ──────────────────────────────────
-    if not getattr(request.user, "is_superadmin", False):
-        return Response(
-            {"message": "Only superadmins can view this list."},
-            status=status.HTTP_403_FORBIDDEN,
-        )
-
-    # ── 2. Base queryset ─────────────────────────────────────
-    queryset = Accounts.objects.filter(
-        is_youpata_managed=True
-    ).order_by("-date_joined")
-
-    # ── 3. Optional search ───────────────────────────────────
-    search = (request.query_params.get("search") or "").strip()
-    if search:
-        queryset = queryset.filter(
-            models.Q(email__icontains=search)
-            | models.Q(first_name__icontains=search)
-            | models.Q(last_name__icontains=search)
-        )
-
-    # ── 4. Optional ordering ─────────────────────────────────
-    ordering = (request.query_params.get("ordering") or "").strip()
-    allowed_ordering = {
-        "date_joined",
-        "-date_joined",
-        "email",
-        "-email",
-        "first_name",
-        "-first_name",
-        "last_name",
-        "-last_name",
-    }
-    if ordering in allowed_ordering:
-        queryset = queryset.order_by(ordering)
-
-    # ── 5. Serialize ─────────────────────────────────────────
-    serializer = UserSerializer(queryset, many=True)
-
-    return Response(
-        {
-            "count": queryset.count(),
-            "results": serializer.data,
-        },
-        status=status.HTTP_200_OK,
-    )
-
-
-# ============================================================
-# USER LOOKUP BY EMAIL (superadmin only)
-# ============================================================
-#
-# GET /account/users/by-email/?email=foo@bar.com
-#
-# Powers the admin "Add order" wizard on the Orders tab —
-# after the admin types a buyer's email, the wizard needs
-# enough detail to render a verification card ("these are
-# the account details, confirm they're correct") without
-# pulling the whole user row.
-#
-# Why IsAdminUser and not a custom "role == superadmin"
-# permission:
-#   - The wizard is only reachable from the super-admin
-#     shell, and the sibling `manual_payment` view already
-#     gates on IsAdminUser. Keeping both on the same
-#     permission boundary means "who can record a manual
-#     payment" and "who can look up the buyer they're
-#     recording it for" stay in lockstep.
-#   - The response carries no secrets — email, name, phone,
-#     joined date, and active/staff flags — all fields a
-#     staff user with any business reading user records
-#     would already have access to elsewhere.
-# ============================================================
-
-@api_view(["GET"])
-@permission_classes([IsAdminUser])
 def lookup_user_by_email(request):
     """
     Look up a user by email for the superadmin Add-order wizard.
 
     Query params:
-        ?email=<string>     (required, case-insensitive match)
+        ?email=<string>   (required, case-insensitive match)
 
     Responses:
-        200 — user found, returns the verification-card payload
+        200 — user found
         400 — email missing
+        403 — caller is not a superadmin
         404 — no account with that email
-
-    The 404 (rather than 200 with null) is deliberate: "the
-    email you typed doesn't exist" is the common answer for
-    this endpoint, and surfacing it as an error lets the
-    frontend render a clear message instead of an empty card.
     """
 
+    # ── 1. Superadmin check ──────────────────────────────────
+    profile = getattr(request.user, "profile", None)
+    is_superadmin = bool(profile and profile.is_superadmin)
+
+    if not is_superadmin:
+        return Response(
+            {"detail": "Only superadmins can look up users by email."},
+            status=status.HTTP_403_FORBIDDEN,
+        )
+
+    # ── 2. Validate email ────────────────────────────────────
     email = (request.query_params.get("email") or "").strip()
 
     if not email:
@@ -558,7 +443,13 @@ def lookup_user_by_email(request):
             status=status.HTTP_400_BAD_REQUEST,
         )
 
-    user = Accounts.objects.filter(email__iexact=email).first()
+    # ── 3. Look up user ──────────────────────────────────────
+    user = (
+        Accounts.objects
+        .select_related("profile")
+        .filter(email__iexact=email)
+        .first()
+    )
 
     if not user:
         return Response(
@@ -566,9 +457,11 @@ def lookup_user_by_email(request):
             status=status.HTTP_404_NOT_FOUND,
         )
 
+    user_profile = getattr(user, "profile", None)
+
     return Response(
         {
-            "id": user.id,
+            "id": str(user.id),
             "email": user.email,
             "first_name": user.first_name or "",
             "last_name": user.last_name or "",
@@ -576,8 +469,13 @@ def lookup_user_by_email(request):
                 f"{user.first_name} {user.last_name}".strip()
                 or user.email
             ),
-            "phone_number": user.phone_number,
-            "profile_image_url": user.profile_image_url,
+            "role": user_profile.role if user_profile else "individual",
+            "phone_number": (
+                user_profile.phone_number if user_profile else None
+            ),
+            "profile_image_url": (
+                user_profile.profile_image_url if user_profile else None
+            ),
             "is_active": user.is_active,
             "is_staff": user.is_staff,
             "date_joined": user.date_joined,

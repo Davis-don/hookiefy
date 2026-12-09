@@ -3,11 +3,13 @@
    ================================ */
 .overall-footer-container {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 1.25rem;
 
   width: 100%;
-  padding: 1.5rem 2rem;
+  padding: 2.25rem 2rem 1.75rem;
 
   background-color: #ffffff;
   color: #33475b;
@@ -19,7 +21,53 @@
   border-top: 1px solid rgba(16, 32, 47, 0.08);
 }
 
-/* Inner line */
+/* ================================
+   LINKS ROW
+   ================================ */
+.footer-links ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.footer-links li {
+  position: relative;
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: #33475b;
+  cursor: pointer;
+  padding: 0.25rem 0;
+  transition: color 0.2s ease;
+  white-space: nowrap;
+}
+
+.footer-links li::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 0%;
+  height: 2px;
+  background-color: #4f8bc0;
+  transition: width 0.25s ease;
+}
+
+.footer-links li:hover {
+  color: #10202f;
+}
+
+.footer-links li:hover::after {
+  width: 100%;
+}
+
+/* ================================
+   COPYRIGHT LINE
+   ================================ */
 .overall-footer-container .footer-text {
   display: flex;
   flex-wrap: wrap;
@@ -28,6 +76,8 @@
   gap: 0.5rem;
   text-align: center;
   margin: 0;
+  font-size: 1rem;
+  color: #6b7b8c;
 }
 
 /* Divider dot */
@@ -50,17 +100,26 @@
 }
 
 /* ================================
-   RESPONSIVE
+   RESPONSIVE — 520px
    ================================ */
 @media (max-width: 520px) {
   .overall-footer-container {
-    padding: 1.25rem 1rem;
-    font-size: 0.9rem;
+    padding: 1.75rem 1rem 1.5rem;
+    gap: 1rem;
+  }
+
+  .footer-links ul {
+    gap: 1.25rem;
+  }
+
+  .footer-links li {
+    font-size: 0.95rem;
   }
 
   .overall-footer-container .footer-text {
     flex-direction: column;
     gap: 0.35rem;
+    font-size: 0.9rem;
   }
 
   .overall-footer-container .footer-sep {

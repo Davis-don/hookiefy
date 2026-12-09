@@ -1,7 +1,12 @@
 # account/models.py
 
+import uuid
+
 from django.contrib.auth.models import AbstractUser, UserManager
 from django.db import models
+from django.db.models.signals import post_save
+from django.dispatch import receiver
+from django.utils import timezone
 
 
 # ============================================================
@@ -20,10 +25,10 @@ class AccountsManager(UserManager):
 
         email = self.normalize_email(email)
 
-        user = self.model(
-            email=email,
-            **extra_fields
-        )
+        extra_fields.setdefault("id", uuid.uuid4())
+        extra_fields.setdefault("date_joined", timezone.now())
+
+        user = self.model(email=email, **extra_fields)
 
         if password:
             user.set_password(password)
@@ -41,18 +46,12 @@ class AccountsManager(UserManager):
 
         extra_fields.setdefault("is_staff", True)
         extra_fields.setdefault("is_superuser", True)
-        extra_fields.setdefault("role", "superadmin")
-        extra_fields.setdefault("is_youpata_managed", False)
 
         if extra_fields.get("is_staff") is not True:
-            raise ValueError(
-                "Superuser must have is_staff=True."
-            )
+            raise ValueError("Superuser must have is_staff=True.")
 
         if extra_fields.get("is_superuser") is not True:
-            raise ValueError(
-                "Superuser must have is_superuser=True."
-            )
+            raise ValueError("Superuser must have is_superuser=True.")
 
         return self.create_user(
             email=email,
@@ -62,87 +61,216 @@ class AccountsManager(UserManager):
 
 
 # ============================================================
-# ACCOUNTS MODEL
+# ACCOUNTS MODEL  —  matches `auth_user` exactly
 # ============================================================
 
 class Accounts(AbstractUser):
+    """
+    Authentication table — mirrors `auth_user`.
+
+    No role, no profile fields, no personal info.
+    Everything product-facing lives in UserProfile.
+    """
 
     # --------------------------------------------------------
-    # REMOVE USERNAME
+    # PRIMARY KEY  —  uuid [pk, default: gen_random_uuid()]
+    # --------------------------------------------------------
+
+    id = models.UUIDField(
+        primary_key=True,
+        default=uuid.uuid4,
+        editable=False,
+    )
+
+    # --------------------------------------------------------
+    # REMOVE USERNAME  (login is via email)
     # --------------------------------------------------------
 
     username = None
 
     # --------------------------------------------------------
-    # GENDER
-    # --------------------------------------------------------
-
-    GENDER_CHOICES = (
-        ("M", "Male"),
-        ("F", "Female"),
-        ("O", "Other"),
-    )
-
-    gender = models.CharField(
-        max_length=1,
-        choices=GENDER_CHOICES,
-        blank=True,
-        null=True,
-    )
-
-    # --------------------------------------------------------
-    # ROLE
-    # --------------------------------------------------------
-
-    ROLE_CHOICES = (
-        ("superadmin", "Super Admin"),
-        ("user", "User"),
-    )
-
-    role = models.CharField(
-        max_length=20,
-        choices=ROLE_CHOICES,
-        default="user",
-    )
-
-    # --------------------------------------------------------
-    # EMAIL
+    # EMAIL  —  varchar(254) [not null, unique]
     # --------------------------------------------------------
 
     email = models.EmailField(
-        unique=True
+        max_length=254,
+        unique=True,
+        null=False,
+        blank=False,
     )
 
     # --------------------------------------------------------
-    # PHONE NUMBER
+    # FIRST NAME  —  varchar(150) [not null]
     # --------------------------------------------------------
 
-    phone_number = models.CharField(
-        max_length=15,
-        blank=True,
-        null=True,
+    first_name = models.CharField(
+        max_length=150,
+        null=False,
+        blank=False,
     )
 
     # --------------------------------------------------------
-    # PROFILE IMAGE URL
+    # LAST NAME  —  varchar(150) [not null]
     # --------------------------------------------------------
 
-    profile_image_url = models.URLField(
-        max_length=1000,
-        blank=True,
-        null=True,
-        help_text="Cloudinary profile image URL.",
+    last_name = models.CharField(
+        max_length=150,
+        null=False,
+        blank=False,
     )
 
     # --------------------------------------------------------
-    # CLOUDINARY PUBLIC ID
+    # PASSWORD  —  varchar(128) [not null]
     # --------------------------------------------------------
 
-    profile_image_public_id = models.CharField(
-        max_length=500,
-        blank=True,
+    password = models.CharField(
+        max_length=128,
+        null=False,
+        blank=False,
+    )
+
+    # --------------------------------------------------------
+    # LAST LOGIN  —  timestamp (nullable)
+    # --------------------------------------------------------
+
+    last_login = models.DateTimeField(
         null=True,
-        help_text="Cloudinary public ID for the profile image.",
+        blank=True,
+    )
+
+    # --------------------------------------------------------
+    # IS SUPERUSER  —  boolean [not null, default: false]
+    # --------------------------------------------------------
+
+    is_superuser = models.BooleanField(
+        default=False,
+        null=False,
+    )
+
+    # --------------------------------------------------------
+    # IS STAFF  —  boolean [not null, default: false]
+    # --------------------------------------------------------
+
+    is_staff = models.BooleanField(
+        default=False,
+        null=False,
+    )
+
+    # --------------------------------------------------------
+    # IS ACTIVE  —  boolean [not null, default: true]
+    # --------------------------------------------------------
+
+    is_active = models.BooleanField(
+        default=True,
+        null=False,
+    )
+
+    # --------------------------------------------------------
+    # DATE JOINED  —  timestamp [not null]
+    # --------------------------------------------------------
+
+    date_joined = models.DateTimeField(
+        default=timezone.now,
+        null=False,
+        editable=False,
+    )
+
+    # --------------------------------------------------------
+    # DJANGO AUTHENTICATION
+    # --------------------------------------------------------
+
+    USERNAME_FIELD = "email"
+
+    REQUIRED_FIELDS = ["first_name", "last_name"]
+
+    # --------------------------------------------------------
+    # MANAGER
+    # --------------------------------------------------------
+
+    objects = AccountsManager()
+
+    # --------------------------------------------------------
+    # META
+    # --------------------------------------------------------
+
+    class Meta:
+        db_table = "auth_user"
+
+    # --------------------------------------------------------
+    # STRING REPRESENTATION
+    # --------------------------------------------------------
+
+    def __str__(self):
+        name = f"{self.first_name} {self.last_name}".strip()
+        return f"{name} ({self.email})" if name else self.email
+
+    # --------------------------------------------------------
+    # HELPERS
+    # --------------------------------------------------------
+
+    @property
+    def full_name(self):
+        return (
+            f"{self.first_name} {self.last_name}".strip()
+            or self.email
+        )
+
+
+# ============================================================
+# USER PROFILE  —  one-to-one extension of Accounts
+# ============================================================
+
+class UserProfile(models.Model):
+    """
+    Stores additional personal information for a user.
+
+    One-to-one with Accounts. Holds the role, Google identity,
+    and all product-facing personal data (bio, avatar, location,
+    phone, etc.).
+
+    Profile images are hosted on Cloudinary.
+    """
+
+    # --------------------------------------------------------
+    # PRIMARY KEY  —  uuid [pk, default: gen_random_uuid()]
+    # --------------------------------------------------------
+
+    id = models.UUIDField(
+        primary_key=True,
+        default=uuid.uuid4,
+        editable=False,
+    )
+
+    # --------------------------------------------------------
+    # USER  —  uuid [not null, unique]
+    # One-to-one link back to auth_user.
+    # --------------------------------------------------------
+
+    user = models.OneToOneField(
+        Accounts,
+        on_delete=models.CASCADE,
+        related_name="profile",
+        null=False,
+        blank=False,
+    )
+
+    # --------------------------------------------------------
+    # ROLE  —  varchar(30) [not null, default: 'individual']
+    # --------------------------------------------------------
+
+    ROLE_CHOICES = (
+        ("individual", "Individual"),
+        ("business", "Business"),
+        ("admin", "Admin"),
+        ("superadmin", "Super Admin"),
+    )
+
+    role = models.CharField(
+        max_length=30,
+        choices=ROLE_CHOICES,
+        default="individual",
+        null=False,
+        blank=False,
     )
 
     # --------------------------------------------------------
@@ -170,214 +298,146 @@ class Accounts(AbstractUser):
         max_length=20,
         choices=AUTH_PROVIDER_CHOICES,
         default="local",
+        null=False,
+        blank=False,
     )
 
     # --------------------------------------------------------
-    # ACCOUNT ACTIVE STATUS
+    # PHONE NUMBER  —  varchar(20)
     # --------------------------------------------------------
 
-    is_active = models.BooleanField(
-        default=True
+    phone_number = models.CharField(
+        max_length=20,
+        blank=True,
+        null=True,
     )
 
     # --------------------------------------------------------
-    # YOUPATA MANAGED
-    # --------------------------------------------------------
-    #
-    # Only non-superadmin users may be flagged as Youpata-managed.
-    # The constraint below enforces this at the DB level; the
-    # clean() method gives a friendlier admin/form error.
+    # PROFILE IMAGE  —  varchar(500) (Cloudinary URL)
     # --------------------------------------------------------
 
-    is_youpata_managed = models.BooleanField(
-        default=False,
-        help_text="True if this account is managed by Youpata directly. "
-                  "Not allowed for superadmin accounts.",
+    profile_image_url = models.URLField(
+        max_length=500,
+        blank=True,
+        null=True,
+        help_text="Cloudinary profile image URL.",
     )
 
     # --------------------------------------------------------
-    # DJANGO AUTHENTICATION
+    # CLOUDINARY PUBLIC ID  —  varchar(255)
     # --------------------------------------------------------
 
-    USERNAME_FIELD = "email"
-
-    REQUIRED_FIELDS = []
+    profile_image_public_id = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True,
+        help_text="Cloudinary public ID for the profile image.",
+    )
 
     # --------------------------------------------------------
-    # MANAGER
+    # BIO  —  text
     # --------------------------------------------------------
 
-    objects = AccountsManager()
+    bio = models.TextField(
+        blank=True,
+        null=True,
+    )
+
+    # --------------------------------------------------------
+    # LOCATION  —  varchar(255)
+    # --------------------------------------------------------
+
+    location = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True,
+    )
+
+    # --------------------------------------------------------
+    # TIMESTAMPS
+    # --------------------------------------------------------
+
+    created_at = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    updated_at = models.DateTimeField(
+        auto_now=True,
+    )
 
     # --------------------------------------------------------
     # META
     # --------------------------------------------------------
 
     class Meta:
-        constraints = (
-            models.CheckConstraint(
-                condition=(
-                    models.Q(is_youpata_managed=False)
-                    | ~models.Q(role="superadmin")
-                ),
-                name="superadmin_not_youpata_managed",
-            ),
-        )
+        db_table = "user_profiles"
 
-    # ========================================================
-    # METHODS / PROPERTIES
-    # ========================================================
+    # --------------------------------------------------------
+    # STRING REPRESENTATION
+    # --------------------------------------------------------
 
     def __str__(self):
-        """
-        Display user's full name if available.
-        Otherwise display email.
-        """
-
-        name = f"{self.first_name} {self.last_name}".strip()
-
-        return (
-            f"{name} ({self.email})"
-            if name
-            else self.email
-        )
+        return f"{self.user.full_name} — {self.role}"
 
     # --------------------------------------------------------
-    # VALIDATION
-    # --------------------------------------------------------
-
-    def clean(self):
-        """
-        Disallow flagging superadmins as Youpata-managed.
-        """
-        super().clean()
-
-        if self.role == "superadmin" and self.is_youpata_managed:
-            from django.core.exceptions import ValidationError
-            raise ValidationError({
-                "is_youpata_managed": (
-                    "Superadmin accounts cannot be marked as Youpata-managed."
-                ),
-            })
-
-    # --------------------------------------------------------
-    # FULL NAME
-    # --------------------------------------------------------
-
-    @property
-    def full_name(self):
-        """
-        Return user's full name.
-        """
-
-        return (
-            f"{self.first_name} {self.last_name}".strip()
-            or self.email
-        )
-
-    # --------------------------------------------------------
-    # PROFILE IMAGE CHECK
+    # HELPERS
     # --------------------------------------------------------
 
     @property
     def has_profile_image(self):
-        """
-        Return True if the user has a profile image.
-        """
-
         return bool(self.profile_image_url)
-
-    # --------------------------------------------------------
-    # GOOGLE USER CHECK
-    # --------------------------------------------------------
-
-    @property
-    def is_google_user(self):
-        """
-        Return True if this account was created
-        or connected through Google.
-        """
-
-        return self.auth_provider == "google"
-
-    # --------------------------------------------------------
-    # SUPERAADMIN / YOUPATA-MANAGED HELPERS
-    # --------------------------------------------------------
 
     @property
     def is_superadmin(self):
-        """
-        True if this account has the superadmin role.
-        """
+        """True if this profile has the superadmin role."""
         return self.role == "superadmin"
 
     @property
-    def can_be_youpata_managed(self):
-        """
-        True if this account is allowed to carry the
-        Youpata-managed flag (i.e. not a superadmin).
-        """
-        return not self.is_superadmin
-
-    # ========================================================
-    # SUBSCRIPTION HELPERS
-    # ========================================================
-    #
-    # A user's plan comes from their active Subscription row.
-    # `Accounts` itself has no plan FK — the relationship is
-    # one user → many subscriptions (one active at a time).
-    #
-    # These properties delegate to the subscription service so
-    # callers can keep using `user.effective_plan`, `user.plan_name`
-    # without knowing about the Subscription model.
-    # ========================================================
+    def is_business(self):
+        """True if this profile has the business role."""
+        return self.role == "business"
 
     @property
-    def active_subscription(self):
-        """
-        The user's current Subscription instance, or None.
-
-        "Current" means: status is active/trialing and the
-        end_date hasn't passed (or is NULL = no expiry).
-        """
-        from subscription.services import get_active_subscription
-        return get_active_subscription(self)
+    def is_individual(self):
+        """True if this profile has the individual role."""
+        return self.role == "individual"
 
     @property
-    def effective_plan(self):
-        """
-        The plan the user is entitled to right now.
+    def is_google_user(self):
+        """True if this account was created or linked through Google."""
+        return self.auth_provider == "google"
 
-        Priority:
-            1. Plan from the user's active subscription.
-            2. Plan marked is_default=True in the catalogue.
-            3. Cheapest active plan.
-            4. None.
-        """
-        from subscription.services import get_effective_plan
-        return get_effective_plan(self)
 
-    @property
-    def plan_name(self):
-        """
-        Convenience for templates — the effective plan's name,
-        or "—" when no plan can be resolved.
-        """
-        plan = self.effective_plan
-        return plan.plan_name if plan else "—"
+# ============================================================
+# AUTO-CREATE USER PROFILE  (post_save signal)
+# ============================================================
+#
+# Every time a new Accounts row is inserted — from anywhere:
+# API signup, Django admin, `createsuperuser`, shell scripts,
+# fixtures, data migrations — a matching UserProfile row is
+# created automatically with the right default role.
+#
+# Default role:
+#   - "superadmin"  if the account is a Django superuser
+#   - "individual"  otherwise
+#
+# Idempotent — get_or_create ensures no duplicate profiles
+# even if a view also creates one explicitly.
+# ============================================================
 
-    @property
-    def is_on_default_plan(self):
-        """
-        True when the user is currently on whatever plan the
-        system marks as the default.
-        """
-        plan = self.effective_plan
-        return bool(plan and plan.is_default)
+@receiver(post_save, sender=Accounts)
+def create_user_profile(sender, instance, created, **kwargs):
+    """
+    Auto-create a UserProfile whenever a new Accounts row is inserted.
+    """
+    if not created:
+        return
 
-    @property
-    def has_active_subscription(self):
-        """
-        True if a live Subscription row exists for this user.
-        """
-        return self.active_subscription is not None
+    # Superusers get the superadmin role by default;
+    # everyone else starts as an individual.
+    role = "superadmin" if instance.is_superuser else "individual"
+
+    UserProfile.objects.get_or_create(
+        user=instance,
+        defaults={"role": role},
+    )
