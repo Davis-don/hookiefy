@@ -76,10 +76,11 @@
   color: #10202f;
 }
 
+/* ⬇⬇ This is the "Why Youpata exists" paragraph text ⬇⬇ */
 .yp-about-text {
-  margin: 0 0 1.75rem;
-  font-size: 2.1rem;
-  line-height: 1.6;
+  margin: 0 0 2rem;
+  font-size: 2.4rem;       /* bigger on desktop too */
+  line-height: 1.65;
   color: #33475b;
 }
 
@@ -274,7 +275,7 @@
   }
 
   .yp-about-text {
-    font-size: 1.85rem;
+    font-size: 2.1rem;
   }
 
   .yp-about-stat-number {
@@ -336,7 +337,7 @@
   }
 
   .yp-about-text {
-    font-size: 1.65rem;
+    font-size: 1.95rem;
   }
 
   .yp-about-stat-number {
@@ -393,7 +394,7 @@
   }
 
   .yp-about-text {
-    font-size: 1.5rem;
+    font-size: 1.8rem;
   }
 
   .yp-about-split {
@@ -449,7 +450,9 @@
   }
 
   .yp-about-text {
-    font-size: 1.9rem;
+    font-size: 1.95rem;
+    line-height: 1.65;
+    margin-bottom: 1.75rem;
   }
 
   .yp-about-text-wide {
@@ -513,7 +516,7 @@
 }
 
 /* ================================
-   RESPONSIVE — 600px  (PHONE — much larger fonts)
+   RESPONSIVE — 600px  (PHONE — body text much larger)
    ================================ */
 @media (max-width: 600px) {
   .yp-about-container {
@@ -546,8 +549,11 @@
     margin-bottom: 2rem;
   }
 
+  /* ⬇⬇ "Why Youpata exists" paragraphs — MUCH bigger on phone ⬇⬇ */
   .yp-about-text {
-    font-size: 1.85rem;
+    font-size: 2.1rem;
+    line-height: 1.7;
+    margin-bottom: 1.85rem;
   }
 
   .yp-about-text-wide {
@@ -576,13 +582,11 @@
     padding: 2.5rem 2rem;
   }
 
-  /* ⬇⬇ Heading of each card ⬇⬇ */
   .yp-about-audience h4 {
     font-size: 2.4rem;
     margin-bottom: 1.25rem;
   }
 
-  /* ⬇⬇ Text below each card title ⬇⬇ */
   .yp-about-audience p {
     font-size: 2rem;
     line-height: 1.55;
@@ -616,7 +620,7 @@
 }
 
 /* ================================
-   RESPONSIVE — 400px  (SMALL PHONE — still readable)
+   RESPONSIVE — 400px  (SMALL PHONE — still large)
    ================================ */
 @media (max-width: 400px) {
   .yp-about-eyebrow {
@@ -628,7 +632,7 @@
   }
 
   .yp-about-lead {
-    font-size: 1.6rem;
+    font-size: 1.75rem;
   }
 
   .yp-about-heading {
@@ -636,7 +640,8 @@
   }
 
   .yp-about-text {
-    font-size: 1.55rem;
+    font-size: 1.85rem;
+    line-height: 1.7;
   }
 
   .yp-about-stat-number {
@@ -644,7 +649,7 @@
   }
 
   .yp-about-stat-label {
-    font-size: 1.4rem;
+    font-size: 1.45rem;
   }
 
   .yp-about-audience h4 {
@@ -652,7 +657,7 @@
   }
 
   .yp-about-audience p {
-    font-size: 1.75rem;
+    font-size: 1.8rem;
   }
 
   .yp-about-vision-quote {
@@ -668,7 +673,7 @@
   }
 
   .yp-about-cta-text {
-    font-size: 1.6rem;
+    font-size: 1.65rem;
   }
 
   .yp-about-cta-btn {
