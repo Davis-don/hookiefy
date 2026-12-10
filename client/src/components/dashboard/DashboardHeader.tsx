@@ -1,7 +1,7 @@
 // src/components/dashboard/DashboardHeader.tsx
 
-import { useLocation } from 'react-router-dom'
-import { FiSun, FiMoon } from 'react-icons/fi'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { FiSun, FiMoon, FiSearch } from 'react-icons/fi'
 
 type Theme = 'light' | 'dark'
 
@@ -20,10 +20,12 @@ const TITLES: Record<string, string> = {
   settings: 'Settings',
   security: 'Security',
   help: 'Help & Support',
+  search: 'Search',
 }
 
 function DashboardHeader({ theme, onToggleTheme }: HeaderProps) {
   const location = useLocation()
+  const navigate = useNavigate()
 
   const segment = location.pathname
     .replace('/account/individual', '')
@@ -34,29 +36,28 @@ function DashboardHeader({ theme, onToggleTheme }: HeaderProps) {
 
   return (
     <header className="dash-header">
-      {/* Top row: title + theme toggle */}
-      <div className="dash-header-top">
-        <h1 className="dash-header-title">{title}</h1>
+      <h1 className="dash-header-title">{title}</h1>
+
+      <div className="dash-header-actions">
+        <button
+          type="button"
+          className="dash-icon-btn"
+          onClick={() => navigate('/account/individual/search')}
+          aria-label="Search"
+          title="Search"
+        >
+          <FiSearch size={20} />
+        </button>
 
         <button
           type="button"
-          className="dash-theme-btn"
+          className="dash-icon-btn"
           onClick={onToggleTheme}
           aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
           title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
         >
           {theme === 'light' ? <FiMoon size={20} /> : <FiSun size={20} />}
         </button>
-      </div>
-
-      {/* Search — sits inline on desktop, stacks below on phone */}
-      <div className="dash-header-search">
-        <input
-          className="dash-search"
-          type="search"
-          placeholder="Search…"
-          aria-label="Search"
-        />
       </div>
     </header>
   )

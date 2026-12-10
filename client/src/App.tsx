@@ -30,6 +30,7 @@ import CreateBusiness from './features/individual/pages/CreateBusiness'
 import Settings from './features/individual/pages/Settings'
 import Security from './features/individual/pages/Security'
 import HelpSupport from './features/individual/pages/HelpSupport'
+import Search from './features/individual/pages/Search'
 
 // ── Other dashboards (unchanged) ────────────────────────
 import Businessaccount from './features/business/pages/Businessaccount'
@@ -133,6 +134,7 @@ function App() {
             <Route path="settings" element={<Settings />} />
             <Route path="security" element={<Security />} />
             <Route path="help" element={<HelpSupport />} />
+           <Route path="search" element={<Search />} />
           </Route>
 
           {/* Business dashboard — unchanged, keyed per business */}

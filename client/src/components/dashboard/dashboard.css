@@ -3,12 +3,8 @@
  * All rules scoped under .dash-shell — no globals.
  * Default theme = light. Toggle adds .is-dark.
  * Content is edge-to-edge on every breakpoint.
- * Mobile header: two rows (title + theme, then full-width search).
+ * Header: title + icon-only actions (search, theme) in one row.
  */
-
-/* ════════════════════════════════════════════════════════
-   SHELL (layout skeleton, theme-agnostic)
-   ════════════════════════════════════════════════════════ */
 
 .dash-shell {
   --dash-rail-w: 260px;
@@ -23,12 +19,6 @@
   background: var(--dash-bg);
   color: var(--dash-text);
 }
-
-/* ════════════════════════════════════════════════════════
-   THEMES
-   ════════════════════════════════════════════════════════ */
-
-/* ── Light (default) ───────────────────────────────────── */
 
 .dash-shell.is-light {
   --dash-bg: #ffffff;
@@ -48,8 +38,6 @@
   --dash-shadow: rgba(0, 0, 0, 0.08);
 }
 
-/* ── Dark ──────────────────────────────────────────────── */
-
 .dash-shell.is-dark {
   --dash-bg: #0b0b0c;
   --dash-rail-bg: #1a1a1c;
@@ -68,10 +56,6 @@
   --dash-shadow: rgba(0, 0, 0, 0.5);
 }
 
-/* ════════════════════════════════════════════════════════
-   MAIN COLUMN
-   ════════════════════════════════════════════════════════ */
-
 .dash-shell .dash-main {
   flex: 1;
   display: flex;
@@ -85,10 +69,6 @@
   padding: 0;
   margin: 0;
 }
-
-/* ════════════════════════════════════════════════════════
-   DESKTOP SIDEBAR
-   ════════════════════════════════════════════════════════ */
 
 .dash-shell .dash-rail {
   width: var(--dash-rail-w);
@@ -169,10 +149,6 @@
   border-top: 1px solid var(--dash-border);
 }
 
-/* ════════════════════════════════════════════════════════
-   AVATAR
-   ════════════════════════════════════════════════════════ */
-
 .dash-shell .dash-avatar-btn {
   width: var(--dash-avatar-size);
   height: var(--dash-avatar-size);
@@ -192,10 +168,6 @@
 .dash-shell .dash-avatar-btn:hover {
   border-color: var(--dash-text);
 }
-
-/* ════════════════════════════════════════════════════════
-   PROFILE POPOVER MENU
-   ════════════════════════════════════════════════════════ */
 
 .dash-shell .dash-profile-menu {
   position: absolute;
@@ -251,10 +223,6 @@
   margin: 6px 8px;
 }
 
-/* ════════════════════════════════════════════════════════
-   HEADER (desktop: single row)
-   ════════════════════════════════════════════════════════ */
-
 .dash-shell .dash-header {
   height: var(--dash-header-h);
   flex: 0 0 var(--dash-header-h);
@@ -269,12 +237,6 @@
   z-index: 10;
 }
 
-/* On desktop the wrapper collapses so title, search, and toggle
-   sit on one line as they did before. */
-.dash-shell .dash-header-top {
-  display: contents;
-}
-
 .dash-shell .dash-header-title {
   font-size: 20px;
   font-weight: 600;
@@ -285,27 +247,14 @@
   text-overflow: ellipsis;
 }
 
-.dash-shell .dash-header-search {
+.dash-shell .dash-header-actions {
   margin-left: auto;
   display: flex;
   align-items: center;
+  gap: 8px;
 }
 
-.dash-shell .dash-search {
-  border: 1px solid var(--dash-border);
-  border-radius: 10px;
-  padding: 10px 14px;
-  font-size: 15px;
-  width: 280px;
-  background: var(--dash-search-bg);
-  color: var(--dash-text);
-}
-
-.dash-shell .dash-search::placeholder {
-  color: var(--dash-muted);
-}
-
-.dash-shell .dash-theme-btn {
+.dash-shell .dash-icon-btn {
   width: 40px;
   height: 40px;
   border-radius: 10px;
@@ -317,17 +266,12 @@
   align-items: center;
   justify-content: center;
   transition: background 0.15s ease, border-color 0.15s ease;
-  margin-left: 10px;
 }
 
-.dash-shell .dash-theme-btn:hover {
+.dash-shell .dash-icon-btn:hover {
   background: var(--dash-rail-hover);
   border-color: var(--dash-text);
 }
-
-/* ════════════════════════════════════════════════════════
-   PAGE CONTENT
-   ════════════════════════════════════════════════════════ */
 
 .dash-shell .dash-page {
   padding: 0;
@@ -346,25 +290,111 @@
   max-width: 62ch;
 }
 
-/* ════════════════════════════════════════════════════════
-   MOBILE BOTTOM BAR (hidden by default)
-   ════════════════════════════════════════════════════════ */
+.dash-shell .dash-search-page {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - var(--dash-header-h));
+  padding: 0;
+  margin: 0;
+}
+
+.dash-shell .dash-search-bar {
+  position: sticky;
+  top: var(--dash-header-h);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 24px;
+  background: var(--dash-header-bg);
+  border-bottom: 1px solid var(--dash-border);
+}
+
+.dash-shell .dash-search-bar-icon {
+  color: var(--dash-muted);
+  flex-shrink: 0;
+}
+
+.dash-shell .dash-search-input {
+  flex: 1;
+  border: 1px solid var(--dash-border);
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: 15px;
+  background: var(--dash-search-bg);
+  color: var(--dash-text);
+}
+
+.dash-shell .dash-search-input::placeholder {
+  color: var(--dash-muted);
+}
+
+.dash-shell .dash-search-clear {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--dash-rail-active);
+  color: var(--dash-text);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dash-shell .dash-search-results {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.dash-shell .dash-search-hint {
+  padding: 24px;
+  color: var(--dash-muted);
+  font-size: 15px;
+  margin: 0;
+}
+
+.dash-shell .dash-search-result {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 14px 24px;
+  border: 0;
+  border-bottom: 1px solid var(--dash-border);
+  background: transparent;
+  color: var(--dash-text);
+  text-align: left;
+  width: 100%;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.dash-shell .dash-search-result:hover {
+  background: var(--dash-rail-hover);
+}
+
+.dash-shell .dash-search-result-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.dash-shell .dash-search-result-subtitle {
+  font-size: 13px;
+  color: var(--dash-muted);
+}
 
 .dash-shell .dash-bottom-bar {
   display: none;
 }
 
-/* ════════════════════════════════════════════════════════
-   MOBILE BREAKPOINT
-   ════════════════════════════════════════════════════════ */
-
 @media (max-width: 900px) {
-  /* Hide desktop sidebar */
   .dash-shell .dash-rail {
     display: none;
   }
 
-  /* Content remains edge-to-edge */
   .dash-shell .dash-content {
     padding: 0;
     margin: 0;
@@ -375,23 +405,8 @@
     margin: 0;
   }
 
-  /* ── Header: two stacked rows ──────────────────────── */
-
   .dash-shell .dash-header {
-    height: auto;
-    flex: 0 0 auto;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-    padding: 12px 16px;
-  }
-
-  /* Row 1: title (left) + theme toggle (right) */
-  .dash-shell .dash-header-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    padding: 0 16px;
   }
 
   .dash-shell .dash-header-title {
@@ -399,24 +414,24 @@
     min-width: 0;
   }
 
-  /* Row 2: search full width */
-  .dash-shell .dash-header-search {
-    margin-left: 0;
-    width: 100%;
+  .dash-shell .dash-icon-btn {
+    width: 38px;
+    height: 38px;
   }
 
-  .dash-shell .dash-search {
-    width: 100%;
-    font-size: 14px;
-    padding: 11px 14px;
+  .dash-shell .dash-search-page {
+    min-height: calc(100vh - var(--dash-header-h) - var(--dash-bottom-h));
   }
 
-  .dash-shell .dash-theme-btn {
-    margin-left: 0;
-    flex-shrink: 0;
+  .dash-shell .dash-search-bar {
+    padding: 12px 16px;
   }
 
-  /* ── Bottom bar ─────────────────────────────────────── */
+  .dash-shell .dash-search-hint,
+  .dash-shell .dash-search-result {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
 
   .dash-shell .dash-bottom-bar {
     display: flex;
@@ -463,7 +478,6 @@
     cursor: pointer;
   }
 
-  /* Profile menu anchors to the bottom bar on mobile */
   .dash-shell .dash-profile-menu--bottom {
     left: auto;
     right: 12px;
