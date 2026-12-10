@@ -294,7 +294,7 @@ class CreateNewUserSerializer(serializers.ModelSerializer):
         - phone_number (optional)
 
     Server-controlled (client can never set these):
-        - role          → "individual" via post_save signal
+        - role          → "user" via post_save signal
         - is_active     → True
         - is_staff      → False
         - is_superuser  → False
@@ -426,13 +426,13 @@ class CreateNewUserSerializer(serializers.ModelSerializer):
                 **validated_data,
             )
 
-            # Signal already created the profile with role="individual".
+            # Signal already created the profile with role="user".
             # Attach the phone number if one was provided.
             if phone_number:
                 UserProfile.objects.update_or_create(
                     user=user,
                     defaults={
-                        "role": "individual",
+                        "role": "user",
                         "phone_number": phone_number,
                     },
                 )

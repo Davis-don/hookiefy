@@ -1,4 +1,3 @@
-# account/models.py
 
 import uuid
 
@@ -61,7 +60,7 @@ class AccountsManager(UserManager):
 
 
 # ============================================================
-# ACCOUNTS MODEL  —  matches `auth_user` exactly
+# ACCOUNTS MODEL — matches `auth_user` exactly
 # ============================================================
 
 class Accounts(AbstractUser):
@@ -73,7 +72,7 @@ class Accounts(AbstractUser):
     """
 
     # --------------------------------------------------------
-    # PRIMARY KEY  —  uuid [pk, default: gen_random_uuid()]
+    # PRIMARY KEY
     # --------------------------------------------------------
 
     id = models.UUIDField(
@@ -83,13 +82,13 @@ class Accounts(AbstractUser):
     )
 
     # --------------------------------------------------------
-    # REMOVE USERNAME  (login is via email)
+    # REMOVE USERNAME (login is via email)
     # --------------------------------------------------------
 
     username = None
 
     # --------------------------------------------------------
-    # EMAIL  —  varchar(254) [not null, unique]
+    # EMAIL
     # --------------------------------------------------------
 
     email = models.EmailField(
@@ -100,7 +99,7 @@ class Accounts(AbstractUser):
     )
 
     # --------------------------------------------------------
-    # FIRST NAME  —  varchar(150) [not null]
+    # FIRST NAME
     # --------------------------------------------------------
 
     first_name = models.CharField(
@@ -110,7 +109,7 @@ class Accounts(AbstractUser):
     )
 
     # --------------------------------------------------------
-    # LAST NAME  —  varchar(150) [not null]
+    # LAST NAME
     # --------------------------------------------------------
 
     last_name = models.CharField(
@@ -120,7 +119,7 @@ class Accounts(AbstractUser):
     )
 
     # --------------------------------------------------------
-    # PASSWORD  —  varchar(128) [not null]
+    # PASSWORD
     # --------------------------------------------------------
 
     password = models.CharField(
@@ -130,7 +129,7 @@ class Accounts(AbstractUser):
     )
 
     # --------------------------------------------------------
-    # LAST LOGIN  —  timestamp (nullable)
+    # LAST LOGIN
     # --------------------------------------------------------
 
     last_login = models.DateTimeField(
@@ -139,7 +138,7 @@ class Accounts(AbstractUser):
     )
 
     # --------------------------------------------------------
-    # IS SUPERUSER  —  boolean [not null, default: false]
+    # IS SUPERUSER
     # --------------------------------------------------------
 
     is_superuser = models.BooleanField(
@@ -148,7 +147,7 @@ class Accounts(AbstractUser):
     )
 
     # --------------------------------------------------------
-    # IS STAFF  —  boolean [not null, default: false]
+    # IS STAFF
     # --------------------------------------------------------
 
     is_staff = models.BooleanField(
@@ -157,7 +156,7 @@ class Accounts(AbstractUser):
     )
 
     # --------------------------------------------------------
-    # IS ACTIVE  —  boolean [not null, default: true]
+    # IS ACTIVE
     # --------------------------------------------------------
 
     is_active = models.BooleanField(
@@ -166,7 +165,7 @@ class Accounts(AbstractUser):
     )
 
     # --------------------------------------------------------
-    # DATE JOINED  —  timestamp [not null]
+    # DATE JOINED
     # --------------------------------------------------------
 
     date_joined = models.DateTimeField(
@@ -217,22 +216,24 @@ class Accounts(AbstractUser):
 
 
 # ============================================================
-# USER PROFILE  —  one-to-one extension of Accounts
+# USER PROFILE — one-to-one extension of Accounts
 # ============================================================
 
 class UserProfile(models.Model):
     """
     Stores additional personal information for a user.
 
-    One-to-one with Accounts. Holds the role, Google identity,
-    and all product-facing personal data (bio, avatar, location,
-    phone, etc.).
+    One-to-one with Accounts. Holds the system role, Google
+    identity, and all product-facing personal data.
+
+    Business ownership is managed separately through the
+    Business model.
 
     Profile images are hosted on Cloudinary.
     """
 
     # --------------------------------------------------------
-    # PRIMARY KEY  —  uuid [pk, default: gen_random_uuid()]
+    # PRIMARY KEY
     # --------------------------------------------------------
 
     id = models.UUIDField(
@@ -242,8 +243,7 @@ class UserProfile(models.Model):
     )
 
     # --------------------------------------------------------
-    # USER  —  uuid [not null, unique]
-    # One-to-one link back to auth_user.
+    # USER — one-to-one link back to auth_user
     # --------------------------------------------------------
 
     user = models.OneToOneField(
@@ -255,12 +255,11 @@ class UserProfile(models.Model):
     )
 
     # --------------------------------------------------------
-    # ROLE  —  varchar(30) [not null, default: 'individual']
+    # SYSTEM ROLE
     # --------------------------------------------------------
 
     ROLE_CHOICES = (
-        ("individual", "Individual"),
-        ("business", "Business"),
+        ("user", "User"),
         ("admin", "Admin"),
         ("superadmin", "Super Admin"),
     )
@@ -268,7 +267,7 @@ class UserProfile(models.Model):
     role = models.CharField(
         max_length=30,
         choices=ROLE_CHOICES,
-        default="individual",
+        default="user",
         null=False,
         blank=False,
     )
@@ -303,7 +302,7 @@ class UserProfile(models.Model):
     )
 
     # --------------------------------------------------------
-    # PHONE NUMBER  —  varchar(20)
+    # PHONE NUMBER
     # --------------------------------------------------------
 
     phone_number = models.CharField(
@@ -313,7 +312,7 @@ class UserProfile(models.Model):
     )
 
     # --------------------------------------------------------
-    # PROFILE IMAGE  —  varchar(500) (Cloudinary URL)
+    # PROFILE IMAGE
     # --------------------------------------------------------
 
     profile_image_url = models.URLField(
@@ -324,7 +323,7 @@ class UserProfile(models.Model):
     )
 
     # --------------------------------------------------------
-    # CLOUDINARY PUBLIC ID  —  varchar(255)
+    # CLOUDINARY PUBLIC ID
     # --------------------------------------------------------
 
     profile_image_public_id = models.CharField(
@@ -335,7 +334,7 @@ class UserProfile(models.Model):
     )
 
     # --------------------------------------------------------
-    # BIO  —  text
+    # BIO
     # --------------------------------------------------------
 
     bio = models.TextField(
@@ -344,7 +343,7 @@ class UserProfile(models.Model):
     )
 
     # --------------------------------------------------------
-    # LOCATION  —  varchar(255)
+    # LOCATION
     # --------------------------------------------------------
 
     location = models.CharField(
@@ -393,14 +392,14 @@ class UserProfile(models.Model):
         return self.role == "superadmin"
 
     @property
-    def is_business(self):
-        """True if this profile has the business role."""
-        return self.role == "business"
+    def is_admin(self):
+        """True if this profile has the admin role."""
+        return self.role == "admin"
 
     @property
-    def is_individual(self):
-        """True if this profile has the individual role."""
-        return self.role == "individual"
+    def is_user(self):
+        """True if this profile has the ordinary user role."""
+        return self.role == "user"
 
     @property
     def is_google_user(self):
@@ -409,20 +408,17 @@ class UserProfile(models.Model):
 
 
 # ============================================================
-# AUTO-CREATE USER PROFILE  (post_save signal)
+# AUTO-CREATE USER PROFILE (post_save signal)
 # ============================================================
 #
-# Every time a new Accounts row is inserted — from anywhere:
-# API signup, Django admin, `createsuperuser`, shell scripts,
-# fixtures, data migrations — a matching UserProfile row is
-# created automatically with the right default role.
+# Every time a new Accounts row is inserted, a matching
+# UserProfile row is created automatically.
 #
 # Default role:
-#   - "superadmin"  if the account is a Django superuser
-#   - "individual"  otherwise
+#   - "superadmin" if the account is a Django superuser
+#   - "user" otherwise
 #
-# Idempotent — get_or_create ensures no duplicate profiles
-# even if a view also creates one explicitly.
+# Idempotent — get_or_create prevents duplicate profiles.
 # ============================================================
 
 @receiver(post_save, sender=Accounts)
@@ -430,12 +426,11 @@ def create_user_profile(sender, instance, created, **kwargs):
     """
     Auto-create a UserProfile whenever a new Accounts row is inserted.
     """
+
     if not created:
         return
 
-    # Superusers get the superadmin role by default;
-    # everyone else starts as an individual.
-    role = "superadmin" if instance.is_superuser else "individual"
+    role = "superadmin" if instance.is_superuser else "user"
 
     UserProfile.objects.get_or_create(
         user=instance,
