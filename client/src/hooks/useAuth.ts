@@ -24,6 +24,17 @@ export type AuthUser = {
   first_name: string
   last_name: string
   full_name: string
+  /**
+   * System-level role.
+   * NOTE: `business` is legacy — a business is an entity owned by an
+   * `individual`, not a separate user role. Kept here temporarily so
+   * existing accounts keep working until the backend normalises to
+   * `individual`. See ROLE_DASHBOARDS below.
+   *
+   * TODO (architecture): eventually split into
+   *   role: 'user' | 'admin' | 'superadmin'
+   *   businesses: fetched separately from the business API.
+   */
   role: 'individual' | 'business' | 'admin' | 'superadmin' | string
   auth_provider: string
   phone_number: string | null
@@ -55,14 +66,35 @@ export type RegisterPayload = {
 
 const ROLE_DASHBOARDS: Record<string, string> = {
   individual: '/account/individual',
-  business: '/account/business',
+  // Temporary backward compatibility — business owners are individuals
+  // who own business entities; they land on the individual dashboard
+  // and reach their businesses via the account switcher.
+  // Remove once the backend consistently issues `individual`.
+  business: '/account/individual',
   admin: '/account/admin',
   superadmin: '/account/superadmin',
 }
 
 export function getDashboardForRole(role?: string): string {
-  if (!role) return '/'
-  return ROLE_DASHBOARDS[role] ?? '/'
+  if (!role) return '/account/individual'
+  return ROLE_DASHBOARDS[role] ?? '/account/individual'
+}
+
+/**
+ * Resolve the post-authentication destination for a user.
+ * Precedence: superadmin > admin > individual (handled by the map).
+ */
+export function getPostAuthPath(user?: AuthUser): string {
+  if (!user) return '/account/individual'
+  return getDashboardForRole(user.role)
+}
+
+/**
+ * Admins and superadmins are locked to their own dashboards and must
+ * never be honoured into an ordinary user route via a stale `from`.
+ */
+function isPrivileged(user?: AuthUser): boolean {
+  return user?.role === 'admin' || user?.role === 'superadmin'
 }
 
 
@@ -128,9 +160,15 @@ export function useAuth() {
   const setTokens = useAuthStore((s) => s.setTokens)
   const { success, error } = useToast()
 
-  const from = (location.state as { from?: string })?.from
+  // Only honour a `from` state that points into the protected app.
+  // Prevents a stale /signin or /join value from looping us back.
+  const rawFrom = (location.state as { from?: string } | null)?.from
+  const from =
+    rawFrom && rawFrom.startsWith('/account/') ? rawFrom : undefined
 
   // ── Post-login: store tokens, refetch user, redirect ─────
+  // Shared by email login and Google login so both follow
+  // identical navigation rules.
   const onAuthSuccess = (data: AuthResponse) => {
     setTokens({
       access: data.tokens.access,
@@ -138,7 +176,15 @@ export function useAuth() {
     })
     queryClient.invalidateQueries({ queryKey: ['currentUser'] })
     success(data.message || 'Login successful.')
-    const destination = from ?? getDashboardForRole(data.user?.role)
+
+    // Admins/superadmins always go to their own dashboard — a stale
+    // `from` must never route them into an ordinary user page.
+    // Everyone else may return to the protected page they originally
+    // requested, falling back to their role's default dashboard.
+    const destination = isPrivileged(data.user)
+      ? getPostAuthPath(data.user)
+      : from ?? getPostAuthPath(data.user)
+
     navigate(destination, { replace: true })
   }
 

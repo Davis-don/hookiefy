@@ -16,7 +16,22 @@ import Terms from './pages/Terms'
 import Privacy from './pages/Privacy'
 import Cookies from './pages/Cookies'
 
-import Individualaccount from './features/individual/pages/Individualaccount'
+// ── Layouts ─────────────────────────────────────────────
+import IndividualLayout from './layouts/IndividualLayout'
+
+// ── Individual dashboard pages ──────────────────────────
+import DashboardHome from './features/individual/pages/DashboardHome'
+import Profile from './features/individual/pages/Profile'
+import Activity from './features/individual/pages/Activity'
+import SavedItems from './features/individual/pages/SavedItems'
+import Notifications from './features/individual/pages/Notifications'
+import MyBusinesses from './features/individual/pages/MyBusinesses'
+import CreateBusiness from './features/individual/pages/CreateBusiness'
+import Settings from './features/individual/pages/Settings'
+import Security from './features/individual/pages/Security'
+import HelpSupport from './features/individual/pages/HelpSupport'
+
+// ── Other dashboards (unchanged) ────────────────────────
 import Businessaccount from './features/business/pages/Businessaccount'
 import Adminaccount from './features/admin/pages/Adminaccount'
 import Superadminaccount from './features/superadmin/pages/Superadminaccount'
@@ -96,21 +111,35 @@ function App() {
               Role-gated per dashboard
               ================================ */}
 
-          {/* Individual dashboard */}
+          {/* Individual dashboard — nested layout.
+              Child paths are RELATIVE (no leading slash) so they
+              render inside IndividualLayout's <Outlet />.
+              ProtectedRoute gates the whole subtree once. */}
           <Route
             path="/account/individual"
             element={
-              <ProtectedRoute requiredRole="individual">
-                <Individualaccount />
+              <ProtectedRoute>
+                <IndividualLayout />
               </ProtectedRoute>
             }
-          />
+          >
+            <Route index element={<DashboardHome />} />
+            <Route path="profile" element={<Profile />} />
+            <Route path="activity" element={<Activity />} />
+            <Route path="saved" element={<SavedItems />} />
+            <Route path="notifications" element={<Notifications />} />
+            <Route path="businesses" element={<MyBusinesses />} />
+            <Route path="businesses/new" element={<CreateBusiness />} />
+            <Route path="settings" element={<Settings />} />
+            <Route path="security" element={<Security />} />
+            <Route path="help" element={<HelpSupport />} />
+          </Route>
 
-          {/* Business dashboard */}
+          {/* Business dashboard — unchanged, keyed per business */}
           <Route
-            path="/account/business"
+            path="/account/business/:businessId"
             element={
-              <ProtectedRoute requiredRole="business">
+              <ProtectedRoute>
                 <Businessaccount />
               </ProtectedRoute>
             }

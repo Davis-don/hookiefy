@@ -1,0 +1,473 @@
+/* src/components/dashboard/dashboard.css
+ *
+ * All rules scoped under .dash-shell — no globals.
+ * Default theme = light. Toggle adds .is-dark.
+ * Content is edge-to-edge on every breakpoint.
+ * Mobile header: two rows (title + theme, then full-width search).
+ */
+
+/* ════════════════════════════════════════════════════════
+   SHELL (layout skeleton, theme-agnostic)
+   ════════════════════════════════════════════════════════ */
+
+.dash-shell {
+  --dash-rail-w: 260px;
+  --dash-rail-font: 15px;
+  --dash-header-h: 64px;
+  --dash-bottom-h: 64px;
+  --dash-avatar-size: 44px;
+
+  display: flex;
+  min-height: 100vh;
+  font-size: 16px;
+  background: var(--dash-bg);
+  color: var(--dash-text);
+}
+
+/* ════════════════════════════════════════════════════════
+   THEMES
+   ════════════════════════════════════════════════════════ */
+
+/* ── Light (default) ───────────────────────────────────── */
+
+.dash-shell.is-light {
+  --dash-bg: #ffffff;
+  --dash-rail-bg: #f7f7f8;
+  --dash-rail-hover: #efeff1;
+  --dash-rail-active: #e7e7ea;
+  --dash-header-bg: #ffffff;
+  --dash-border: #e5e5e8;
+  --dash-text: #0b0b0c;
+  --dash-muted: #6b6b72;
+  --dash-danger: #dc2626;
+  --dash-search-bg: #f3f3f5;
+  --dash-brand-bg: #0b0b0c;
+  --dash-brand-fg: #ffffff;
+  --dash-avatar-bg: #e7e7ea;
+  --dash-avatar-fg: #0b0b0c;
+  --dash-shadow: rgba(0, 0, 0, 0.08);
+}
+
+/* ── Dark ──────────────────────────────────────────────── */
+
+.dash-shell.is-dark {
+  --dash-bg: #0b0b0c;
+  --dash-rail-bg: #1a1a1c;
+  --dash-rail-hover: #26262a;
+  --dash-rail-active: #2f2f34;
+  --dash-header-bg: #111113;
+  --dash-border: #2a2a2e;
+  --dash-text: #f5f5f5;
+  --dash-muted: #9a9aa0;
+  --dash-danger: #f87171;
+  --dash-search-bg: #1a1a1c;
+  --dash-brand-bg: #ffffff;
+  --dash-brand-fg: #0b0b0c;
+  --dash-avatar-bg: #2f2f34;
+  --dash-avatar-fg: #ffffff;
+  --dash-shadow: rgba(0, 0, 0, 0.5);
+}
+
+/* ════════════════════════════════════════════════════════
+   MAIN COLUMN
+   ════════════════════════════════════════════════════════ */
+
+.dash-shell .dash-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dash-shell .dash-content {
+  flex: 1;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+}
+
+/* ════════════════════════════════════════════════════════
+   DESKTOP SIDEBAR
+   ════════════════════════════════════════════════════════ */
+
+.dash-shell .dash-rail {
+  width: var(--dash-rail-w);
+  flex: 0 0 var(--dash-rail-w);
+  background: var(--dash-rail-bg);
+  border-right: 1px solid var(--dash-border);
+  display: flex;
+  flex-direction: column;
+  padding: 20px 12px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  z-index: 20;
+}
+
+.dash-shell .dash-rail-brand {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 0;
+  background: var(--dash-brand-bg);
+  color: var(--dash-brand-fg);
+  font-weight: 800;
+  font-size: 22px;
+  cursor: pointer;
+  margin: 0 0 24px 8px;
+}
+
+.dash-shell .dash-rail-nav {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dash-shell .dash-rail-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: var(--dash-rail-font);
+  font-weight: 500;
+  color: var(--dash-text);
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.dash-shell .dash-rail-link:hover {
+  background: var(--dash-rail-hover);
+}
+
+.dash-shell .dash-rail-link.is-active {
+  background: var(--dash-rail-active);
+  color: var(--dash-text);
+  font-weight: 600;
+}
+
+.dash-shell .dash-rail-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  color: inherit;
+  flex-shrink: 0;
+}
+
+.dash-shell .dash-rail-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dash-shell .dash-rail-footer {
+  position: relative;
+  padding-top: 16px;
+  border-top: 1px solid var(--dash-border);
+}
+
+/* ════════════════════════════════════════════════════════
+   AVATAR
+   ════════════════════════════════════════════════════════ */
+
+.dash-shell .dash-avatar-btn {
+  width: var(--dash-avatar-size);
+  height: var(--dash-avatar-size);
+  border-radius: 50%;
+  border: 2px solid var(--dash-border);
+  background: var(--dash-avatar-bg);
+  color: var(--dash-avatar-fg);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.15s ease;
+}
+
+.dash-shell .dash-avatar-btn:hover {
+  border-color: var(--dash-text);
+}
+
+/* ════════════════════════════════════════════════════════
+   PROFILE POPOVER MENU
+   ════════════════════════════════════════════════════════ */
+
+.dash-shell .dash-profile-menu {
+  position: absolute;
+  bottom: 0;
+  left: calc(100% + 12px);
+  min-width: 220px;
+  background: var(--dash-rail-bg);
+  border: 1px solid var(--dash-border);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px var(--dash-shadow);
+  padding: 8px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+}
+
+.dash-shell .dash-profile-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: 8px;
+  background: transparent;
+  border: 0;
+  font-size: 15px;
+  color: var(--dash-text);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  width: 100%;
+}
+
+.dash-shell .dash-profile-menu-item:hover {
+  background: var(--dash-rail-hover);
+}
+
+.dash-shell .dash-profile-menu-item.is-danger {
+  color: var(--dash-danger);
+}
+
+.dash-shell .dash-profile-menu-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  color: inherit;
+}
+
+.dash-shell .dash-profile-menu-sep {
+  height: 1px;
+  background: var(--dash-border);
+  margin: 6px 8px;
+}
+
+/* ════════════════════════════════════════════════════════
+   HEADER (desktop: single row)
+   ════════════════════════════════════════════════════════ */
+
+.dash-shell .dash-header {
+  height: var(--dash-header-h);
+  flex: 0 0 var(--dash-header-h);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 32px;
+  background: var(--dash-header-bg);
+  border-bottom: 1px solid var(--dash-border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+/* On desktop the wrapper collapses so title, search, and toggle
+   sit on one line as they did before. */
+.dash-shell .dash-header-top {
+  display: contents;
+}
+
+.dash-shell .dash-header-title {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0;
+  color: var(--dash-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dash-shell .dash-header-search {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+}
+
+.dash-shell .dash-search {
+  border: 1px solid var(--dash-border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 15px;
+  width: 280px;
+  background: var(--dash-search-bg);
+  color: var(--dash-text);
+}
+
+.dash-shell .dash-search::placeholder {
+  color: var(--dash-muted);
+}
+
+.dash-shell .dash-theme-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--dash-border);
+  background: var(--dash-search-bg);
+  color: var(--dash-text);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, border-color 0.15s ease;
+  margin-left: 10px;
+}
+
+.dash-shell .dash-theme-btn:hover {
+  background: var(--dash-rail-hover);
+  border-color: var(--dash-text);
+}
+
+/* ════════════════════════════════════════════════════════
+   PAGE CONTENT
+   ════════════════════════════════════════════════════════ */
+
+.dash-shell .dash-page {
+  padding: 0;
+  margin: 0;
+}
+
+.dash-shell .dash-page h2 {
+  margin: 0 0 10px;
+  font-size: 26px;
+  color: var(--dash-text);
+}
+
+.dash-shell .dash-page p {
+  font-size: 16px;
+  color: var(--dash-muted);
+  max-width: 62ch;
+}
+
+/* ════════════════════════════════════════════════════════
+   MOBILE BOTTOM BAR (hidden by default)
+   ════════════════════════════════════════════════════════ */
+
+.dash-shell .dash-bottom-bar {
+  display: none;
+}
+
+/* ════════════════════════════════════════════════════════
+   MOBILE BREAKPOINT
+   ════════════════════════════════════════════════════════ */
+
+@media (max-width: 900px) {
+  /* Hide desktop sidebar */
+  .dash-shell .dash-rail {
+    display: none;
+  }
+
+  /* Content remains edge-to-edge */
+  .dash-shell .dash-content {
+    padding: 0;
+    margin: 0;
+  }
+
+  .dash-shell .dash-page {
+    padding: 0;
+    margin: 0;
+  }
+
+  /* ── Header: two stacked rows ──────────────────────── */
+
+  .dash-shell .dash-header {
+    height: auto;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px 16px;
+  }
+
+  /* Row 1: title (left) + theme toggle (right) */
+  .dash-shell .dash-header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .dash-shell .dash-header-title {
+    font-size: 18px;
+    min-width: 0;
+  }
+
+  /* Row 2: search full width */
+  .dash-shell .dash-header-search {
+    margin-left: 0;
+    width: 100%;
+  }
+
+  .dash-shell .dash-search {
+    width: 100%;
+    font-size: 14px;
+    padding: 11px 14px;
+  }
+
+  .dash-shell .dash-theme-btn {
+    margin-left: 0;
+    flex-shrink: 0;
+  }
+
+  /* ── Bottom bar ─────────────────────────────────────── */
+
+  .dash-shell .dash-bottom-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    position: fixed;
+    inset: auto 0 0 0;
+    height: var(--dash-bottom-h);
+    background: var(--dash-rail-bg);
+    border-top: 1px solid var(--dash-border);
+    z-index: 30;
+    padding: 0 12px;
+  }
+
+  .dash-shell .dash-bottom-link {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--dash-text);
+    text-decoration: none;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+
+  .dash-shell .dash-bottom-link.is-active {
+    color: var(--dash-text);
+    background: var(--dash-rail-active);
+  }
+
+  .dash-shell .dash-bottom-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid var(--dash-border);
+    background: var(--dash-avatar-bg);
+    color: var(--dash-avatar-fg);
+    font-weight: 700;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  /* Profile menu anchors to the bottom bar on mobile */
+  .dash-shell .dash-profile-menu--bottom {
+    left: auto;
+    right: 12px;
+    bottom: calc(var(--dash-bottom-h) + 10px);
+    min-width: 220px;
+  }
+}

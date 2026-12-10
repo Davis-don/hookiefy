@@ -1,3 +1,4 @@
+
 // src/components/ProtectedRoute/ProtectedRoute.tsx
 
 import { Navigate, useLocation } from 'react-router-dom'
@@ -11,22 +12,37 @@ type ProtectedRouteProps = {
   children: React.ReactNode
 
   /**
-   * Optional role(s) allowed to access this route.
+   * Optional system role(s) allowed to access this route.
+   *
    * If omitted, any authenticated user is allowed.
    *
-   * Example: requiredRole="superadmin"
-   *          requiredRole={['admin', 'superadmin']}
+   * Examples:
+   * requiredRole="superadmin"
+   * requiredRole={['admin', 'superadmin']}
    */
   requiredRole?: string | string[]
 }
 
 
-function ProtectedRoute({ children, requiredRole }: ProtectedRouteProps) {
+function ProtectedRoute({
+  children,
+  requiredRole,
+}: ProtectedRouteProps) {
   const location = useLocation()
-  const access = useAuthStore((s) => s.access)
-  const { data: user, isLoading } = useCurrentUser()
 
-  // ── 1. No token → redirect to sign-in ────────────────────
+  const access = useAuthStore((s) => s.access)
+
+  const {
+    data: user,
+    isLoading,
+    isError,
+  } = useCurrentUser()
+
+
+  // ============================================================
+  // 1. NO ACCESS TOKEN
+  // ============================================================
+
   if (!access) {
     return (
       <Navigate
@@ -37,7 +53,11 @@ function ProtectedRoute({ children, requiredRole }: ProtectedRouteProps) {
     )
   }
 
-  // ── 2. Fetching user → show loader ──────────────────────
+
+  // ============================================================
+  // 2. FETCHING CURRENT USER
+  // ============================================================
+
   if (isLoading) {
     return (
       <div className="route-loading">
@@ -47,9 +67,12 @@ function ProtectedRoute({ children, requiredRole }: ProtectedRouteProps) {
     )
   }
 
-  // ── 3. Token exists but user fetch failed → invalid ─────
-  // (expired token, revoked, backend rejects)
-  if (!user) {
+
+  // ============================================================
+  // 3. INVALID OR EXPIRED SESSION
+  // ============================================================
+
+  if (isError || !user) {
     return (
       <Navigate
         to="/signin"
@@ -59,13 +82,18 @@ function ProtectedRoute({ children, requiredRole }: ProtectedRouteProps) {
     )
   }
 
-  // ── 4. Role check ──────────────────────────────────────
+
+  // ============================================================
+  // 4. SYSTEM ROLE AUTHORIZATION
+  // Only applies when requiredRole is provided.
+  // ============================================================
+
   if (requiredRole) {
-    const allowed = Array.isArray(requiredRole)
+    const allowedRoles = Array.isArray(requiredRole)
       ? requiredRole
       : [requiredRole]
 
-    if (!allowed.includes(user.role)) {
+    if (!allowedRoles.includes(user.role)) {
       return (
         <Navigate
           to="/"
@@ -76,8 +104,13 @@ function ProtectedRoute({ children, requiredRole }: ProtectedRouteProps) {
     }
   }
 
-  // ── 5. Authorized — render children ────────────────────
+
+  // ============================================================
+  // 5. AUTHORIZED
+  // ============================================================
+
   return <>{children}</>
 }
+
 
 export default ProtectedRoute
