@@ -5,6 +5,7 @@ import { Outlet } from 'react-router-dom'
 
 import DashboardSidebar from '../components/dashboard/DashboardSidebar'
 import DashboardHeader from '../components/dashboard/DashboardHeader'
+import { useHideOnScroll } from '../hooks/useHideOnScroll'
 import '../components/dashboard/dashboard.css'
 
 type Theme = 'light' | 'dark'
@@ -14,16 +15,13 @@ const STORAGE_KEY = 'youpata-theme'
 function readInitialTheme(): Theme {
   if (typeof window === 'undefined') return 'light'
   const stored = window.localStorage.getItem(STORAGE_KEY)
-  return stored === 'dark' ? 'dark' : 'light'   // default = light
+  return stored === 'dark' ? 'dark' : 'light'
 }
 
-/**
- * Dashboard shell — light by default, dark on toggle.
- */
 function IndividualLayout() {
   const [theme, setTheme] = useState<Theme>(readInitialTheme)
+  const barsHidden = useHideOnScroll()
 
-  // Persist the choice
   useEffect(() => {
     window.localStorage.setItem(STORAGE_KEY, theme)
   }, [theme])
@@ -31,7 +29,13 @@ function IndividualLayout() {
   const toggleTheme = () => setTheme((t) => (t === 'light' ? 'dark' : 'light'))
 
   return (
-    <div className={`dash-shell ${theme === 'dark' ? 'is-dark' : 'is-light'}`}>
+    <div
+      className={
+        'dash-shell '
+        + (theme === 'dark' ? 'is-dark' : 'is-light')
+        + (barsHidden ? ' bars-hidden' : '')
+      }
+    >
       <DashboardSidebar />
 
       <div className="dash-main">

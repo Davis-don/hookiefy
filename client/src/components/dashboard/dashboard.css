@@ -485,3 +485,45 @@
     min-width: 220px;
   }
 }
+/* ════════════════════════════════════════════════════════
+   AUTO-HIDE HEADER + BOTTOM BAR ON MOBILE SCROLL
+   ========================================================
+   The .bars-hidden class is applied to .dash-shell by
+   IndividualLayout when the user scrolls down on mobile.
+   On desktop, these rules don't apply (header isn't fixed,
+   sidebar never hides).
+   ════════════════════════════════════════════════════════ */
+
+@media (max-width: 900px) {
+  /* Make both bars fixed so hiding actually frees space */
+  .dash-shell .dash-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+    will-change: transform;
+  }
+
+  .dash-shell .dash-content {
+    /* Reserve space for the fixed header */
+    padding-top: var(--dash-header-h);
+  }
+
+  .dash-shell.bars-hidden .dash-header {
+    transform: translateY(-100%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .dash-shell .dash-bottom-bar {
+    transition: transform 0.25s ease, opacity 0.25s ease;
+    will-change: transform;
+  }
+
+  .dash-shell.bars-hidden .dash-bottom-bar {
+    transform: translateY(100%);
+    opacity: 0;
+    pointer-events: none;
+  }
+}
