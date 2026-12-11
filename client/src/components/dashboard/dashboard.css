@@ -3,7 +3,9 @@
  * All rules scoped under .dash-shell — no globals.
  * Default theme = light. Toggle adds .is-dark.
  * Content is edge-to-edge on every breakpoint.
- * Header: title + icon-only actions (search, theme) in one row.
+ * Header: title + icon-only actions (search, theme, menu).
+ * Avatar lives ONLY in the sidebar rail (desktop) and
+ * bottom bar (mobile) — never in the header.
  */
 
 .dash-shell {
@@ -69,6 +71,10 @@
   padding: 0;
   margin: 0;
 }
+
+/* ════════════════════════════════════════════════════════
+   DESKTOP RAIL (SIDEBAR)
+   ════════════════════════════════════════════════════════ */
 
 .dash-shell .dash-rail {
   width: var(--dash-rail-w);
@@ -149,6 +155,10 @@
   border-top: 1px solid var(--dash-border);
 }
 
+/* ════════════════════════════════════════════════════════
+   AVATAR + PROFILE POPOVER (used by rail + mobile bottom bar)
+   ════════════════════════════════════════════════════════ */
+
 .dash-shell .dash-avatar-btn {
   width: var(--dash-avatar-size);
   height: var(--dash-avatar-size);
@@ -223,6 +233,10 @@
   margin: 6px 8px;
 }
 
+/* ════════════════════════════════════════════════════════
+   HEADER
+   ════════════════════════════════════════════════════════ */
+
 .dash-shell .dash-header {
   height: var(--dash-header-h);
   flex: 0 0 var(--dash-header-h);
@@ -273,6 +287,15 @@
   border-color: var(--dash-text);
 }
 
+/* Menu button is hidden on desktop (rail exists), shown on mobile */
+.dash-shell .dash-menu-btn {
+  display: none;
+}
+
+/* ════════════════════════════════════════════════════════
+   PAGE CONTENT
+   ════════════════════════════════════════════════════════ */
+
 .dash-shell .dash-page {
   padding: 0;
   margin: 0;
@@ -289,6 +312,10 @@
   color: var(--dash-muted);
   max-width: 62ch;
 }
+
+/* ════════════════════════════════════════════════════════
+   SEARCH PAGE
+   ════════════════════════════════════════════════════════ */
 
 .dash-shell .dash-search-page {
   display: flex;
@@ -386,9 +413,109 @@
   color: var(--dash-muted);
 }
 
+/* ════════════════════════════════════════════════════════
+   MOBILE BOTTOM BAR
+   ════════════════════════════════════════════════════════ */
+
 .dash-shell .dash-bottom-bar {
   display: none;
 }
+
+/* ════════════════════════════════════════════════════════
+   DRAWER (opened by header 3-lines menu)
+   ════════════════════════════════════════════════════════ */
+
+.dash-shell .dash-drawer-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 90;
+  display: flex;
+}
+
+.dash-shell .dash-drawer {
+  width: min(320px, 85vw);
+  background: var(--dash-rail-bg);
+  border-right: 1px solid var(--dash-border);
+  height: 100%;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  animation: dash-drawer-in 0.2s ease;
+  overflow-y: auto;
+}
+
+@keyframes dash-drawer-in {
+  from { transform: translateX(-100%); }
+  to   { transform: translateX(0); }
+}
+
+.dash-shell .dash-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px 12px;
+  border-bottom: 1px solid var(--dash-border);
+  margin-bottom: 8px;
+}
+
+.dash-shell .dash-drawer-title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dash-muted);
+}
+
+.dash-shell .dash-drawer-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--dash-text);
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+}
+
+.dash-shell .dash-drawer-link:hover {
+  background: var(--dash-rail-hover);
+}
+
+.dash-shell .dash-drawer-link.is-active {
+  background: var(--dash-rail-active);
+  font-weight: 600;
+}
+
+.dash-shell .dash-drawer-link.is-danger {
+  color: var(--dash-danger);
+}
+
+.dash-shell .dash-drawer-icon {
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.dash-shell .dash-drawer-sep {
+  height: 1px;
+  background: var(--dash-border);
+  margin: 8px 8px;
+}
+
+/* ════════════════════════════════════════════════════════
+   RESPONSIVE — MOBILE (≤900px)
+   ════════════════════════════════════════════════════════ */
 
 @media (max-width: 900px) {
   .dash-shell .dash-rail {
@@ -417,6 +544,11 @@
   .dash-shell .dash-icon-btn {
     width: 38px;
     height: 38px;
+  }
+
+  /* Show the 3-lines menu button on mobile */
+  .dash-shell .dash-menu-btn {
+    display: inline-flex;
   }
 
   .dash-shell .dash-search-page {
@@ -485,17 +617,12 @@
     min-width: 220px;
   }
 }
+
 /* ════════════════════════════════════════════════════════
    AUTO-HIDE HEADER + BOTTOM BAR ON MOBILE SCROLL
-   ========================================================
-   The .bars-hidden class is applied to .dash-shell by
-   IndividualLayout when the user scrolls down on mobile.
-   On desktop, these rules don't apply (header isn't fixed,
-   sidebar never hides).
    ════════════════════════════════════════════════════════ */
 
 @media (max-width: 900px) {
-  /* Make both bars fixed so hiding actually frees space */
   .dash-shell .dash-header {
     position: fixed;
     top: 0;
@@ -506,7 +633,6 @@
   }
 
   .dash-shell .dash-content {
-    /* Reserve space for the fixed header */
     padding-top: var(--dash-header-h);
   }
 
