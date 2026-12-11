@@ -1,6 +1,6 @@
 // src/components/dashboard/DashboardSidebar.tsx
 
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { type ReactNode } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import {
   FiHome,
@@ -18,10 +18,6 @@ import {
 import { useCurrentUser } from '../../hooks/useCurrentUser'
 import { useAuthStore } from '../../store/authStore'
 
-// ════════════════════════════════════════════════════════
-// Navigation config
-// ════════════════════════════════════════════════════════
-
 type NavItem = {
   label: string
   to: string
@@ -30,6 +26,7 @@ type NavItem = {
 }
 
 const ICON_SIZE = 26
+const ACCOUNT_ICON_SIZE = 22
 
 const PRIMARY: NavItem[] = [
   { label: 'Dashboard',     to: '/account/individual',               icon: <FiHome size={ICON_SIZE} />,     end: true },
@@ -39,44 +36,25 @@ const PRIMARY: NavItem[] = [
   { label: 'Notifications', to: '/account/individual/notifications', icon: <FiBell size={ICON_SIZE} /> },
 ]
 
-const PROFILE_MENU: NavItem[] = [
-  { label: 'My Profile',     to: '/account/individual/profile',  icon: <FiUser size={20} /> },
-  { label: 'Settings',       to: '/account/individual/settings', icon: <FiSettings size={20} /> },
-  { label: 'Security',       to: '/account/individual/security', icon: <FiShield size={20} /> },
-  { label: 'Help & Support', to: '/account/individual/help',     icon: <FiHelpCircle size={20} /> },
+const ACCOUNT: NavItem[] = [
+  { label: 'My Profile',     to: '/account/individual/profile',  icon: <FiUser size={ACCOUNT_ICON_SIZE} /> },
+  { label: 'Settings',       to: '/account/individual/settings', icon: <FiSettings size={ACCOUNT_ICON_SIZE} /> },
+  { label: 'Security',       to: '/account/individual/security', icon: <FiShield size={ACCOUNT_ICON_SIZE} /> },
+  { label: 'Help & Support', to: '/account/individual/help',     icon: <FiHelpCircle size={ACCOUNT_ICON_SIZE} /> },
 ]
-
-// ════════════════════════════════════════════════════════
-// Component
-// ════════════════════════════════════════════════════════
 
 function DashboardSidebar() {
   const navigate = useNavigate()
   const { data: user } = useCurrentUser()
   const clearTokens = useAuthStore((s) => s.clearTokens)
 
-  const [menuOpen, setMenuOpen] = useState(false)
-  const menuRef = useRef<HTMLDivElement | null>(null)
-
-  useEffect(() => {
-    if (!menuOpen) return
-    const onClick = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setMenuOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', onClick)
-    return () => document.removeEventListener('mousedown', onClick)
-  }, [menuOpen])
+  const initials =
+    ((user?.first_name?.[0] ?? '') + (user?.last_name?.[0] ?? '')).toUpperCase() || '?'
 
   const handleSignOut = () => {
-    setMenuOpen(false)
     clearTokens()
     navigate('/signin', { replace: true })
   }
-
-  const initials =
-    (user?.first_name?.[0] ?? '') + (user?.last_name?.[0] ?? '')
 
   return (
     <>
@@ -91,6 +69,7 @@ function DashboardSidebar() {
           Y
         </button>
 
+        {/* Primary nav */}
         <nav className="dash-rail-nav">
           {PRIMARY.map((item) => (
             <NavLink
@@ -109,47 +88,38 @@ function DashboardSidebar() {
           ))}
         </nav>
 
-        <div className="dash-rail-footer" ref={menuRef}>
+        {/* Account nav */}
+        <nav className="dash-rail-nav dash-rail-account" aria-label="Account">
+          <div className="dash-rail-heading">Account</div>
+
+          {ACCOUNT.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              className={({ isActive }) =>
+                `dash-rail-link dash-rail-link--account${isActive ? ' is-active' : ''}`
+              }
+            >
+              <span className="dash-rail-icon" aria-hidden="true">
+                {item.icon}
+              </span>
+              <span className="dash-rail-label">{item.label}</span>
+            </NavLink>
+          ))}
+
+          <div className="dash-rail-sep" />
+
           <button
             type="button"
-            className="dash-avatar-btn"
-            aria-label="Account menu"
-            onClick={() => setMenuOpen((v) => !v)}
+            className="dash-rail-link dash-rail-link--account is-danger"
+            onClick={handleSignOut}
           >
-            {initials.toUpperCase() || '?'}
+            <span className="dash-rail-icon" aria-hidden="true">
+              <FiPower size={ACCOUNT_ICON_SIZE} />
+            </span>
+            <span className="dash-rail-label">Sign Out</span>
           </button>
-
-          {menuOpen && (
-            <div className="dash-profile-menu" role="menu">
-              {PROFILE_MENU.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  className="dash-profile-menu-item"
-                  onClick={() => setMenuOpen(false)}
-                  role="menuitem"
-                >
-                  <span className="dash-profile-menu-icon" aria-hidden="true">
-                    {item.icon}
-                  </span>
-                  {item.label}
-                </NavLink>
-              ))}
-              <div className="dash-profile-menu-sep" />
-              <button
-                type="button"
-                className="dash-profile-menu-item is-danger"
-                onClick={handleSignOut}
-                role="menuitem"
-              >
-                <span className="dash-profile-menu-icon" aria-hidden="true">
-                  <FiPower size={20} />
-                </span>
-                Sign Out
-              </button>
-            </div>
-          )}
-        </div>
+        </nav>
       </aside>
 
       {/* ════════ MOBILE BOTTOM BAR ════════ */}
@@ -171,42 +141,12 @@ function DashboardSidebar() {
         <button
           type="button"
           className="dash-bottom-avatar"
-          aria-label="Account menu"
-          onClick={() => setMenuOpen((v) => !v)}
+          aria-label="Go to my profile"
+          title="My Profile"
+          onClick={() => navigate('/account/individual/profile')}
         >
-          {initials.toUpperCase() || '?'}
+          {initials}
         </button>
-
-        {menuOpen && (
-          <div className="dash-profile-menu dash-profile-menu--bottom" role="menu">
-            {PROFILE_MENU.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                className="dash-profile-menu-item"
-                onClick={() => setMenuOpen(false)}
-                role="menuitem"
-              >
-                <span className="dash-profile-menu-icon" aria-hidden="true">
-                  {item.icon}
-                </span>
-                {item.label}
-              </NavLink>
-            ))}
-            <div className="dash-profile-menu-sep" />
-            <button
-              type="button"
-              className="dash-profile-menu-item is-danger"
-              onClick={handleSignOut}
-              role="menuitem"
-            >
-              <span className="dash-profile-menu-icon" aria-hidden="true">
-                <FiPower size={20} />
-              </span>
-              Sign Out
-            </button>
-          </div>
-        )}
       </nav>
     </>
   )

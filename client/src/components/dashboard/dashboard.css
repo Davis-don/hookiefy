@@ -1,11 +1,21 @@
 /* src/components/dashboard/dashboard.css
  *
- * All rules scoped under .dash-shell — no globals.
- * Default theme = light. Toggle adds .is-dark.
- * Content is edge-to-edge on every breakpoint.
- * Header: title + icon-only actions (search, theme, menu).
- * Avatar lives ONLY in the sidebar rail (desktop) and
- * bottom bar (mobile) — never in the header.
+ * Scoped under .dash-shell.
+ *
+ * DESKTOP (>900px)
+ *   - Sidebar rail: brand + primary links + ACCOUNT section
+ *     (My Profile, Settings, Security, Help & Support, ─, Sign Out)
+ *     + no avatar in the rail.
+ *   - Header: title · search · theme · AVATAR (far right)
+ *     Avatar navigates to /account/individual/profile — no popover.
+ *   - Bottom bar: hidden.
+ *
+ * MOBILE (≤900px)
+ *   - Sidebar rail: hidden.
+ *   - Header: title · search · theme · 3-lines menu.
+ *     3-lines opens a small popover: account links + Sign Out.
+ *     No avatar in the header — bottom bar has it.
+ *   - Bottom bar: 4 nav icons + avatar → navigates to profile.
  */
 
 .dash-shell {
@@ -88,6 +98,7 @@
   top: 0;
   height: 100vh;
   z-index: 20;
+  overflow-y: auto;
 }
 
 .dash-shell .dash-rail-brand {
@@ -101,13 +112,32 @@
   font-size: 22px;
   cursor: pointer;
   margin: 0 0 24px 8px;
+  flex-shrink: 0;
 }
 
 .dash-shell .dash-rail-nav {
-  flex: 1;
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+.dash-shell .dash-rail-nav:first-of-type {
+  flex: 1; /* pushes Account section to the bottom */
+}
+
+.dash-shell .dash-rail-account {
+  padding-top: 16px;
+  margin-top: 16px;
+  border-top: 1px solid var(--dash-border);
+}
+
+.dash-shell .dash-rail-heading {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--dash-muted);
+  padding: 4px 14px 8px;
 }
 
 .dash-shell .dash-rail-link {
@@ -120,17 +150,32 @@
   font-weight: 500;
   color: var(--dash-text);
   text-decoration: none;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
   transition: background 0.15s ease, color 0.15s ease;
 }
 
-.dash-shell .dash-rail-link:hover {
-  background: var(--dash-rail-hover);
+.dash-shell .dash-rail-link--account {
+  font-size: 14px;
+  padding: 10px 14px;
 }
+
+.dash-shell .dash-rail-link:hover { background: var(--dash-rail-hover); }
 
 .dash-shell .dash-rail-link.is-active {
   background: var(--dash-rail-active);
   color: var(--dash-text);
   font-weight: 600;
+}
+
+.dash-shell .dash-rail-link.is-danger {
+  color: var(--dash-danger);
+}
+.dash-shell .dash-rail-link.is-danger:hover {
+  background: var(--dash-rail-hover);
 }
 
 .dash-shell .dash-rail-icon {
@@ -149,14 +194,14 @@
   text-overflow: ellipsis;
 }
 
-.dash-shell .dash-rail-footer {
-  position: relative;
-  padding-top: 16px;
-  border-top: 1px solid var(--dash-border);
+.dash-shell .dash-rail-sep {
+  height: 1px;
+  background: var(--dash-border);
+  margin: 8px 8px;
 }
 
 /* ════════════════════════════════════════════════════════
-   AVATAR + PROFILE POPOVER (used by rail + mobile bottom bar)
+   AVATAR
    ════════════════════════════════════════════════════════ */
 
 .dash-shell .dash-avatar-btn {
@@ -175,62 +220,12 @@
   transition: border-color 0.15s ease;
 }
 
-.dash-shell .dash-avatar-btn:hover {
-  border-color: var(--dash-text);
-}
+.dash-shell .dash-avatar-btn:hover { border-color: var(--dash-text); }
 
-.dash-shell .dash-profile-menu {
-  position: absolute;
-  bottom: 0;
-  left: calc(100% + 12px);
-  min-width: 220px;
-  background: var(--dash-rail-bg);
-  border: 1px solid var(--dash-border);
-  border-radius: 12px;
-  box-shadow: 0 10px 30px var(--dash-shadow);
-  padding: 8px;
-  z-index: 60;
-  display: flex;
-  flex-direction: column;
-}
-
-.dash-shell .dash-profile-menu-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 11px 12px;
-  border-radius: 8px;
-  background: transparent;
-  border: 0;
-  font-size: 15px;
-  color: var(--dash-text);
-  text-align: left;
-  text-decoration: none;
-  cursor: pointer;
-  width: 100%;
-}
-
-.dash-shell .dash-profile-menu-item:hover {
-  background: var(--dash-rail-hover);
-}
-
-.dash-shell .dash-profile-menu-item.is-danger {
-  color: var(--dash-danger);
-}
-
-.dash-shell .dash-profile-menu-icon {
+/* Header avatar — hidden on mobile (mobile bottom bar has its own) */
+.dash-shell .dash-header-avatar {
   display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  color: inherit;
-}
-
-.dash-shell .dash-profile-menu-sep {
-  height: 1px;
-  background: var(--dash-border);
-  margin: 6px 8px;
+  flex-shrink: 0;
 }
 
 /* ════════════════════════════════════════════════════════
@@ -287,30 +282,73 @@
   border-color: var(--dash-text);
 }
 
-/* Menu button is hidden on desktop (rail exists), shown on mobile */
-.dash-shell .dash-menu-btn {
+/* 3-lines menu — hidden on desktop, visible on mobile */
+.dash-shell .dash-menu {
+  position: relative;
   display: none;
+}
+
+/* Small popover anchored under the 3-lines button */
+.dash-shell .dash-menu-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 220px;
+  background: var(--dash-rail-bg);
+  border: 1px solid var(--dash-border);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px var(--dash-shadow);
+  padding: 8px;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+}
+
+.dash-shell .dash-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 12px;
+  border-radius: 8px;
+  background: transparent;
+  border: 0;
+  font-size: 15px;
+  color: var(--dash-text);
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  width: 100%;
+}
+
+.dash-shell .dash-menu-item:hover { background: var(--dash-rail-hover); }
+.dash-shell .dash-menu-item.is-danger { color: var(--dash-danger); }
+
+.dash-shell .dash-menu-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  color: inherit;
+  flex-shrink: 0;
+}
+
+.dash-shell .dash-menu-sep {
+  height: 1px;
+  background: var(--dash-border);
+  margin: 6px 8px;
 }
 
 /* ════════════════════════════════════════════════════════
    PAGE CONTENT
    ════════════════════════════════════════════════════════ */
 
-.dash-shell .dash-page {
-  padding: 0;
-  margin: 0;
-}
-
+.dash-shell .dash-page { padding: 0; margin: 0; }
 .dash-shell .dash-page h2 {
-  margin: 0 0 10px;
-  font-size: 26px;
-  color: var(--dash-text);
+  margin: 0 0 10px; font-size: 26px; color: var(--dash-text);
 }
-
 .dash-shell .dash-page p {
-  font-size: 16px;
-  color: var(--dash-muted);
-  max-width: 62ch;
+  font-size: 16px; color: var(--dash-muted); max-width: 62ch;
 }
 
 /* ════════════════════════════════════════════════════════
@@ -337,10 +375,7 @@
   border-bottom: 1px solid var(--dash-border);
 }
 
-.dash-shell .dash-search-bar-icon {
-  color: var(--dash-muted);
-  flex-shrink: 0;
-}
+.dash-shell .dash-search-bar-icon { color: var(--dash-muted); flex-shrink: 0; }
 
 .dash-shell .dash-search-input {
   flex: 1;
@@ -351,14 +386,10 @@
   background: var(--dash-search-bg);
   color: var(--dash-text);
 }
-
-.dash-shell .dash-search-input::placeholder {
-  color: var(--dash-muted);
-}
+.dash-shell .dash-search-input::placeholder { color: var(--dash-muted); }
 
 .dash-shell .dash-search-clear {
-  width: 28px;
-  height: 28px;
+  width: 28px; height: 28px;
   border-radius: 50%;
   border: 0;
   background: var(--dash-rail-active);
@@ -370,11 +401,7 @@
   flex-shrink: 0;
 }
 
-.dash-shell .dash-search-results {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-}
+.dash-shell .dash-search-results { flex: 1; display: flex; flex-direction: column; }
 
 .dash-shell .dash-search-hint {
   padding: 24px;
@@ -398,173 +425,44 @@
   cursor: pointer;
   transition: background 0.12s ease;
 }
-
-.dash-shell .dash-search-result:hover {
-  background: var(--dash-rail-hover);
-}
-
-.dash-shell .dash-search-result-title {
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.dash-shell .dash-search-result-subtitle {
-  font-size: 13px;
-  color: var(--dash-muted);
-}
+.dash-shell .dash-search-result:hover { background: var(--dash-rail-hover); }
+.dash-shell .dash-search-result-title { font-size: 15px; font-weight: 600; }
+.dash-shell .dash-search-result-subtitle { font-size: 13px; color: var(--dash-muted); }
 
 /* ════════════════════════════════════════════════════════
-   MOBILE BOTTOM BAR
+   MOBILE BOTTOM BAR (hidden on desktop)
    ════════════════════════════════════════════════════════ */
 
-.dash-shell .dash-bottom-bar {
-  display: none;
-}
-
-/* ════════════════════════════════════════════════════════
-   DRAWER (opened by header 3-lines menu)
-   ════════════════════════════════════════════════════════ */
-
-.dash-shell .dash-drawer-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.4);
-  z-index: 90;
-  display: flex;
-}
-
-.dash-shell .dash-drawer {
-  width: min(320px, 85vw);
-  background: var(--dash-rail-bg);
-  border-right: 1px solid var(--dash-border);
-  height: 100%;
-  padding: 16px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  animation: dash-drawer-in 0.2s ease;
-  overflow-y: auto;
-}
-
-@keyframes dash-drawer-in {
-  from { transform: translateX(-100%); }
-  to   { transform: translateX(0); }
-}
-
-.dash-shell .dash-drawer-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 4px 8px 12px;
-  border-bottom: 1px solid var(--dash-border);
-  margin-bottom: 8px;
-}
-
-.dash-shell .dash-drawer-title {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--dash-muted);
-}
-
-.dash-shell .dash-drawer-link {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 12px 14px;
-  border-radius: 10px;
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--dash-text);
-  text-decoration: none;
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-  width: 100%;
-  text-align: left;
-}
-
-.dash-shell .dash-drawer-link:hover {
-  background: var(--dash-rail-hover);
-}
-
-.dash-shell .dash-drawer-link.is-active {
-  background: var(--dash-rail-active);
-  font-weight: 600;
-}
-
-.dash-shell .dash-drawer-link.is-danger {
-  color: var(--dash-danger);
-}
-
-.dash-shell .dash-drawer-icon {
-  display: inline-flex;
-  width: 24px;
-  height: 24px;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.dash-shell .dash-drawer-sep {
-  height: 1px;
-  background: var(--dash-border);
-  margin: 8px 8px;
-}
+.dash-shell .dash-bottom-bar { display: none; }
 
 /* ════════════════════════════════════════════════════════
    RESPONSIVE — MOBILE (≤900px)
    ════════════════════════════════════════════════════════ */
 
 @media (max-width: 900px) {
-  .dash-shell .dash-rail {
-    display: none;
-  }
+  .dash-shell .dash-rail { display: none; }
 
-  .dash-shell .dash-content {
-    padding: 0;
-    margin: 0;
-  }
+  .dash-shell .dash-content { padding: 0; margin: 0; }
+  .dash-shell .dash-page { padding: 0; margin: 0; }
 
-  .dash-shell .dash-page {
-    padding: 0;
-    margin: 0;
-  }
+  .dash-shell .dash-header { padding: 0 16px; }
+  .dash-shell .dash-header-title { font-size: 18px; min-width: 0; }
+  .dash-shell .dash-icon-btn { width: 38px; height: 38px; }
 
-  .dash-shell .dash-header {
-    padding: 0 16px;
-  }
+  /* Hide header avatar on mobile — bottom bar has its own */
+  .dash-shell .dash-header-avatar { display: none; }
 
-  .dash-shell .dash-header-title {
-    font-size: 18px;
-    min-width: 0;
-  }
-
-  .dash-shell .dash-icon-btn {
-    width: 38px;
-    height: 38px;
-  }
-
-  /* Show the 3-lines menu button on mobile */
-  .dash-shell .dash-menu-btn {
-    display: inline-flex;
-  }
+  /* Show 3-lines menu on mobile */
+  .dash-shell .dash-menu { display: inline-block; }
 
   .dash-shell .dash-search-page {
     min-height: calc(100vh - var(--dash-header-h) - var(--dash-bottom-h));
   }
-
-  .dash-shell .dash-search-bar {
-    padding: 12px 16px;
-  }
-
+  .dash-shell .dash-search-bar { padding: 12px 16px; }
   .dash-shell .dash-search-hint,
-  .dash-shell .dash-search-result {
-    padding-left: 16px;
-    padding-right: 16px;
-  }
+  .dash-shell .dash-search-result { padding-left: 16px; padding-right: 16px; }
 
+  /* Bottom bar */
   .dash-shell .dash-bottom-bar {
     display: flex;
     align-items: center;
@@ -589,7 +487,6 @@
     text-decoration: none;
     transition: background 0.15s ease, color 0.15s ease;
   }
-
   .dash-shell .dash-bottom-link.is-active {
     color: var(--dash-text);
     background: var(--dash-rail-active);
@@ -608,14 +505,9 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
   }
-
-  .dash-shell .dash-profile-menu--bottom {
-    left: auto;
-    right: 12px;
-    bottom: calc(var(--dash-bottom-h) + 10px);
-    min-width: 220px;
-  }
+  .dash-shell .dash-bottom-avatar:hover { border-color: var(--dash-text); }
 }
 
 /* ════════════════════════════════════════════════════════
@@ -625,16 +517,12 @@
 @media (max-width: 900px) {
   .dash-shell .dash-header {
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
+    top: 0; left: 0; right: 0;
     transition: transform 0.25s ease, opacity 0.25s ease;
     will-change: transform;
   }
 
-  .dash-shell .dash-content {
-    padding-top: var(--dash-header-h);
-  }
+  .dash-shell .dash-content { padding-top: var(--dash-header-h); }
 
   .dash-shell.bars-hidden .dash-header {
     transform: translateY(-100%);
