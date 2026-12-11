@@ -6,7 +6,7 @@ import {
   FiUser, FiSettings, FiShield, FiHelpCircle, FiPower,
 } from 'react-icons/fi'
 
-import { useCurrentUser } from '../../hooks/useCurrentUser'
+import ProfileAvatar from '../ProfileAvatar/ProfileAvatar'
 import { useAuthStore } from '../../store/authStore'
 
 type Theme = 'light' | 'dark'
@@ -30,7 +30,6 @@ const ACCOUNT = [
 function DashboardHeader({ theme, onToggleTheme }: HeaderProps) {
   const location = useLocation()
   const navigate = useNavigate()
-  const { data: user } = useCurrentUser()
   const clearTokens = useAuthStore((s) => s.clearTokens)
 
   const [menuOpen, setMenuOpen] = useState(false)
@@ -56,9 +55,6 @@ function DashboardHeader({ theme, onToggleTheme }: HeaderProps) {
     .split('/')
     .filter(Boolean)[0]
   const title = segment ? TITLES[segment] ?? 'Dashboard' : 'Dashboard'
-
-  const initials =
-    ((user?.first_name?.[0] ?? '') + (user?.last_name?.[0] ?? '')).toUpperCase() || '?'
 
   const handleSignOut = () => {
     setMenuOpen(false)
@@ -137,15 +133,13 @@ function DashboardHeader({ theme, onToggleTheme }: HeaderProps) {
 
         {/* Avatar — desktop only (hidden via CSS on mobile).
             Navigates straight to profile — no popover. */}
-        <button
-          type="button"
-          className="dash-avatar-btn dash-header-avatar"
-          aria-label="Go to my profile"
+        <ProfileAvatar
+          size={44}
+          className="dash-header-avatar"
+          ariaLabel="Go to my profile"
           title="My Profile"
           onClick={() => navigate('/account/individual/profile')}
-        >
-          {initials}
-        </button>
+        />
       </div>
     </header>
   )

@@ -1,0 +1,54 @@
+/* src/components/ProfileAvatar/ProfileAvatar.css
+ *
+ * Self-contained circular avatar.
+ * Size and font scale via CSS variables set inline.
+ */
+
+.pa-root {
+  --pa-size: 44px;
+  --pa-font: 16px;
+
+  width: var(--pa-size);
+  height: var(--pa-size);
+  border-radius: 50%;
+  border: 2px solid var(--dash-border, #e5e5e8);
+  background: var(--dash-avatar-bg, #e7e7ea);
+  color: var(--dash-avatar-fg, #0b0b0c);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 0;
+  flex-shrink: 0;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: var(--pa-font);
+  line-height: 1;
+  user-select: none;
+}
+
+button.pa-root {
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.1s ease;
+}
+
+button.pa-root:hover {
+  border-color: var(--dash-text, #0b0b0c);
+}
+
+button.pa-root:active {
+  transform: scale(0.96);
+}
+
+.pa-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pa-initials {
+  display: inline-block;
+  letter-spacing: 0.02em;
+}

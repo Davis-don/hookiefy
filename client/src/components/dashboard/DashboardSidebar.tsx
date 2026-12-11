@@ -15,7 +15,7 @@ import {
   FiPower,
 } from 'react-icons/fi'
 
-import { useCurrentUser } from '../../hooks/useCurrentUser'
+import ProfileAvatar from '../ProfileAvatar/ProfileAvatar'
 import { useAuthStore } from '../../store/authStore'
 
 type NavItem = {
@@ -45,11 +45,7 @@ const ACCOUNT: NavItem[] = [
 
 function DashboardSidebar() {
   const navigate = useNavigate()
-  const { data: user } = useCurrentUser()
   const clearTokens = useAuthStore((s) => s.clearTokens)
-
-  const initials =
-    ((user?.first_name?.[0] ?? '') + (user?.last_name?.[0] ?? '')).toUpperCase() || '?'
 
   const handleSignOut = () => {
     clearTokens()
@@ -138,15 +134,13 @@ function DashboardSidebar() {
           </NavLink>
         ))}
 
-        <button
-          type="button"
+        <ProfileAvatar
+          size={40}
           className="dash-bottom-avatar"
-          aria-label="Go to my profile"
+          ariaLabel="Go to my profile"
           title="My Profile"
           onClick={() => navigate('/account/individual/profile')}
-        >
-          {initials}
-        </button>
+        />
       </nav>
     </>
   )
