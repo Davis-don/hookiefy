@@ -1,0 +1,136 @@
+/* src/pages/currentuser.css */
+
+.cu-page {
+  padding: 24px;
+  max-width: 640px;
+}
+
+.cu-header {
+  margin-bottom: 24px;
+}
+
+.cu-title {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--dash-text, #0b0b0c);
+  margin: 0 0 6px;
+}
+
+.cu-muted {
+  color: var(--dash-muted, #6b6b72);
+  font-size: 14px;
+  margin: 0;
+}
+
+.cu-error {
+  color: var(--dash-danger, #dc2626);
+  font-size: 14px;
+  margin: 0 0 12px;
+}
+
+.cu-form {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--dash-border, #e5e5e8);
+  border-radius: 12px;
+  background: var(--dash-header-bg, #ffffff);
+}
+
+.cu-field {
+  display: grid;
+  gap: 6px;
+}
+
+.cu-label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--dash-text, #0b0b0c);
+}
+
+.cu-input {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--dash-border, #e5e5e8);
+  background: var(--dash-search-bg, #f3f3f5);
+  color: var(--dash-text, #0b0b0c);
+  font-size: 14px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.cu-input:focus {
+  outline: none;
+  border-color: var(--dash-text, #0b0b0c);
+}
+
+.cu-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.cu-field-error {
+  color: var(--dash-danger, #dc2626);
+  font-size: 13px;
+}
+
+.cu-alert {
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.cu-alert--error {
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+}
+
+.cu-alert--success {
+  color: #15803d;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+}
+
+.cu-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.cu-btn {
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: 0;
+  background: var(--dash-brand-bg, #0b0b0c);
+  color: var(--dash-brand-fg, #ffffff);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.cu-btn:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.cu-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.dash-shell.is-dark .cu-form,
+.dash-shell.is-dark .cu-input {
+  border-color: var(--dash-border, #2a2a2e);
+}
+.cu-hint {
+  color: var(--dash-muted, #6b6b72);
+  font-size: 12px;
+  margin-top: 2px;
+}
+.cu-page--center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+}

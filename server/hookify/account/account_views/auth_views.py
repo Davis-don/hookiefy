@@ -1,7 +1,10 @@
 # account/account_views/auth_views.py
+#
+# Handles ONLY Accounts (auth_user): signup, login, logout,
+# current user, update user. Profile lives in profile_views.py.
 
 from django.contrib.auth import authenticate
-from django.db import IntegrityError, models, transaction
+from django.db import IntegrityError, transaction
 
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -10,11 +13,17 @@ from rest_framework import status
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from account.models import Accounts, UserProfile
-from account.serializers import CreateNewUserSerializer, UserSerializer
+from account.serializers import (
+    CreateNewUserSerializer,
+    UpdateUserSerializer,
+    UserSerializer,
+)
+
+from .profile_views import no_cache
 
 
 # ============================================================
-# VALIDATORS — mirror the frontend rules
+# VALIDATORS
 # ============================================================
 
 COMMON_TLDS = {
@@ -140,35 +149,41 @@ def validate_phone_number(raw: str) -> str:
 
 
 # ============================================================
-# FORBIDDEN KEYS — the client must never set these
+# FORBIDDEN KEYS — auth-side only
 # ============================================================
 
 FORBIDDEN_CREATE_KEYS = (
-    # role — server-controlled, defaults to "individual"
     "role",
-
-    # active state
     "is_active",
     "is_staff",
     "is_superuser",
-
-    # server-controlled status
     "status",
-
-    # images (managed via profile upload endpoint)
     "profile_image_url",
     "profile_image_public_id",
-
-    # timestamps
     "date_joined",
     "last_login",
     "last_login_at",
     "created_at",
     "updated_at",
-
-    # passwords
     "password",
     "password2",
+)
+
+FORBIDDEN_USER_UPDATE_KEYS = (
+    "id",
+    "role",
+    "is_active",
+    "is_staff",
+    "is_superuser",
+    "status",
+    "date_joined",
+    "last_login",
+    "last_login_at",
+    "created_at",
+    "updated_at",
+    "password",
+    "password2",
+    "user",
 )
 
 
@@ -185,51 +200,49 @@ def generate_tokens(user):
 
 
 # ============================================================
-# CREATE USER  —  single public route
+# HELPERS
 # ============================================================
-#
-# Profile is created automatically by the post_save signal
-# on Accounts (see account/models.py).
-#
-# The signal sets:
-#   role = "superadmin"  if is_superuser=True
-#   role = "individual"  otherwise
-#
-# Because public signup always creates is_superuser=False,
-# the profile role is always "individual".
-#
-# If the view needs to set a non-default phone number, it
-# updates the profile AFTER the signal creates it — using
-# update_or_create, never create().
+
+def _ensure_profile(user):
+    profile, _ = UserProfile.objects.get_or_create(
+        user=user,
+        defaults={
+            "role": "superadmin" if user.is_superuser else "individual"
+        },
+    )
+    return profile
+
+
+def _serialize_user_only(user):
+    return {
+        "id": str(user.id),
+        "email": user.email,
+        "first_name": user.first_name,
+        "last_name": user.last_name,
+        "full_name": (
+            f"{user.first_name} {user.last_name}".strip()
+            or user.email
+        ),
+        "is_active": user.is_active,
+        "date_joined": user.date_joined,
+        "last_login": user.last_login,
+    }
+
+
+# ============================================================
+# CREATE USER — POST /account/register/
 # ============================================================
 
 @api_view(["POST"])
 @permission_classes([AllowAny])
 def create_user(request):
-    """
-    Create an account using first name, last name, email and password.
-
-    Endpoint: POST /account/register/
-
-    Behaviour:
-      - The Accounts row is created.
-      - The post_save signal auto-creates the UserProfile
-        with role="individual".
-      - The view only updates phone_number on the profile.
-      - The client cannot set role, is_staff, is_superuser,
-        or any other server-controlled field.
-    """
-
-    # ── 1. Sanitise the payload ──────────────────────────────
     data = request.data.copy()
 
-    # Strip every forbidden key except the two password fields.
     for key in FORBIDDEN_CREATE_KEYS:
         if key in ("password", "password2"):
             continue
         data.pop(key, None)
 
-    # ── 2. Backend validation (email + phone) ────────────────
     errors = {}
 
     email_error = validate_email_address(data.get("email", ""))
@@ -249,7 +262,6 @@ def create_user(request):
     if errors:
         return Response(errors, status=status.HTTP_400_BAD_REQUEST)
 
-    # ── 3. Serializer validation ─────────────────────────────
     serializer = CreateNewUserSerializer(data=data)
 
     if not serializer.is_valid():
@@ -258,13 +270,10 @@ def create_user(request):
             status=status.HTTP_400_BAD_REQUEST,
         )
 
-    # ── 4. Create user (signal creates profile) ──────────────
     try:
         with transaction.atomic():
             user = serializer.save()
 
-            # Force server-controlled fields — never trust
-            # what the client sent for these.
             user.is_active = True
             user.is_staff = False
             user.is_superuser = False
@@ -276,9 +285,6 @@ def create_user(request):
                 ]
             )
 
-            # Signal already created the profile with
-            # role="individual". Only update the phone
-            # number if one was provided.
             if normalized_phone:
                 UserProfile.objects.update_or_create(
                     user=user,
@@ -294,7 +300,6 @@ def create_user(request):
             status=status.HTTP_400_BAD_REQUEST,
         )
 
-    # ── 5. Issue tokens + respond ────────────────────────────
     tokens = generate_tokens(user)
 
     return Response(
@@ -308,7 +313,7 @@ def create_user(request):
 
 
 # ============================================================
-# LOGIN
+# LOGIN — POST /account/login/
 # ============================================================
 
 @api_view(["POST"])
@@ -341,14 +346,7 @@ def login_view(request):
             status=status.HTTP_403_FORBIDDEN,
         )
 
-    # Ensure a profile exists (backfill legacy users from
-    # before the signal was added).
-    UserProfile.objects.get_or_create(
-        user=user,
-        defaults={
-            "role": "superadmin" if user.is_superuser else "individual"
-        },
-    )
+    _ensure_profile(user)
 
     return Response(
         {
@@ -361,7 +359,7 @@ def login_view(request):
 
 
 # ============================================================
-# LOGOUT
+# LOGOUT — POST /account/logout/
 # ============================================================
 
 @api_view(["POST"])
@@ -389,9 +387,10 @@ def logout_view(request):
 
 
 # ============================================================
-# AUTH CHECK
+# AUTH CHECK — GET /account/auth-check/
 # ============================================================
 
+@no_cache
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def auth_check(request):
@@ -405,26 +404,86 @@ def auth_check(request):
 
 
 # ============================================================
+# CURRENT USER — GET /account/me/
+# ============================================================
+
+@no_cache
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def current_user(request):
+    user = request.user
+
+    return Response(
+        {
+            "authenticated": True,
+            "user": _serialize_user_only(user),
+        },
+        status=status.HTTP_200_OK,
+    )
+
+
+# ============================================================
+# UPDATE USER — PATCH/PUT /account/me/update/
+# ============================================================
+
+@no_cache
+@api_view(["PATCH", "PUT"])
+@permission_classes([IsAuthenticated])
+def update_user(request):
+    user = request.user
+    data = request.data.copy()
+
+    for key in FORBIDDEN_USER_UPDATE_KEYS:
+        data.pop(key, None)
+
+    allowed = {"first_name", "last_name", "email"}
+    provided = {k: v for k, v in data.items() if k in allowed}
+
+    if not provided:
+        return Response(
+            {"detail": "No updatable fields were provided."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    serializer = UpdateUserSerializer(
+        instance=user,
+        data=provided,
+        partial=True,
+    )
+
+    if not serializer.is_valid():
+        return Response(
+            serializer.errors,
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    try:
+        with transaction.atomic():
+            serializer.save()
+    except IntegrityError:
+        return Response(
+            {"email": ["An account with this email already exists."]},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    user.refresh_from_db()
+
+    return Response(
+        {
+            "message": "Account updated successfully.",
+            "user": _serialize_user_only(user),
+        },
+        status=status.HTTP_200_OK,
+    )
+
+
+# ============================================================
 # USER LOOKUP BY EMAIL (superadmin only)
 # ============================================================
 
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def lookup_user_by_email(request):
-    """
-    Look up a user by email for the superadmin Add-order wizard.
-
-    Query params:
-        ?email=<string>   (required, case-insensitive match)
-
-    Responses:
-        200 — user found
-        400 — email missing
-        403 — caller is not a superadmin
-        404 — no account with that email
-    """
-
-    # ── 1. Superadmin check ──────────────────────────────────
     profile = getattr(request.user, "profile", None)
     is_superadmin = bool(profile and profile.is_superadmin)
 
@@ -434,7 +493,6 @@ def lookup_user_by_email(request):
             status=status.HTTP_403_FORBIDDEN,
         )
 
-    # ── 2. Validate email ────────────────────────────────────
     email = (request.query_params.get("email") or "").strip()
 
     if not email:
@@ -443,7 +501,6 @@ def lookup_user_by_email(request):
             status=status.HTTP_400_BAD_REQUEST,
         )
 
-    # ── 3. Look up user ──────────────────────────────────────
     user = (
         Accounts.objects
         .select_related("profile")

@@ -1,9 +1,11 @@
 // src/pages/individual/Profile.tsx
+import Currentprofileimg from "../../shared/components/currentprofile/Currentprofileimg"
+import Currentuser from "../../shared/components/currentuser/Currentuser"
 function Profile() {
   return (
     <section className="dash-page">
-      <h2>My Profile</h2>
-      <p>Personal information, profile photo and contact details.</p>
+<Currentprofileimg/>
+<Currentuser/>
     </section>
   )
 }
