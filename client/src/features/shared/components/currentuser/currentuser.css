@@ -1,25 +1,42 @@
-/* src/pages/currentuser.css */
+/* src/pages/currentuser.css
+ *
+ * Account details form. Fills its parent grid cell.
+ * Titles have internal padding so they don't touch card edges.
+ * Phone: minimal outer padding to maximise form width.
+ */
 
 .cu-page {
+  width: 100%;
+  margin: 0;
   padding: 24px;
-  max-width: 640px;
+  box-sizing: border-box;
+}
+
+.cu-page--center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
 }
 
 .cu-header {
-  margin-bottom: 24px;
+  margin: 0 0 20px;
+  padding: 0 4px;
 }
 
 .cu-title {
-  font-size: 22px;
-  font-weight: 600;
+  font-size: 20px;
+  font-weight: 700;
   color: var(--dash-text, #0b0b0c);
   margin: 0 0 6px;
+  letter-spacing: -0.01em;
 }
 
 .cu-muted {
   color: var(--dash-muted, #6b6b72);
   font-size: 14px;
   margin: 0;
+  line-height: 1.5;
 }
 
 .cu-error {
@@ -28,13 +45,19 @@
   margin: 0 0 12px;
 }
 
+/* ════════════════════════════════════════════════════════
+   FORM — 100% width
+   ════════════════════════════════════════════════════════ */
+
 .cu-form {
   display: grid;
-  gap: 16px;
-  padding: 20px;
+  gap: 18px;
+  width: 100%;
+  padding: 24px;
   border: 1px solid var(--dash-border, #e5e5e8);
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--dash-header-bg, #ffffff);
+  box-sizing: border-box;
 }
 
 .cu-field {
@@ -43,42 +66,62 @@
 }
 
 .cu-label {
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--dash-text, #0b0b0c);
+  letter-spacing: 0.01em;
 }
 
 .cu-input {
   display: block;
   width: 100%;
-  padding: 10px 12px;
-  border-radius: 8px;
+  padding: 11px 14px;
+  border-radius: 10px;
   border: 1px solid var(--dash-border, #e5e5e8);
   background: var(--dash-search-bg, #f3f3f5);
   color: var(--dash-text, #0b0b0c);
-  font-size: 14px;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  font-size: 15px;
+  font-family: inherit;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease, background 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .cu-input:focus {
   outline: none;
   border-color: var(--dash-text, #0b0b0c);
+  background: var(--dash-header-bg, #ffffff);
+  box-shadow: 0 0 0 3px rgba(11, 11, 12, 0.06);
 }
 
-.cu-input:disabled {
-  opacity: 0.6;
+.cu-input:disabled,
+.cu-input[readonly] {
+  background: var(--dash-rail-bg, #f7f7f8);
+  color: var(--dash-muted, #6b6b72);
   cursor: not-allowed;
+}
+
+.cu-hint {
+  color: var(--dash-muted, #6b6b72);
+  font-size: 12px;
+  margin-top: 2px;
 }
 
 .cu-field-error {
   color: var(--dash-danger, #dc2626);
-  font-size: 13px;
+  font-size: 12.5px;
+  line-height: 1.4;
 }
 
+/* ════════════════════════════════════════════════════════
+   ALERTS
+   ════════════════════════════════════════════════════════ */
+
 .cu-alert {
-  padding: 10px 12px;
-  border-radius: 8px;
+  padding: 11px 14px;
+  border-radius: 10px;
   font-size: 14px;
+  line-height: 1.4;
 }
 
 .cu-alert--error {
@@ -93,44 +136,74 @@
   border: 1px solid #bbf7d0;
 }
 
+/* ════════════════════════════════════════════════════════
+   ACTIONS
+   ════════════════════════════════════════════════════════ */
+
 .cu-actions {
   display: flex;
   justify-content: flex-end;
+  padding-top: 4px;
 }
 
 .cu-btn {
-  padding: 10px 16px;
-  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 140px;
+  padding: 11px 22px;
+  border-radius: 10px;
   border: 0;
   background: var(--dash-brand-bg, #0b0b0c);
   color: var(--dash-brand-fg, #ffffff);
   font-weight: 600;
-  font-size: 14px;
+  font-size: 14.5px;
   cursor: pointer;
-  transition: opacity 0.15s ease;
+  transition: opacity 0.15s ease, transform 0.1s ease;
 }
 
-.cu-btn:hover:not(:disabled) {
-  opacity: 0.9;
-}
+.cu-btn:hover:not(:disabled) { opacity: 0.92; }
+.cu-btn:active:not(:disabled) { transform: scale(0.98); }
+.cu-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-.cu-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
+/* ════════════════════════════════════════════════════════
+   DARK THEME
+   ════════════════════════════════════════════════════════ */
 
 .dash-shell.is-dark .cu-form,
 .dash-shell.is-dark .cu-input {
   border-color: var(--dash-border, #2a2a2e);
 }
-.cu-hint {
-  color: var(--dash-muted, #6b6b72);
-  font-size: 12px;
-  margin-top: 2px;
+
+/* ════════════════════════════════════════════════════════
+   RESPONSIVE
+   ════════════════════════════════════════════════════════ */
+
+/* Tablet — slightly tighter, still breathing */
+@media (max-width: 900px) {
+  .cu-page { padding: 16px; }
+  .cu-form { padding: 20px; gap: 16px; }
 }
-.cu-page--center {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 240px;
+
+/* Phone — minimal outer padding, maximise form width */
+@media (max-width: 480px) {
+  .cu-page { padding: 8px; }              /* was 16px */
+  .cu-header { margin-bottom: 14px; padding: 0 2px; }
+  .cu-title { font-size: 18px; }
+  .cu-muted { font-size: 13px; }
+  .cu-form {
+    padding: 14px;                          /* was 16px */
+    gap: 12px;
+    border-radius: 10px;
+  }
+  .cu-input { font-size: 15px; padding: 11px 10px; }
+  .cu-actions { justify-content: stretch; }
+  .cu-actions .cu-btn { width: 100%; min-width: 0; }
+}
+
+/* Very narrow phones — trim even further */
+@media (max-width: 360px) {
+  .cu-page { padding: 6px; }
+  .cu-form { padding: 12px; gap: 10px; }
+  .cu-input { padding: 10px 9px; }
 }

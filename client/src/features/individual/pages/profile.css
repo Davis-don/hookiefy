@@ -1,0 +1,116 @@
+/* src/pages/individual/profile.css
+ *
+ * Profile page layout.
+ * Avatar on top, three-card zigzag grid below.
+ * Uses full viewport width with a soft upper cap for very large screens.
+ */
+
+.profile-page {
+  padding: 40px 40px 56px;
+  width: 100%;
+  max-width: 1600px;        /* generous cap for ultra-wide monitors */
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  box-sizing: border-box;
+}
+
+/* ════════════════════════════════════════════════════════
+   AVATAR BLOCK — unchanged
+   ════════════════════════════════════════════════════════ */
+
+.profile-avatar-block {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.profile-avatar-block > * {
+  width: 100%;
+}
+
+/* ════════════════════════════════════════════════════════
+   ZIGZAG GRID — 2 cards top (uneven), 1 full below
+   Flows with the viewport; cards stretch to their column.
+   ════════════════════════════════════════════════════════ */
+
+.bottom_container_profile {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  grid-template-areas:
+    'card-a card-b'
+    'card-c card-c';
+  gap: 32px;
+  width: 100%;
+}
+
+.profile-card--a { grid-area: card-a; }
+.profile-card--b { grid-area: card-b; }
+.profile-card--c { grid-area: card-c; }
+
+.profile-card {
+  min-width: 0;              /* prevents grid blowout */
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-card > * {
+  width: 100%;
+}
+
+/* ════════════════════════════════════════════════════════
+   RESPONSIVE
+   ════════════════════════════════════════════════════════ */
+
+/* Large desktops — widen padding with the screen */
+@media (min-width: 1400px) {
+  .profile-page {
+    padding: 48px 64px 64px;
+    gap: 40px;
+  }
+
+  .bottom_container_profile { gap: 36px; }
+}
+
+/* Tablet — 50/50 top row, third card full width */
+@media (max-width: 1024px) {
+  .profile-page {
+    padding: 28px 20px 40px;
+    gap: 24px;
+  }
+
+  .bottom_container_profile {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      'card-a card-b'
+      'card-c card-c';
+    gap: 20px;
+  }
+}
+
+/* Small tablet / large phone — stack everything */
+@media (max-width: 768px) {
+  .profile-page {
+    padding: 24px 16px 36px;
+    gap: 22px;
+  }
+
+  .bottom_container_profile {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      'card-a'
+      'card-b'
+      'card-c';
+    gap: 18px;
+  }
+}
+
+/* Phone */
+@media (max-width: 480px) {
+  .profile-page {
+    padding: 18px 12px 28px;
+    gap: 18px;
+  }
+}

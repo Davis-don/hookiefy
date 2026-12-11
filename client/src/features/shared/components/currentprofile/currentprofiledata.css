@@ -1,0 +1,200 @@
+/* src/pages/currentprofiledata.css
+ *
+ * Editable profile fields: phone, location, bio.
+ * Fills its parent grid cell. Titles have internal padding.
+ * Phone: minimal outer padding to maximise form width.
+ */
+
+.cpd-page {
+  width: 100%;
+  margin: 0;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.cpd-page--center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 320px;
+}
+
+.cpd-header {
+  margin: 0 0 20px;
+  padding: 0 4px;
+}
+
+.cpd-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--dash-text, #0b0b0c);
+  margin: 0 0 6px;
+  letter-spacing: -0.01em;
+}
+
+.cpd-muted {
+  color: var(--dash-muted, #6b6b72);
+  font-size: 14px;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.cpd-error {
+  color: var(--dash-danger, #dc2626);
+  font-size: 14px;
+  margin: 0 0 12px;
+}
+
+/* ════════════════════════════════════════════════════════
+   FORM — 100% width
+   ════════════════════════════════════════════════════════ */
+
+.cpd-form {
+  display: grid;
+  gap: 18px;
+  width: 100%;
+  padding: 24px;
+  border: 1px solid var(--dash-border, #e5e5e8);
+  border-radius: 14px;
+  background: var(--dash-header-bg, #ffffff);
+  box-sizing: border-box;
+}
+
+.cpd-field {
+  display: grid;
+  gap: 6px;
+}
+
+.cpd-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--dash-text, #0b0b0c);
+  letter-spacing: 0.01em;
+}
+
+.cpd-input {
+  display: block;
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--dash-border, #e5e5e8);
+  background: var(--dash-search-bg, #f3f3f5);
+  color: var(--dash-text, #0b0b0c);
+  font-size: 15px;
+  font-family: inherit;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease, background 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.cpd-input:focus {
+  outline: none;
+  border-color: var(--dash-text, #0b0b0c);
+  background: var(--dash-header-bg, #ffffff);
+  box-shadow: 0 0 0 3px rgba(11, 11, 12, 0.06);
+}
+
+.cpd-textarea {
+  resize: vertical;
+  min-height: 110px;
+  line-height: 1.5;
+}
+
+.cpd-hint {
+  color: var(--dash-muted, #6b6b72);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.cpd-field-error {
+  color: var(--dash-danger, #dc2626);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+/* ════════════════════════════════════════════════════════
+   ALERTS
+   ════════════════════════════════════════════════════════ */
+
+.cpd-alert {
+  padding: 11px 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.cpd-alert--error {
+  color: #b91c1c;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+}
+
+.cpd-alert--success {
+  color: #15803d;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+}
+
+/* ════════════════════════════════════════════════════════
+   ACTIONS
+   ════════════════════════════════════════════════════════ */
+
+.cpd-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 4px;
+}
+
+.cpd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 140px;
+  padding: 11px 22px;
+  border-radius: 10px;
+  border: 0;
+  background: var(--dash-brand-bg, #0b0b0c);
+  color: var(--dash-brand-fg, #ffffff);
+  font-weight: 600;
+  font-size: 14.5px;
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.1s ease;
+}
+
+.cpd-btn:hover:not(:disabled) { opacity: 0.92; }
+.cpd-btn:active:not(:disabled) { transform: scale(0.98); }
+.cpd-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* ════════════════════════════════════════════════════════
+   RESPONSIVE
+   ════════════════════════════════════════════════════════ */
+
+/* Tablet — slightly tighter, still breathing */
+@media (max-width: 900px) {
+  .cpd-page { padding: 16px; }
+  .cpd-form { padding: 20px; gap: 16px; }
+}
+
+/* Phone — minimal outer padding, maximise form width */
+@media (max-width: 480px) {
+  .cpd-page { padding: 8px; }              /* was 16px */
+  .cpd-header { margin-bottom: 14px; padding: 0 2px; }
+  .cpd-title { font-size: 18px; }
+  .cpd-muted { font-size: 13px; }
+  .cpd-form {
+    padding: 14px;                          /* was 16px */
+    gap: 12px;
+    border-radius: 10px;
+  }
+  .cpd-input { font-size: 15px; padding: 11px 10px; }
+  .cpd-textarea { min-height: 80px; }
+  .cpd-actions { justify-content: stretch; }
+  .cpd-actions .cpd-btn { width: 100%; min-width: 0; }
+}
+
+/* Very narrow phones — trim even further */
+@media (max-width: 360px) {
+  .cpd-page { padding: 6px; }
+  .cpd-form { padding: 12px; gap: 10px; }
+  .cpd-input { padding: 10px 9px; }
+}

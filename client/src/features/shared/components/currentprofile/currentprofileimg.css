@@ -2,6 +2,7 @@
  *
  * Centered, responsive avatar block.
  * Avatar is the only control — click to open the action menu.
+ * Uses min() so the circle scales with the viewport on phones.
  */
 
 .cpi-page {
@@ -12,6 +13,8 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .cpi-title {
@@ -32,6 +35,13 @@
   color: var(--dash-danger, #dc2626);
   font-size: 14px;
   margin: 0 0 12px;
+}
+
+.cpi-page--center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 320px;
 }
 
 /* ════════════════════════════════════════════════════════
@@ -115,7 +125,7 @@
   z-index: 3;
 }
 
-/* Hover hint when there is an image and nothing else is happening */
+/* Hover hint */
 .cpi-avatar-hover-hint {
   position: absolute;
   inset: 0;
@@ -324,35 +334,81 @@
 }
 
 /* ════════════════════════════════════════════════════════
-   RESPONSIVE
+   RESPONSIVE — big circle everywhere
+   Uses min() so the circle tracks viewport width.
    ════════════════════════════════════════════════════════ */
 
+/* Tablets / large phones */
 @media (max-width: 900px) {
-  .cpi-page { padding: 24px 16px; }
-
-  .cpi-avatar {
-    width: 220px;
-    height: 220px;
-    border-width: 3px;
+  .cpi-page {
+    padding: 20px 12px;
   }
 
-  .cpi-avatar-initials { font-size: 72px; }
-  .cpi-avatar-plus { width: 42px; height: 42px; font-size: 22px; }
-  .cpi-avatar-menu { padding: 20px; }
-  .cpi-avatar-menu-item { padding: 11px 14px; font-size: 14px; }
+  .cpi-avatar {
+    width: min(78vw, 360px);
+    height: min(78vw, 360px);
+    border-width: 4px;
+  }
+
+  .cpi-avatar-initials {
+    font-size: min(22vw, 100px);
+  }
+
+  .cpi-avatar-plus {
+    width: 48px;
+    height: 48px;
+    font-size: 26px;
+    right: -6px;
+    bottom: -6px;
+  }
+
+  .cpi-avatar-menu { padding: 22px; }
+  .cpi-avatar-menu-item { padding: 12px 16px; font-size: 15px; }
 }
 
+/* Phones — avatar dominates the viewport width */
 @media (max-width: 480px) {
-  .cpi-avatar {
-    width: 180px;
-    height: 180px;
+  .cpi-page {
+    padding: 16px 8px;
   }
 
-  .cpi-avatar-initials { font-size: 58px; }
-  .cpi-avatar-plus { width: 38px; height: 38px; font-size: 20px; }
-  .cpi-avatar-menu { padding: 16px; gap: 6px; }
-  .cpi-avatar-menu-item { padding: 10px 12px; font-size: 13px; }
+  .cpi-avatar {
+    width: min(86vw, 340px);
+    height: min(86vw, 340px);
+    border-width: 4px;
+  }
+
+  .cpi-avatar-initials {
+    font-size: min(26vw, 110px);
+  }
+
+  .cpi-avatar-plus {
+    width: 50px;
+    height: 50px;
+    font-size: 28px;
+    right: -8px;
+    bottom: -8px;
+  }
+
+  .cpi-avatar-menu { padding: 18px; gap: 8px; }
+  .cpi-avatar-menu-item { padding: 12px 14px; font-size: 14px; }
 
   .cpi-modal-actions { flex-direction: column-reverse; }
   .cpi-modal-actions .cpi-btn { width: 100%; }
+}
+
+/* Very narrow phones (iPhone SE, Galaxy Fold) */
+@media (max-width: 360px) {
+  .cpi-page {
+    padding: 12px 6px;
+  }
+
+  .cpi-avatar {
+    width: min(90vw, 320px);
+    height: min(90vw, 320px);
+  }
+
+  .cpi-avatar-initials {
+    font-size: min(28vw, 100px);
+  }
 }
