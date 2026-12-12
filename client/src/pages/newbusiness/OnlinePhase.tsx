@@ -1,5 +1,6 @@
 // src/pages/NewBusiness/OnlinePhase.tsx
 import type { OnlinePhaseProps } from "./shared";
+import './OnlinePhase.css'
 
 export default function OnlinePhase({
   form,
@@ -14,8 +15,8 @@ export default function OnlinePhase({
   onClearLogo,
 }: OnlinePhaseProps) {
   return (
-    <>
-      <div className="nbiz-wizard-field">
+    <div className="online-phase">
+      <div className="nbiz-wizard-field online-phase__website">
         <label htmlFor="nb-website" className="nbiz-wizard-label">
           Website
         </label>
@@ -36,7 +37,7 @@ export default function OnlinePhase({
         )}
       </div>
 
-      <div className="nbiz-wizard-field nbiz-wizard-field--full">
+      <div className="nbiz-wizard-field nbiz-wizard-field--full online-phase__logo">
         <label htmlFor="nb-logo" className="nbiz-wizard-label">
           Business logo
         </label>
@@ -77,6 +78,6 @@ export default function OnlinePhase({
           <span className="nbiz-wizard-hint">{logoFile.name}</span>
         )}
       </div>
-    </>
+    </div>
   );
 }

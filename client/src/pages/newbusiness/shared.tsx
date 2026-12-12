@@ -3,7 +3,8 @@ import type { ChangeEvent, RefObject } from "react";
 
 export type FieldErrors = Record<string, string>;
 
-export type Phase = 1 | 2 | 3;
+/** Phases of the create-business wizard. */
+export type Phase = 1 | 2 | 3 | 4;
 
 export type FormState = {
   name: string;

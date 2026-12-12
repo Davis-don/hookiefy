@@ -1,5 +1,6 @@
 // src/pages/NewBusiness/ContactPhase.tsx
 import type { PhaseProps } from "./shared";
+import "./ContactPhase.css";
 
 export default function ContactPhase({
   form,
@@ -8,8 +9,8 @@ export default function ContactPhase({
   disabled,
 }: PhaseProps) {
   return (
-    <>
-      <div className="nbiz-wizard-field">
+    <div className="contact-phase">
+      <div className="nbiz-wizard-field contact-phase__location">
         <label htmlFor="nb-location" className="nbiz-wizard-label">
           Location
         </label>
@@ -30,7 +31,7 @@ export default function ContactPhase({
         )}
       </div>
 
-      <div className="nbiz-wizard-field">
+      <div className="nbiz-wizard-field contact-phase__address">
         <label htmlFor="nb-address" className="nbiz-wizard-label">
           Address
         </label>
@@ -50,7 +51,7 @@ export default function ContactPhase({
         )}
       </div>
 
-      <div className="nbiz-wizard-field">
+      <div className="nbiz-wizard-field contact-phase__phone">
         <label htmlFor="nb-phone" className="nbiz-wizard-label">
           Phone number
         </label>
@@ -70,7 +71,7 @@ export default function ContactPhase({
         )}
       </div>
 
-      <div className="nbiz-wizard-field">
+      <div className="nbiz-wizard-field contact-phase__email">
         <label htmlFor="nb-email" className="nbiz-wizard-label">
           Email
         </label>
@@ -89,6 +90,6 @@ export default function ContactPhase({
           </span>
         )}
       </div>
-    </>
+    </div>
   );
 }

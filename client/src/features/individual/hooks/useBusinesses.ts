@@ -52,3 +52,28 @@ export function useCreateBusiness() {
     },
   });
 }
+
+import { fetchMyBusinesses } from "../api/businesses";
+
+export function useMyBusinesses() {
+  return useQuery({
+    queryKey: ["my-businesses"],
+    queryFn: fetchMyBusinesses,
+    staleTime: 30 * 1000,
+    retry: 1,
+  });
+}
+// src/hooks/useBusinesses.ts
+import { deleteBusiness } from "../api/businesses";
+
+export function useDeleteBusiness() {
+  const qc = useQueryClient();
+
+  return useMutation<void, Error, string>({
+    mutationFn: deleteBusiness,
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["my-businesses"] });
+      qc.invalidateQueries({ queryKey: ["business-usage"] });
+    },
+  });
+}

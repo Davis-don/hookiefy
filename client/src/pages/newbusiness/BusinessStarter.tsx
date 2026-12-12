@@ -1,49 +1,30 @@
 // src/pages/newbusiness/BusinessStarter.tsx
-import { useRef, useState } from "react";
-import "./BusinessStarter.css";
-import 'bootstrap/dist/css/bootstrap.min.css'
+import { useState } from "react";
+import './BusinessStarter.css'
+
 type Props = {
   onStart: () => void;
 };
 
-function BusinessStarter({ onStart }: Props) {
+export default function BusinessStarter({ onStart }: Props) {
   const [leaving, setLeaving] = useState(false);
 
-  const startX = useRef<number | null>(null);
-  const startY = useRef<number | null>(null);
-
-  const handleGo = () => {
+  const trigger = () => {
     if (leaving) return;
     setLeaving(true);
-    window.setTimeout(onStart, 500);
-  };
 
-  const onTouchStart = (e: React.TouchEvent) => {
-    startX.current = e.touches[0].clientX;
-    startY.current = e.touches[0].clientY;
-  };
-
-  const onTouchEnd = (e: React.TouchEvent) => {
-    if (startX.current == null || startY.current == null) return;
-    const dx = e.changedTouches[0].clientX - startX.current;
-    const dy = e.changedTouches[0].clientY - startY.current;
-    startX.current = null;
-    startY.current = null;
-
-    // Left swipe only; ignore vertical gestures
-    if (dx < -50 && Math.abs(dx) > Math.abs(dy)) {
-      handleGo();
-    }
+    // Give the "opening" animation + spinner a moment to play
+    // before the parent swaps to Allbusinesses.
+    window.setTimeout(onStart, 700);
   };
 
   return (
     <div
       className={`overall-business-starter${leaving ? " is-leaving" : ""}`}
-      onTouchStart={onTouchStart}
-      onTouchEnd={onTouchEnd}
+      onClick={trigger}
     >
       <div className="overall-business-starter__top">
-        <p className="overall-business-starter__text text-light">
+        <p className="overall-business-starter__text">
           Put your business on the map today.
         </p>
 
@@ -56,8 +37,11 @@ function BusinessStarter({ onStart }: Props) {
           <button
             type="button"
             className="overall-business-starter__arrow-btn"
-            onClick={handleGo}
-            aria-label="Get started"
+            onClick={(e) => {
+              e.stopPropagation();
+              trigger();
+            }}
+            aria-label="Open my businesses"
           >
             <span className="overall-business-starter__arrow">→</span>
           </button>
@@ -65,12 +49,16 @@ function BusinessStarter({ onStart }: Props) {
 
         <p className="overall-business-starter__hint">
           <span className="overall-business-starter__hint-text">
-            Swipe to get started
+            {leaving ? "Opening…" : "Tap to open your businesses"}
           </span>
         </p>
       </div>
+
+      {leaving && (
+        <div className="overall-business-starter__loader" aria-live="polite">
+          <div className="overall-business-starter__spinner" />
+        </div>
+      )}
     </div>
   );
 }
-
-export default BusinessStarter;

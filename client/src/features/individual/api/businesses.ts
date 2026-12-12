@@ -347,3 +347,51 @@ export async function createBusiness(
 
   return handleJson<CreateBusinessResponse>(res);
 }
+
+// ────────────────────────────────────────────────────────
+// My businesses
+// GET /businesses/businesses/mine/
+// Response: { count, results: Business[] }  or  Business[]
+// ────────────────────────────────────────────────────────
+
+type MyBusinessesResponse =
+  | { count: number; results: Business[] }
+  | Business[];
+
+export async function fetchMyBusinesses(): Promise<Business[]> {
+  const res = await fetch(`${API_BASE}/businesses/businesses/mine/`, {
+    method: "GET",
+    headers: authHeaders(),
+    cache: "no-store",
+  });
+
+  const data = await handleJson<MyBusinessesResponse>(res);
+
+  // The view returns `{ count, results }`. Handle the raw array
+  // shape too in case the backend ever simplifies it.
+  if (Array.isArray(data)) return data;
+  return data.results ?? [];
+}
+// src/api/businesses.ts — add after createBusiness
+
+export async function deleteBusiness(id: string): Promise<void> {
+  const res = await fetch(`${API_BASE}/businesses/businesses/${id}/delete/`, {
+    method: "DELETE",
+    headers: authHeaders(),
+    cache: "no-store",
+  });
+
+  // DELETE endpoints often return 204 with no body.
+  if (res.status === 204 || res.status === 200) return;
+
+  let json: unknown = null;
+  const text = await res.text();
+  if (text) {
+    try {
+      json = JSON.parse(text);
+    } catch {
+      /* ignore */
+    }
+  }
+  if (!res.ok) throw new ApiError(res.status, json);
+}

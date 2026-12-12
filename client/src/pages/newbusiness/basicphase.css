@@ -1,0 +1,237 @@
+/* src/pages/newbusiness/BasicsPhase.css */
+
+/* ════════════════════════════════════════════════════════════
+   BASICS PHASE
+   Larger fonts everywhere. Phones get the biggest relative
+   boost since base sizes were reading too small there.
+   ════════════════════════════════════════════════════════════ */
+
+.basics-phase {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  width: 100%;
+}
+
+.basics-phase__name,
+.basics-phase__description {
+  width: 100%;
+}
+
+/* ── Field wrapper ──────────────────────────────────────── */
+.basics-phase .nbiz-wizard-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+/* ── Labels ─────────────────────────────────────────────── */
+.basics-phase .nbiz-wizard-label {
+  font-size: 1.55rem;
+  font-weight: 600;
+  color: #0f172a;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.basics-phase .nbiz-wizard-req {
+  color: #dc2626;
+  font-weight: 700;
+}
+
+/* ── Inputs ─────────────────────────────────────────────── */
+.basics-phase .nbiz-wizard-input {
+  width: 100%;
+  padding: 1.4rem 1.55rem;
+  font-size: 1.6rem;
+  line-height: 1.5;
+  color: #0f172a;
+  background: #ffffff;
+  border: 2px solid #cbd5e1;
+  border-radius: 16px;
+  outline: none;
+  font-family: inherit;
+  min-height: 82px;
+  box-sizing: border-box;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease;
+}
+
+.basics-phase .nbiz-wizard-input::placeholder {
+  color: #94a3b8;
+  font-size: 1.45rem;
+}
+
+.basics-phase .nbiz-wizard-input:hover:not(:disabled) {
+  border-color: #94a3b8;
+}
+
+.basics-phase .nbiz-wizard-input:focus {
+  border-color: #0f172a;
+  box-shadow: 0 0 0 6px rgba(15, 23, 42, 0.10);
+}
+
+.basics-phase .nbiz-wizard-input:disabled {
+  background: #f8fafc;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+/* ── Textarea ───────────────────────────────────────────── */
+.basics-phase .nbiz-wizard-textarea {
+  resize: vertical;
+  min-height: 260px;
+  padding-top: 1.4rem;
+  padding-bottom: 1.4rem;
+  line-height: 1.6;
+}
+
+/* ── Field errors ───────────────────────────────────────── */
+.basics-phase .nbiz-wizard-field-error {
+  font-size: 1.15rem;
+  color: #dc2626;
+  font-weight: 500;
+  margin-top: 0.45rem;
+}
+
+/* ════════════════════════════════════════════════════════════
+   LARGE SCREENS (≥1024px) — additional breathing room
+   ════════════════════════════════════════════════════════════ */
+
+@media (min-width: 1024px) {
+  .basics-phase {
+    gap: 3rem;
+  }
+
+  .basics-phase .nbiz-wizard-label {
+    font-size: 1.75rem;
+  }
+
+  .basics-phase .nbiz-wizard-input {
+    padding: 1.6rem 1.8rem;
+    font-size: 1.8rem;
+    min-height: 92px;
+    border-radius: 18px;
+  }
+
+  .basics-phase .nbiz-wizard-input::placeholder {
+    font-size: 1.6rem;
+  }
+
+  .basics-phase .nbiz-wizard-textarea {
+    min-height: 320px;
+  }
+
+  .basics-phase .nbiz-wizard-field-error {
+    font-size: 1.2rem;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   TABLET (641px – 1023px)
+   ════════════════════════════════════════════════════════════ */
+
+@media (max-width: 1023px) {
+  .basics-phase {
+    gap: 2.25rem;
+  }
+
+  .basics-phase .nbiz-wizard-label {
+    font-size: 1.35rem;
+  }
+
+  .basics-phase .nbiz-wizard-input {
+    padding: 1.2rem 1.35rem;
+    font-size: 1.4rem;
+    min-height: 72px;
+  }
+
+  .basics-phase .nbiz-wizard-input::placeholder {
+    font-size: 1.3rem;
+  }
+
+  .basics-phase .nbiz-wizard-textarea {
+    min-height: 230px;
+  }
+
+  .basics-phase .nbiz-wizard-field-error {
+    font-size: 1.05rem;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   PHONES (≤640px) — significantly larger
+   ════════════════════════════════════════════════════════════ */
+
+@media (max-width: 640px) {
+  .basics-phase {
+    gap: 2rem;
+  }
+
+  .basics-phase .nbiz-wizard-field {
+    gap: 0.9rem;
+  }
+
+  .basics-phase .nbiz-wizard-label {
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: #0f172a;
+  }
+
+  .basics-phase .nbiz-wizard-input {
+    padding: 1.35rem 1.4rem;
+    font-size: 1.6rem;
+    min-height: 74px;
+    border-radius: 16px;
+  }
+
+  .basics-phase .nbiz-wizard-input::placeholder {
+    font-size: 1.4rem;
+  }
+
+  .basics-phase .nbiz-wizard-textarea {
+    min-height: 220px;
+    padding-top: 1.35rem;
+    padding-bottom: 1.35rem;
+  }
+
+  .basics-phase .nbiz-wizard-field-error {
+    font-size: 1.15rem;
+    margin-top: 0.5rem;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   VERY SMALL PHONES (≤380px)
+   ════════════════════════════════════════════════════════════ */
+
+@media (max-width: 380px) {
+  .basics-phase {
+    gap: 1.75rem;
+  }
+
+  .basics-phase .nbiz-wizard-label {
+    font-size: 1.45rem;
+  }
+
+  .basics-phase .nbiz-wizard-input {
+    padding: 1.25rem 1.3rem;
+    font-size: 1.5rem;
+    min-height: 70px;
+  }
+
+  .basics-phase .nbiz-wizard-input::placeholder {
+    font-size: 1.3rem;
+  }
+
+  .basics-phase .nbiz-wizard-textarea {
+    min-height: 200px;
+  }
+
+  .basics-phase .nbiz-wizard-field-error {
+    font-size: 1.1rem;
+  }
+}

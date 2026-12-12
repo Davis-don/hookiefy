@@ -1,11 +1,17 @@
 // src/pages/NewBusiness.tsx
-import { useMemo, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import {
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
 import { useNavigate } from "react-router-dom";
 
 import { ApiError } from "../../api/businesses";
 import { useCreateBusiness } from "../../hooks/useBusinesses";
-import BusinessStarter from "../../../../pages/newbusiness/BusinessStarter";
 import BasicsPhase from "../../../../pages/newbusiness/BasicsPhase";
+import CategorySelect from "../../../../pages/newbusiness/CategorySelect";
 import ContactPhase from "../../../../pages/newbusiness/ContactPhase";
 import OnlinePhase from "../../../../pages/newbusiness/OnlinePhase";
 import {
@@ -17,17 +23,18 @@ import {
 
 import "./newbusiness.css";
 
-// ── Constants ──────────────────────────────────────────────
 const MAX_LOGO_BYTES = 8 * 1024 * 1024;
 const ALLOWED_LOGO_TYPES = ["image/png", "image/jpeg", "image/webp"];
 
 const PHASES: { key: Phase; label: string; required: boolean }[] = [
   { key: 1, label: "Basics",        required: true  },
-  { key: 2, label: "Contact",       required: false },
-  { key: 3, label: "Online & logo", required: false },
+  { key: 2, label: "Category",      required: true  },
+  { key: 3, label: "Contact",       required: false },
+  { key: 4, label: "Online & logo", required: false },
 ];
 
-// ── Helpers ────────────────────────────────────────────────
+const LAST_PHASE: Phase = 4;
+
 function collectFieldErrors(err: unknown): FieldErrors {
   const out: FieldErrors = {};
   if (err instanceof ApiError) {
@@ -56,12 +63,11 @@ function firstError(err: unknown): string {
   return "Something went wrong. Please try again.";
 }
 
-// ── Page ───────────────────────────────────────────────────
 export default function NewBusiness() {
   const navigate = useNavigate();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
 
-  const [screen, setScreen] = useState<"intro" | "wizard">("intro");
   const [phase, setPhase] = useState<Phase>(1);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [logoFile, setLogoFile] = useState<File | null>(null);
@@ -88,12 +94,6 @@ export default function NewBusiness() {
     }
   };
 
-  // ── Intro → wizard ────────────────────────────────────
-  const handleStart = () => {
-    setScreen("wizard");
-  };
-
-  // ── Logo handling ──────────────────────────────────────
   const onLogoChange = (e: ChangeEvent<HTMLInputElement>) => {
     setLogoError(null);
     const file = e.target.files?.[0] ?? null;
@@ -117,7 +117,6 @@ export default function NewBusiness() {
       if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
-
     setLogoFile(file);
     setLogoPreview(URL.createObjectURL(file));
   };
@@ -130,13 +129,22 @@ export default function NewBusiness() {
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
-  // ── Validation ─────────────────────────────────────────
   const validateBasics = (): boolean => {
     const errs: FieldErrors = {};
     if (!form.name.trim()) errs.name = "Business name is required.";
     if (form.name.trim().length > 0 && form.name.trim().length < 2) {
       errs.name = "Business name must be at least 2 characters.";
     }
+    if (Object.keys(errs).length) {
+      setLocalErrors(errs);
+      return false;
+    }
+    setLocalErrors({});
+    return true;
+  };
+
+  const validateCategory = (): boolean => {
+    const errs: FieldErrors = {};
     if (!form.category) errs.category = "Please choose a category.";
     if (Object.keys(errs).length) {
       setLocalErrors(errs);
@@ -146,34 +154,46 @@ export default function NewBusiness() {
     return true;
   };
 
-  // ── Navigation ─────────────────────────────────────────
+  const validateCurrentPhase = (): boolean => {
+    if (phase === 1) return validateBasics();
+    if (phase === 2) return validateCategory();
+    return true;
+  };
+
   const goNext = () => {
-    if (phase === 1 && !validateBasics()) return;
-    if (phase < 3) setPhase((p) => (p + 1) as Phase);
+    if (createMutation.isPending) return;
+    if (!validateCurrentPhase()) return;
+    if (phase < LAST_PHASE) setPhase((p) => (p + 1) as Phase);
   };
 
   const goBack = () => {
+    if (createMutation.isPending) return;
     if (phase > 1) {
       setPhase((p) => (p - 1) as Phase);
       return;
     }
-    setScreen("intro");
-    setPhase(1);
-    setLocalErrors({});
-    setForm(EMPTY_FORM);
-    clearLogo();
+    navigate(-1);
   };
 
   const skipPhase = () => {
-    if (phase === 1) return;
-    if (phase < 3) setPhase((p) => (p + 1) as Phase);
+    if (createMutation.isPending) return;
+    if (phase === 1 || phase === 2) return;
+    if (phase < LAST_PHASE) setPhase((p) => (p + 1) as Phase);
   };
 
-  // ── Final submit ───────────────────────────────────────
-  const onFinalSubmit = (e: FormEvent) => {
-    e.preventDefault();
+  // Called by the "Create business" button. No form submit event
+  // is involved — this is invoked directly via onClick.
+  const handleCreate = () => {
+    if (createMutation.isPending) return;
+    if (phase !== LAST_PHASE) return;
+
     if (!validateBasics()) {
       setPhase(1);
+      return;
+    }
+    if (!form.category) {
+      setPhase(2);
+      setLocalErrors({ category: "Please choose a category." });
       return;
     }
 
@@ -197,40 +217,43 @@ export default function NewBusiness() {
         },
         onError: (err) => {
           const serverErrs = collectFieldErrors(err);
-          if (serverErrs.name || serverErrs.category || serverErrs.description) {
+          if (serverErrs.name || serverErrs.description) {
             setPhase(1);
+          } else if (serverErrs.category) {
+            setPhase(2);
           } else if (
             serverErrs.location ||
             serverErrs.address ||
             serverErrs.phone_number ||
             serverErrs.email
           ) {
-            setPhase(2);
-          } else if (serverErrs.website || serverErrs.logo) {
             setPhase(3);
+          } else if (serverErrs.website || serverErrs.logo) {
+            setPhase(4);
           }
         },
       },
     );
   };
 
-  // ── Render: intro ──────────────────────────────────────
-  if (screen === "intro") {
-    return <BusinessStarter onStart={handleStart} />;
-  }
+  // Only fires if some element INSIDE the form triggers submit.
+  // Kept as a safety net that prevents the page from reloading.
+  const onSubmitGuard = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
 
-  // ── Render: wizard ─────────────────────────────────────
   const phaseMeta = PHASES.find((p) => p.key === phase)!;
-  const isLastPhase = phase === 3;
+  const isLastPhase = phase === LAST_PHASE;
   const isFirstPhase = phase === 1;
+  const isPending = createMutation.isPending;
 
   return (
     <div className="nbiz-wizard-page">
       <div className="nbiz-wizard-header">
         <h1 className="nbiz-wizard-title">Create a new business</h1>
         <p className="nbiz-wizard-subtitle">
-          Fill in the basics — you can add contact details and online links as
-          you go, or skip them for now.
+          One step at a time — swipe or tap Next to move forward.
         </p>
       </div>
 
@@ -251,96 +274,112 @@ export default function NewBusiness() {
       </ol>
 
       {createMutation.isError && (
-        <div
-          className="nbiz-wizard-alert nbiz-wizard-alert--error"
-          role="alert"
-        >
+        <div className="nbiz-wizard-alert nbiz-wizard-alert--error" role="alert">
           {firstError(createMutation.error)}
         </div>
       )}
 
-      <form className="nbiz-wizard-form" onSubmit={onFinalSubmit} noValidate>
-        <div className="nbiz-wizard-grid">
-          {phase === 1 && (
-            <BasicsPhase
-              form={form}
-              setField={setField}
-              fieldErrors={fieldErrors}
-              disabled={createMutation.isPending}
-            />
-          )}
-          {phase === 2 && (
-            <ContactPhase
-              form={form}
-              setField={setField}
-              fieldErrors={fieldErrors}
-              disabled={createMutation.isPending}
-            />
-          )}
-          {phase === 3 && (
-            <OnlinePhase
-              form={form}
-              setField={setField}
-              fieldErrors={fieldErrors}
-              disabled={createMutation.isPending}
-              fileInputRef={fileInputRef}
-              logoFile={logoFile}
-              logoPreview={logoPreview}
-              logoError={logoError}
-              onLogoChange={onLogoChange}
-              onClearLogo={clearLogo}
-            />
-          )}
-        </div>
-
-        <div className="nbiz-wizard-actions">
-          <button
-            type="button"
-            className="nbiz-wizard-btn nbiz-wizard-btn--ghost"
-            onClick={goBack}
-            disabled={createMutation.isPending}
-          >
-            {isFirstPhase ? "Cancel" : "Back"}
-          </button>
-
-          <div className="nbiz-wizard-actions__right">
-            {!isFirstPhase && !isLastPhase && (
-              <button
-                type="button"
-                className="nbiz-wizard-btn nbiz-wizard-btn--ghost"
-                onClick={skipPhase}
-                disabled={createMutation.isPending}
-              >
-                Skip
-              </button>
+      {/* ─── FORM contains ONLY the phase fields ─────────── */}
+      <form
+        ref={formRef}
+        className="nbiz-wizard-form"
+        onSubmit={onSubmitGuard}
+        noValidate
+      >
+        <div className="nbiz-wizard-phase-area">
+          <div key={phase} className="nbiz-wizard-phase">
+            {phase === 1 && (
+              <BasicsPhase
+                form={form}
+                setField={setField}
+                fieldErrors={fieldErrors}
+                disabled={isPending}
+              />
             )}
-
-            {!isLastPhase ? (
-              <button
-                type="button"
-                className="nbiz-wizard-btn nbiz-wizard-btn--primary"
-                onClick={goNext}
-                disabled={createMutation.isPending}
-              >
-                Next
-              </button>
-            ) : (
-              <button
-                type="submit"
-                className="nbiz-wizard-btn nbiz-wizard-btn--primary"
-                disabled={createMutation.isPending}
-              >
-                {createMutation.isPending ? "Creating…" : "Create business"}
-              </button>
+            {phase === 2 && (
+              <CategorySelect
+                value={form.category}
+                onChange={(v) => setField("category", v)}
+                error={fieldErrors.category}
+                disabled={isPending}
+              />
+            )}
+            {phase === 3 && (
+              <ContactPhase
+                form={form}
+                setField={setField}
+                fieldErrors={fieldErrors}
+                disabled={isPending}
+              />
+            )}
+            {phase === 4 && (
+              <OnlinePhase
+                form={form}
+                setField={setField}
+                fieldErrors={fieldErrors}
+                disabled={isPending}
+                fileInputRef={fileInputRef}
+                logoFile={logoFile}
+                logoPreview={logoPreview}
+                logoError={logoError}
+                onLogoChange={onLogoChange}
+                onClearLogo={clearLogo}
+              />
             )}
           </div>
         </div>
-
-        <p className="nbiz-wizard-phase-hint">
-          Step {phase} of {PHASES.length}
-          {!phaseMeta.required && " · optional, you can skip this step"}
-        </p>
       </form>
+
+      {/* ─── ACTIONS live OUTSIDE the form ────────────────
+          No button here can trigger a form submission. */}
+      <div className="nbiz-wizard-actions">
+        <button
+          type="button"
+          className="nbiz-wizard-btn nbiz-wizard-btn--ghost"
+          onClick={goBack}
+          disabled={isPending}
+        >
+          {isFirstPhase ? "Cancel" : "Back"}
+        </button>
+
+        <div className="nbiz-wizard-actions__right">
+          {!isFirstPhase && !isLastPhase && phase !== 2 && (
+            <button
+              type="button"
+              className="nbiz-wizard-btn nbiz-wizard-btn--ghost"
+              onClick={skipPhase}
+              disabled={isPending}
+            >
+              Skip
+            </button>
+          )}
+
+          {!isLastPhase ? (
+            <button
+              type="button"
+              className="nbiz-wizard-btn nbiz-wizard-btn--primary"
+              onClick={goNext}
+              disabled={isPending}
+            >
+              Next
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="nbiz-wizard-btn nbiz-wizard-btn--primary"
+              onClick={handleCreate}
+              disabled={isPending}
+            >
+              {isPending ? "Creating…" : "Create business"}
+            </button>
+          )}
+        </div>
+      </div>
+
+      <p className="nbiz-wizard-phase-hint">
+        Step {phase} of {PHASES.length}
+        {!phaseMeta.required && " · optional, you can skip this step"}
+      </p>
     </div>
   );
 }

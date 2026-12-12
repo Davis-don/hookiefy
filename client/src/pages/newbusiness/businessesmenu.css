@@ -1,0 +1,376 @@
+/* src/pages/newbusiness/businessesmenu.css */
+
+/* ════════════════════════════════════════════════════════════
+   CONTAINER — centered, with its own scroll context
+   ════════════════════════════════════════════════════════════ */
+
+.overall-menu-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0;                            /* padding moved to header/body */
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: #0f172a;
+  box-sizing: border-box;
+
+  /* Scroll the whole container. The header (title + tabs) is
+     sticky inside it — the body scrolls under. */
+  max-height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  /* Nice smooth scroll on iOS */
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ════════════════════════════════════════════════════════════
+   HEADER — sticky at the top, above the scrolling body
+   ════════════════════════════════════════════════════════════ */
+
+.biz-menu-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+
+  /* Solid background so the content scrolling under it is hidden */
+  background: #ffffff;
+  padding: 2.75rem clamp(1.5rem, 4vw, 3rem) 0;
+}
+
+/* Title block */
+.biz-menu-heading {
+  max-width: 860px;
+  padding-bottom: 1.75rem;
+}
+
+.biz-menu-title {
+  font-size: clamp(2.5rem, 3.5vw, 3.5rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0 0 0.75rem;
+  color: #0f172a;
+  line-height: 1.1;
+}
+
+.biz-menu-subtitle {
+  font-size: 1.45rem;
+  color: #64748b;
+  margin: 0;
+  line-height: 1.55;
+}
+
+/* ════════════════════════════════════════════════════════════
+   TABS — underline style; sits at the bottom edge of the
+   sticky header, its hairline is the visual divider
+   ════════════════════════════════════════════════════════════ */
+
+.biz-menu-tabs {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+
+  border-bottom: 1px solid #e2e8f0;
+  background: #ffffff;
+
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+
+  /* Small negative margin so the underline meets the header's
+     edge without a 1px gap */
+  margin: 0 calc(-1 * clamp(1.5rem, 4vw, 3rem));
+  padding: 0 clamp(1.5rem, 4vw, 3rem);
+}
+
+.biz-menu-tabs::-webkit-scrollbar {
+  display: none;
+}
+.biz-menu-tabs {
+  scrollbar-width: none;
+}
+
+.biz-menu-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+
+  padding: 1.25rem 1.85rem;
+  margin-bottom: -1px;
+
+  font-family: inherit;
+  font-size: 1.4rem;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+
+  color: #64748b;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+
+  transition:
+    color 0.15s ease,
+    border-color 0.2s ease,
+    transform 0.05s ease;
+}
+
+.biz-menu-tab:hover:not(.is-active) {
+  color: #0f172a;
+}
+
+.biz-menu-tab:active {
+  transform: translateY(1px);
+}
+
+.biz-menu-tab.is-active {
+  color: #0f172a;
+  font-weight: 600;
+  border-bottom: 2.5px solid #0f172a;
+}
+
+.biz-menu-tab:focus-visible {
+  outline: none;
+  color: #0f172a;
+  border-bottom: 2.5px solid #0f172a;
+}
+
+.biz-menu-tab__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1;
+  color: inherit;
+}
+
+/* ════════════════════════════════════════════════════════════
+   BODY — scrolls under the sticky header
+   ════════════════════════════════════════════════════════════ */
+
+.biz-menu-body {
+  padding: 2.25rem clamp(1.5rem, 4vw, 3rem) 4rem;
+  animation: biz-menu-fade-in 380ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes biz-menu-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   LARGE SCREENS (≥1024px)
+   ════════════════════════════════════════════════════════════ */
+
+@media (min-width: 1024px) {
+  .biz-menu-header {
+    padding: 3.5rem clamp(2rem, 4vw, 3.5rem) 0;
+  }
+
+  .biz-menu-heading {
+    padding-bottom: 2.25rem;
+  }
+
+  .biz-menu-title {
+    font-size: 3.75rem;
+  }
+
+  .biz-menu-subtitle {
+    font-size: 1.6rem;
+  }
+
+  .biz-menu-tabs {
+    margin: 0 calc(-1 * clamp(2rem, 4vw, 3.5rem));
+    padding: 0 clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .biz-menu-tab {
+    padding: 1.4rem 2.15rem;
+    font-size: 1.55rem;
+  }
+
+  .biz-menu-tab__icon {
+    width: 1.65rem;
+    height: 1.65rem;
+    font-size: 1.65rem;
+  }
+
+  .biz-menu-body {
+    padding: 3rem clamp(2rem, 4vw, 3.5rem) 5rem;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   VERY LARGE SCREENS (≥1440px)
+   ════════════════════════════════════════════════════════════ */
+
+@media (min-width: 1440px) {
+  .overall-menu-container {
+    max-width: 1320px;
+  }
+
+  .biz-menu-title {
+    font-size: 4.25rem;
+  }
+
+  .biz-menu-subtitle {
+    font-size: 1.75rem;
+  }
+
+  .biz-menu-tab {
+    font-size: 1.7rem;
+    padding: 1.5rem 2.35rem;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   TABLET (≤1023px)
+   ════════════════════════════════════════════════════════════ */
+
+@media (max-width: 1023px) {
+  .biz-menu-header {
+    padding: 2.5rem clamp(1.5rem, 3vw, 2.5rem) 0;
+  }
+
+  .biz-menu-title {
+    font-size: 2.85rem;
+  }
+
+  .biz-menu-subtitle {
+    font-size: 1.35rem;
+  }
+
+  .biz-menu-tabs {
+    margin: 0 calc(-1 * clamp(1.5rem, 3vw, 2.5rem));
+    padding: 0 clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .biz-menu-tab {
+    padding: 1.1rem 1.5rem;
+    font-size: 1.3rem;
+  }
+
+  .biz-menu-tab__icon {
+    width: 1.35rem;
+    height: 1.35rem;
+    font-size: 1.35rem;
+  }
+
+  .biz-menu-body {
+    padding: 2.25rem clamp(1.5rem, 3vw, 2.5rem) 3.75rem;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   PHONES (≤640px)
+   ════════════════════════════════════════════════════════════ */
+
+@media (max-width: 640px) {
+  .biz-menu-header {
+    padding: 1.75rem 1.35rem 0;
+  }
+
+  .biz-menu-heading {
+    padding-bottom: 1.5rem;
+  }
+
+  .biz-menu-title {
+    font-size: 2.5rem;
+    letter-spacing: -0.025em;
+    line-height: 1.05;
+    margin-bottom: 0.65rem;
+  }
+
+  .biz-menu-subtitle {
+    font-size: 1.25rem;
+    line-height: 1.5;
+  }
+
+  .biz-menu-tabs {
+    overflow-x: visible;
+    margin: 0 -1.35rem;
+    padding: 0 1.35rem;
+  }
+
+  .biz-menu-tab {
+    flex: 1 1 0;
+    justify-content: center;
+    padding: 1.1rem 0.5rem;
+    font-size: 1.2rem;
+    gap: 0.45rem;
+  }
+
+  .biz-menu-tab__icon {
+    width: 1.25rem;
+    height: 1.25rem;
+    font-size: 1.25rem;
+  }
+
+  .biz-menu-body {
+    padding: 1.75rem 1.35rem 3rem;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   SMALL PHONES (≤380px)
+   ════════════════════════════════════════════════════════════ */
+
+@media (max-width: 380px) {
+  .biz-menu-header {
+    padding: 1.5rem 1.1rem 0;
+  }
+
+  .biz-menu-title {
+    font-size: 2.15rem;
+  }
+
+  .biz-menu-subtitle {
+    font-size: 1.15rem;
+  }
+
+  .biz-menu-tabs {
+    margin: 0 -1.1rem;
+    padding: 0 1.1rem;
+  }
+
+  .biz-menu-tab {
+    padding: 0.95rem 0.4rem;
+    font-size: 1.05rem;
+  }
+
+  .biz-menu-tab__icon {
+    display: none;
+  }
+
+  .biz-menu-body {
+    padding: 1.5rem 1.1rem 2.5rem;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   REDUCED MOTION
+   ════════════════════════════════════════════════════════════ */
+
+@media (prefers-reduced-motion: reduce) {
+  .biz-menu-body {
+    animation: none !important;
+  }
+
+  .biz-menu-tab {
+    transition: none !important;
+  }
+}
