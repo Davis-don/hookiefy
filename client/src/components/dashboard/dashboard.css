@@ -541,3 +541,26 @@
     pointer-events: none;
   }
 }
+/* ============================================================
+   HERO ROUTE FIT — when the New Business hero is on screen,
+   the content area becomes exactly the viewport. No scroll,
+   no white strip, no scrolling past the image.
+   ============================================================ */
+
+.dash-shell .dash-content:has(.overall-business-starter) {
+  height: 100dvh;
+  overflow: hidden;
+  padding: 0;
+}
+
+@media (max-width: 900px) {
+  .dash-shell .dash-content:has(.overall-business-starter) {
+    /* subtract the fixed bottom bar so the hero's bottom edge
+       aligns with the top of the bar */
+    height: calc(
+      100dvh
+      - var(--dash-header-h, 64px)
+      - var(--dash-bottom-h, 64px)
+    );
+  }
+}
