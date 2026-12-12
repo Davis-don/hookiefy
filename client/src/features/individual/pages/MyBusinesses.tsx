@@ -1,13 +1,10 @@
-// src/pages/individual/MyBusinesses.tsx
+import Newbusiness from "../components/newbusiness/Newbusiness"
 function MyBusinesses() {
   return (
     <section className="dash-page">
-      <h2>My Businesses</h2>
-      <p>
-        List of your businesses. Selecting one opens its separate business
-        dashboard.
-      </p>
+    <Newbusiness/>
     </section>
   )
+
 }
 export default MyBusinesses

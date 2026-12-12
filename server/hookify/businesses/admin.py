@@ -1,40 +1,86 @@
-from django.contrib import admin
-from .models import Businesses
+# businesses/admin.py
 
+from django.contrib import admin
+
+from .models import BusinessCategory, Businesses
+
+
+# ============================================================
+# BUSINESS CATEGORY ADMIN
+# ============================================================
+
+@admin.register(BusinessCategory)
+class BusinessCategoryAdmin(admin.ModelAdmin):
+
+    list_display = (
+        "name",
+        "businesses_count",
+        "created_at",
+    )
+
+    list_display_links = ("name",)
+
+    search_fields = ("name", "description")
+
+    ordering = ("name",)
+    readonly_fields = ("created_at",)
+    list_per_page = 50
+
+    fieldsets = (
+        ("Category", {
+            "fields": (
+                "name",
+                "description",
+            ),
+        }),
+        ("Timestamps", {
+            "fields": ("created_at",),
+            "classes": ("collapse",),
+        }),
+    )
+
+    @admin.display(description="Businesses")
+    def businesses_count(self, obj):
+        return obj.businesses.count()
+
+
+# ============================================================
+# BUSINESSES ADMIN
+# ============================================================
 
 @admin.register(Businesses)
 class BusinessesAdmin(admin.ModelAdmin):
 
     # ── List view columns ─────────────────────────────────
     list_display = (
-        "business_name",
-        "business_category",
-        "business_type",
-        "status",
+        "name",
+        "category",
         "owner",
-        "county",
-        "city_town",
+        "status",
+        "verification_status",
+        "location",
         "created_at",
     )
 
-    list_display_links = ("business_name",)
+    list_display_links = ("name",)
 
     # ── Filters ───────────────────────────────────────────
     list_filter = (
         "status",
-        "business_category",
-        "county",
+        "verification_status",
+        "category",
         "created_at",
     )
 
     # ── Search ────────────────────────────────────────────
     search_fields = (
-        "business_name",
-        "business_type",
+        "name",
         "description",
-        "county",
-        "city_town",
-        "region",
+        "location",
+        "address",
+        "email",
+        "phone_number",
+        "website",
         "owner__email",
         "owner__first_name",
         "owner__last_name",
@@ -42,7 +88,7 @@ class BusinessesAdmin(admin.ModelAdmin):
 
     # ── Ordering & performance ────────────────────────────
     ordering = ("-created_at",)
-    list_select_related = ("owner",)
+    list_select_related = ("owner", "category")
     raw_id_fields = ("owner",)
     readonly_fields = ("created_at", "updated_at")
     list_per_page = 25
@@ -54,24 +100,49 @@ class BusinessesAdmin(admin.ModelAdmin):
         }),
         ("Business", {
             "fields": (
-                "business_name",
-                "business_category",
-                "business_type",
+                "name",
                 "description",
+                "category",
+            ),
+        }),
+        ("Contact", {
+            "fields": (
+                "phone_number",
+                "email",
+                "website",
             ),
         }),
         ("Location", {
             "fields": (
-                "county",
-                "city_town",
-                "region",
+                "location",
+                "address",
             ),
         }),
+        ("Logo", {
+            "fields": (
+                "logo_url",
+                "logo_public_id",
+            ),
+            "classes": ("collapse",),
+        }),
         ("Status", {
-            "fields": ("status",),
+            "fields": (
+                "status",
+                "verification_status",
+            ),
+        }),
+        ("Counters", {
+            "fields": (
+                "likes_count",
+                "follows_count",
+            ),
+            "classes": ("collapse",),
         }),
         ("Timestamps", {
-            "fields": ("created_at", "updated_at"),
+            "fields": (
+                "created_at",
+                "updated_at",
+            ),
             "classes": ("collapse",),
         }),
     )
@@ -82,8 +153,9 @@ class BusinessesAdmin(admin.ModelAdmin):
         "mark_as_paused",
         "mark_as_closed",
         "mark_as_suspended",
-        "mark_as_services",
-        "mark_as_goods",
+        "mark_as_pending_verification",
+        "mark_as_verified",
+        "mark_as_rejected",
     )
 
     # ── Status actions ────────────────────────────────────
@@ -107,13 +179,27 @@ class BusinessesAdmin(admin.ModelAdmin):
         updated = queryset.update(status="suspended")
         self.message_user(request, f"{updated} business(es) suspended.")
 
-    # ── Category actions ──────────────────────────────────
-    @admin.action(description="Mark category → Services")
-    def mark_as_services(self, request, queryset):
-        updated = queryset.update(business_category="services")
-        self.message_user(request, f"{updated} business(es) marked as Services.")
+    # ── Verification actions ──────────────────────────────
+    @admin.action(description="Verification → Pending")
+    def mark_as_pending_verification(self, request, queryset):
+        updated = queryset.update(verification_status="pending")
+        self.message_user(
+            request,
+            f"{updated} business(es) set to Pending verification.",
+        )
 
-    @admin.action(description="Mark category → Goods")
-    def mark_as_goods(self, request, queryset):
-        updated = queryset.update(business_category="goods")
-        self.message_user(request, f"{updated} business(es) marked as Goods.")
+    @admin.action(description="Verification → Verified")
+    def mark_as_verified(self, request, queryset):
+        updated = queryset.update(verification_status="verified")
+        self.message_user(
+            request,
+            f"{updated} business(es) marked as Verified.",
+        )
+
+    @admin.action(description="Verification → Rejected")
+    def mark_as_rejected(self, request, queryset):
+        updated = queryset.update(verification_status="rejected")
+        self.message_user(
+            request,
+            f"{updated} business(es) marked as Rejected.",
+        )
