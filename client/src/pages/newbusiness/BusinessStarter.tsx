@@ -8,90 +8,39 @@ type Props = {
 
 function BusinessStarter({ onStart }: Props) {
   const [leaving, setLeaving] = useState(false);
-  const [drag, setDrag] = useState(0);        // -1 .. 0 (only leftward)
-  const [dragging, setDragging] = useState(false);
 
   const startX = useRef<number | null>(null);
   const startY = useRef<number | null>(null);
-  const lockAxis = useRef<"x" | "y" | null>(null);
 
-  const trigger = () => {
+  const handleGo = () => {
     if (leaving) return;
     setLeaving(true);
-    window.setTimeout(onStart, 550);
-  };
-
-  const resetDrag = () => {
-    setDragging(false);
-    setDrag(0);
-    startX.current = null;
-    startY.current = null;
-    lockAxis.current = null;
+    window.setTimeout(onStart, 500);
   };
 
   const onTouchStart = (e: React.TouchEvent) => {
-    if (leaving) return;
     startX.current = e.touches[0].clientX;
     startY.current = e.touches[0].clientY;
-    lockAxis.current = null;
-    setDragging(true);
   };
 
-  const onTouchMove = (e: React.TouchEvent) => {
-    if (leaving || startX.current == null || startY.current == null) return;
-    const dx = e.touches[0].clientX - startX.current;
-    const dy = e.touches[0].clientY - startY.current;
+  const onTouchEnd = (e: React.TouchEvent) => {
+    if (startX.current == null || startY.current == null) return;
+    const dx = e.changedTouches[0].clientX - startX.current;
+    const dy = e.changedTouches[0].clientY - startY.current;
+    startX.current = null;
+    startY.current = null;
 
-    // Decide axis on first meaningful movement
-    if (lockAxis.current == null) {
-      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
-      lockAxis.current = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
-    }
-
-    if (lockAxis.current !== "x") return;
-
-    // Only leftward swipe visually drags the page
-    const progress = Math.min(0, Math.max(-1, dx / 240)); // px → -1..0
-    setDrag(progress);
-  };
-
-  const onTouchEnd = () => {
-    if (leaving) return;
-    const progress = drag;
-    resetDrag();
-
-    // If dragged past ~35% of the threshold, finish the transition
-    if (progress <= -0.35) {
-      trigger();
+    // Left swipe only; ignore vertical gestures
+    if (dx < -50 && Math.abs(dx) > Math.abs(dy)) {
+      handleGo();
     }
   };
-
-  // Live transform while dragging
-  const dragAngle = drag * -45;                    // 0 → -45°
-  const dragOpacity = 1 - Math.abs(drag) * 0.5;    // 1 → 0.5
-
-  const style =
-    dragging && !leaving
-      ? {
-          transform: `
-            perspective(1400px)
-            rotate3d(0.3, -0.5, 1, ${dragAngle}deg)
-            translate3d(0, 0, ${Math.abs(drag) * 40}px)
-            scale(${1 + Math.abs(drag) * 0.02})
-          `,
-          opacity: dragOpacity,
-          transition: "none",
-        }
-      : undefined;
 
   return (
     <div
       className={`overall-business-starter${leaving ? " is-leaving" : ""}`}
-      style={style}
       onTouchStart={onTouchStart}
-      onTouchMove={onTouchMove}
       onTouchEnd={onTouchEnd}
-      onTouchCancel={resetDrag}
     >
       <div className="overall-business-starter__top">
         <p className="overall-business-starter__text text-light">
@@ -107,7 +56,7 @@ function BusinessStarter({ onStart }: Props) {
           <button
             type="button"
             className="overall-business-starter__arrow-btn"
-            onClick={trigger}
+            onClick={handleGo}
             aria-label="Get started"
           >
             <span className="overall-business-starter__arrow">→</span>
