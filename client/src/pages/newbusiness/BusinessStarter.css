@@ -1,24 +1,33 @@
 /* src/pages/newbusiness/BusinessStarter.css */
 
-/* ── Hero shell ──────────────────────────────────────── */
+/* ════════════════════════════════════════════════════════════
+   HERO SHELL
+   Image + darkening in the SAME background-image — no overlay
+   element. Container is black so any uncovered area during
+   load is dark, not white.
+   ════════════════════════════════════════════════════════════ */
+
 .overall-business-starter {
   width: 100%;
   height: 100vh;
-  background-image: url("../../assets//images/business1.jpg");
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+
+  /* Photo + a translucent black in the same background-image.
+     No ::before overlay, no extra DOM. */
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)),
+    url("../../assets//images/business1.jpg");
+  background-size: cover, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
+  background-color: black;
 
   position: relative;
   overflow: hidden;
 
-  /* Center the entire content block */
   display: flex;
   align-items: center;
   justify-content: center;
 
-  /* Capture horizontal swipes across the whole hero,
-     still allow vertical page scroll */
   touch-action: pan-y;
 
   transform-origin: bottom right;
@@ -30,7 +39,6 @@
     transform 900ms cubic-bezier(0.55, 0.05, 0.28, 1),
     opacity 650ms cubic-bezier(0.4, 0, 0.2, 1) 200ms,
     filter 800ms ease;
-  background-color: black;
 }
 
 .overall-business-starter.is-leaving {
@@ -51,11 +59,11 @@
   height: 100%;
 }
 
-/* ── Top block — now the centered content block ─────── */
+/* ════════════════════════════════════════════════════════════
+   CENTERED CONTENT BLOCK
+   ════════════════════════════════════════════════════════════ */
+
 .overall-business-starter__top {
-  /* No more absolute positioning — it's a flex child of the
-     hero and is vertically + horizontally centered by the
-     parent's flex rules. */
   position: relative;
   z-index: 2;
 
@@ -97,7 +105,7 @@
   gap: 1.25rem;
 }
 
-/* ── Dots — decorative ───────────────────────────────── */
+/* ── Dots ────────────────────────────────────────────── */
 .overall-business-starter__dots {
   display: inline-flex;
   align-items: center;
@@ -120,7 +128,7 @@
   transform: scale(1.4);
 }
 
-/* ── Arrow — big fat circle ──────────────────────────── */
+/* ── Arrow ───────────────────────────────────────────── */
 .overall-business-starter__arrow-btn {
   display: inline-flex;
   align-items: center;
@@ -214,15 +222,20 @@
     0 0 18px rgba(255, 255, 255, 0.55); }
 }
 
-/* ============================================================
+/* ════════════════════════════════════════════════════════════
    TABLET / PHONES (≤900px)
-   Full-viewport height + centered content; stronger 3D
-   perspective so the swipe animation is clearly visible.
-   ============================================================ */
+   ════════════════════════════════════════════════════════════ */
+
 @media (max-width: 900px) {
   .overall-business-starter {
     height: 100dvh;
     min-height: 100dvh;
+
+    /* Slightly darker on phones so white text stays legible
+       in bright ambient light. */
+    background-image:
+      linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.55)),
+      url("../../assets//images/business1.jpg");
 
     transform-origin: bottom right;
     transform: perspective(1200px) rotate3d(0, 0, 1, 0deg) scale(1);
@@ -244,7 +257,6 @@
   }
 
   .overall-business-starter__top {
-    /* still centered by the parent flex, just a bit tighter on phones */
     gap: 1.25rem;
     padding: 1rem 1.25rem;
     max-width: 92vw;
@@ -255,9 +267,10 @@
   }
 }
 
-/* ============================================================
+/* ════════════════════════════════════════════════════════════
    DESKTOP (≥901px)
-   ============================================================ */
+   ════════════════════════════════════════════════════════════ */
+
 @media (min-width: 901px) {
   .overall-business-starter__top {
     gap: 1.75rem;
@@ -284,9 +297,10 @@
   }
 }
 
-/* ============================================================
+/* ════════════════════════════════════════════════════════════
    VERY SMALL PHONES (≤380px)
-   ============================================================ */
+   ════════════════════════════════════════════════════════════ */
+
 @media (max-width: 380px) {
   .overall-business-starter__top {
     padding: 0.75rem 1rem;
@@ -307,9 +321,10 @@
   }
 }
 
-/* ============================================================
+/* ════════════════════════════════════════════════════════════
    REDUCED MOTION
-   ============================================================ */
+   ════════════════════════════════════════════════════════════ */
+
 @media (prefers-reduced-motion: reduce) {
   .overall-business-starter,
   .overall-business-starter__text,
