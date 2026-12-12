@@ -1,12 +1,145 @@
 /* src/pages/newbusiness/BusinessStarter.css */
+
+/* ── Hero shell ──────────────────────────────────────── */
 .overall-business-starter {
-  height: 100vh;
-  background-color: red;
   width: 100%;
+  height: 100vh;
+  background-image: url("../../assets//images/business1.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  position: relative;
+  overflow: hidden;
 }
 
+/* ── Img rule ────────────────────────────────────────── */
 .overall-business-starter img {
   object-fit: cover;
   width: 100%;
   height: 100%;
+}
+
+/* ── Bottom block: text + button ─────────────────────── */
+.overall-business-starter__bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+
+  /* 6rem → 8rem: clearer gap above the dashboard bar */
+  padding:
+    1.5rem
+    1.5rem
+    calc(
+      var(--dash-bottom-h, 64px)
+      + 8rem
+      + env(safe-area-inset-bottom, 0px)
+    );
+}
+
+/* ── Statement text ──────────────────────────────────── */
+.overall-business-starter__text {
+  margin: 0;
+  font-size: clamp(1.5rem, 3.2vw, 1.9rem);
+  font-weight: 700;
+  line-height: 1.35;
+  color: #ffffff;
+  text-align: center;
+  max-width: 22ch;
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.9),
+    0 4px 14px rgba(0, 0, 0, 0.7),
+    0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+/* ── Start button ────────────────────────────────────── */
+.overall-business-starter__start {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 640px;
+  padding: 1.35rem 2rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: #0b1220;
+  background: #ffffff;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.4),
+    0 4px 12px rgba(0, 0, 0, 0.28);
+  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  font-family: inherit;
+  min-height: 72px;
+}
+
+.overall-business-starter__start:hover {
+  background: #f1f5f9;
+  transform: translateY(-2px);
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.45),
+    0 6px 16px rgba(0, 0, 0, 0.32);
+}
+
+.overall-business-starter__start:active {
+  transform: translateY(0);
+  background: #e2e8f0;
+}
+
+.overall-business-starter__start:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 4px rgba(255, 255, 255, 0.7),
+    0 14px 34px rgba(0, 0, 0, 0.4);
+}
+
+/* ============================================================
+   DESKTOP (≥901px)
+   ============================================================ */
+@media (min-width: 901px) {
+  .overall-business-starter__bottom {
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+    gap: 1.15rem;
+  }
+
+  .overall-business-starter__start {
+    padding: 1.45rem 2.25rem;
+    font-size: 1.45rem;
+    min-height: 78px;
+  }
+}
+
+/* ============================================================
+   VERY SMALL PHONES (≤380px)
+   ============================================================ */
+@media (max-width: 380px) {
+  .overall-business-starter__bottom {
+    padding-left: 1rem;
+    padding-right: 1rem;
+    padding-bottom: calc(
+      var(--dash-bottom-h, 64px)
+      + 7rem
+      + env(safe-area-inset-bottom, 0px)
+    );
+  }
+
+  .overall-business-starter__text {
+    font-size: 1.35rem;
+  }
+
+  .overall-business-starter__start {
+    padding: 1.2rem 1.5rem;
+    font-size: 1.2rem;
+    min-height: 64px;
+  }
 }

@@ -1,11 +1,17 @@
 // src/pages/newbusiness/BusinessStarter.tsx
 import './BusinessStarter.css'
-import imgbsn from '../../assets/images/business1.jpg'
 
 function BusinessStarter() {
   return (
     <div className="overall-business-starter">
-      <img src={imgbsn} alt="" />
+      <div className="overall-business-starter__bottom">
+        <p className="overall-business-starter__text">
+          Put your business on the map today.
+        </p>
+        <button type="button" className="overall-business-starter__start">
+          Start
+        </button>
+      </div>
     </div>
   )
 }
