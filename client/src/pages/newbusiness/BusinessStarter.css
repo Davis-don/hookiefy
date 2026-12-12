@@ -320,3 +320,33 @@
     transition: none !important;
   }
 }
+/* ── Smooth dark overlay for legibility ──────────────── */
+.overall-business-starter::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      120% 90% at 50% 50%,
+      rgba(2, 6, 23, 0.10) 0%,
+      rgba(2, 6, 23, 0.35) 60%,
+      rgba(2, 6, 23, 0.55) 100%
+    ),
+    linear-gradient(
+      to bottom,
+      rgba(2, 6, 23, 0.35) 0%,
+      rgba(2, 6, 23, 0.15) 40%,
+      rgba(2, 6, 23, 0.25) 100%
+    );
+
+  /* Soft fade-in so it doesn't pop when the page loads */
+  opacity: 0;
+  animation: obs-overlay-in 700ms ease-out 150ms forwards;
+}
+
+@keyframes obs-overlay-in {
+  to { opacity: 1; }
+}
