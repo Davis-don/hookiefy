@@ -1,9 +1,17 @@
 /* src/pages/newbusiness/BusinessStarter.css */
 
-/* ── Hero shell ──────────────────────────────────────── */
+/* ════════════════════════════════════════════════════════════
+   HERO SHELL
+   Fills exactly the visible viewport (100dvh), captures
+   horizontal swipes, and never leaves a white strip when
+   the page is scrolled.
+   ════════════════════════════════════════════════════════════ */
+
 .overall-business-starter {
   width: 100%;
-  height: 100vh;
+  height: 100vh;        /* fallback */
+  height: 100dvh;       /* modern browsers — exactly the visible viewport */
+
   background-image: url("../../assets//images/business1.jpg");
   background-size: cover;
   background-position: center;
@@ -12,13 +20,10 @@
   position: relative;
   overflow: hidden;
 
-  /* Center the entire content block */
   display: flex;
   align-items: center;
   justify-content: center;
 
-  /* Capture horizontal swipes across the whole hero,
-     still allow vertical page scroll */
   touch-action: pan-y;
 
   transform-origin: bottom right;
@@ -50,11 +55,44 @@
   height: 100%;
 }
 
-/* ── Top block — now the centered content block ─────── */
+/* ════════════════════════════════════════════════════════════
+   DARK OVERLAY (smooth fade-in)
+   ════════════════════════════════════════════════════════════ */
+
+.overall-business-starter::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      120% 90% at 50% 50%,
+      rgba(2, 6, 23, 0.10) 0%,
+      rgba(2, 6, 23, 0.35) 60%,
+      rgba(2, 6, 23, 0.55) 100%
+    ),
+    linear-gradient(
+      to bottom,
+      rgba(2, 6, 23, 0.35) 0%,
+      rgba(2, 6, 23, 0.15) 40%,
+      rgba(2, 6, 23, 0.25) 100%
+    );
+
+  opacity: 0;
+  animation: obs-overlay-in 700ms ease-out 150ms forwards;
+}
+
+@keyframes obs-overlay-in {
+  to { opacity: 1; }
+}
+
+/* ════════════════════════════════════════════════════════════
+   CENTERED CONTENT BLOCK
+   ════════════════════════════════════════════════════════════ */
+
 .overall-business-starter__top {
-  /* No more absolute positioning — it's a flex child of the
-     hero and is vertically + horizontally centered by the
-     parent's flex rules. */
   position: relative;
   z-index: 2;
 
@@ -96,7 +134,7 @@
   gap: 1.25rem;
 }
 
-/* ── Dots — decorative ───────────────────────────────── */
+/* ── Dots ────────────────────────────────────────────── */
 .overall-business-starter__dots {
   display: inline-flex;
   align-items: center;
@@ -119,7 +157,7 @@
   transform: scale(1.4);
 }
 
-/* ── Arrow — big fat circle ──────────────────────────── */
+/* ── Arrow ───────────────────────────────────────────── */
 .overall-business-starter__arrow-btn {
   display: inline-flex;
   align-items: center;
@@ -213,11 +251,10 @@
     0 0 18px rgba(255, 255, 255, 0.55); }
 }
 
-/* ============================================================
+/* ════════════════════════════════════════════════════════════
    TABLET / PHONES (≤900px)
-   Full-viewport height + centered content; stronger 3D
-   perspective so the swipe animation is clearly visible.
-   ============================================================ */
+   ════════════════════════════════════════════════════════════ */
+
 @media (max-width: 900px) {
   .overall-business-starter {
     height: 100dvh;
@@ -243,7 +280,6 @@
   }
 
   .overall-business-starter__top {
-    /* still centered by the parent flex, just a bit tighter on phones */
     gap: 1.25rem;
     padding: 1rem 1.25rem;
     max-width: 92vw;
@@ -254,9 +290,10 @@
   }
 }
 
-/* ============================================================
+/* ════════════════════════════════════════════════════════════
    DESKTOP (≥901px)
-   ============================================================ */
+   ════════════════════════════════════════════════════════════ */
+
 @media (min-width: 901px) {
   .overall-business-starter__top {
     gap: 1.75rem;
@@ -283,9 +320,10 @@
   }
 }
 
-/* ============================================================
+/* ════════════════════════════════════════════════════════════
    VERY SMALL PHONES (≤380px)
-   ============================================================ */
+   ════════════════════════════════════════════════════════════ */
+
 @media (max-width: 380px) {
   .overall-business-starter__top {
     padding: 0.75rem 1rem;
@@ -306,9 +344,10 @@
   }
 }
 
-/* ============================================================
+/* ════════════════════════════════════════════════════════════
    REDUCED MOTION
-   ============================================================ */
+   ════════════════════════════════════════════════════════════ */
+
 @media (prefers-reduced-motion: reduce) {
   .overall-business-starter,
   .overall-business-starter__text,
@@ -319,34 +358,4 @@
     animation: none !important;
     transition: none !important;
   }
-}
-/* ── Smooth dark overlay for legibility ──────────────── */
-.overall-business-starter::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-
-  background:
-    radial-gradient(
-      120% 90% at 50% 50%,
-      rgba(2, 6, 23, 0.10) 0%,
-      rgba(2, 6, 23, 0.35) 60%,
-      rgba(2, 6, 23, 0.55) 100%
-    ),
-    linear-gradient(
-      to bottom,
-      rgba(2, 6, 23, 0.35) 0%,
-      rgba(2, 6, 23, 0.15) 40%,
-      rgba(2, 6, 23, 0.25) 100%
-    );
-
-  /* Soft fade-in so it doesn't pop when the page loads */
-  opacity: 0;
-  animation: obs-overlay-in 700ms ease-out 150ms forwards;
-}
-
-@keyframes obs-overlay-in {
-  to { opacity: 1; }
 }
