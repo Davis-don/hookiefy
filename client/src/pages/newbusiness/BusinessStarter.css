@@ -1,11 +1,12 @@
 /* ============================================================
    src/pages/NewBusiness/BusinessStarter.css
-   Landing hero:
-     • white base + spinner while the image loads
-     • ONE statement line above the button, pure white
-     • CTA near the bottom
-     • theme-aware colours (light + dark)
-     • book-opening animation pivoted at the bottom-right
+   Landing hero.
+   • Image fills the viewport including the area behind the
+     dashboard bottom bar (no white strip on phones).
+   • White base + spinner while loading.
+   • One statement above the button, pure white.
+   • Theme-aware (light + dark).
+   • Book-opening animation pivoted at the bottom-right corner.
    ============================================================ */
 
 /* ── Shell ───────────────────────────────────────────── */
@@ -25,7 +26,6 @@
   color: #0b1220;
   isolation: isolate;
 
-  /* Book-cover hinge at the bottom-right */
   transform-origin: bottom right;
   transform: perspective(2000px) rotate3d(0, 0, 1, 0deg) scale(1);
   backface-visibility: hidden;
@@ -37,7 +37,6 @@
     filter 900ms ease;
 }
 
-/* Dark theme */
 .is-dark .biz-starter,
 .biz-starter.is-dark {
   background: #0b1220;
@@ -51,7 +50,6 @@
     rotate3d(0.35, -0.55, 1, -105deg)
     translate3d(0, 0, 80px)
     scale(1.04);
-
   opacity: 0;
   filter: brightness(0.65) blur(2px);
   pointer-events: none;
@@ -62,7 +60,6 @@
     filter 900ms ease;
 }
 
-/* Shadow that sweeps across as the cover lifts */
 .biz-starter::after {
   content: "";
   position: absolute;
@@ -91,6 +88,8 @@
 }
 
 /* ── Background image ───────────────────────────────── */
+/* IMPORTANT: fixed on phones so it always fills the screen,
+   even behind the dashboard bottom bar. */
 .biz-starter__bg {
   position: absolute;
   inset: 0;
@@ -135,7 +134,7 @@
   pointer-events: none;
 }
 
-/* Gradient overlay — only after image is ready */
+/* ── Overlays ───────────────────────────────────────── */
 .biz-starter.is-ready::before {
   content: "";
   position: absolute;
@@ -182,7 +181,7 @@
 
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;   /* CTA pinned to bottom */
+  justify-content: flex-end;
   align-items: center;
 
   padding:
@@ -212,7 +211,7 @@
   max-width: 480px;
 }
 
-/* ── The one statement, pure white ──────────────────── */
+/* ── Statement ──────────────────────────────────────── */
 .biz-starter__statement {
   font-size: clamp(1.3rem, 2vw, 1.75rem);
   line-height: 1.35;
@@ -222,11 +221,16 @@
   margin: 0 0 0.35rem;
   max-width: 22ch;
   text-align: center;
-
+  opacity: 0;
+  transition: opacity 400ms ease 300ms;
   text-shadow:
     0 1px 2px rgba(0, 0, 0, 0.9),
     0 4px 14px rgba(0, 0, 0, 0.8),
     0 12px 40px rgba(0, 0, 0, 0.55);
+}
+
+.biz-starter.is-ready .biz-starter__statement {
+  opacity: 1;
 }
 
 /* ── Start button ───────────────────────────────────── */
@@ -300,21 +304,15 @@
   color: #ffffff;
   margin: 0;
   text-align: center;
+  opacity: 0;
+  transition: opacity 400ms ease 300ms;
   text-shadow:
     0 1px 3px rgba(0, 0, 0, 0.85),
     0 4px 14px rgba(0, 0, 0, 0.65);
-  opacity: 0;
-  transition: opacity 400ms ease 300ms;
 }
 
-.biz-starter.is-ready .biz-starter__footnote,
-.biz-starter.is-ready .biz-starter__statement {
+.biz-starter.is-ready .biz-starter__footnote {
   opacity: 1;
-}
-
-.biz-starter__statement {
-  opacity: 0;
-  transition: opacity 400ms ease 300ms;
 }
 
 .biz-starter.is-leaving .biz-starter__start-btn,
@@ -323,10 +321,16 @@
 }
 
 /* ============================================================
-   PHONES (≤640px) — clear dash header + bottom bar
+   PHONES (≤640px)
+   KEY FIX: the hero is at least the full viewport AND we
+   let the image bleed under the fixed dashboard bottom bar.
+   Also pad the CTA so it clears the bar + gap.
    ============================================================ */
 @media (max-width: 640px) {
   .biz-starter {
+    /* Full viewport + the height of the dash header so the
+       hero paints behind the fixed top header area too. */
+    min-height: calc(100dvh + 64px);
     transform-origin: bottom right;
     transform: perspective(1400px) rotate3d(0, 0, 1, 0deg) scale(1);
     transition:
@@ -347,6 +351,28 @@
       transform 1000ms cubic-bezier(0.55, 0.05, 0.28, 1),
       opacity 650ms cubic-bezier(0.4, 0, 0.2, 1) 300ms,
       filter 800ms ease;
+  }
+
+  /* Image: FIXED to the viewport so it is always behind the
+     fixed dashboard bottom bar. No white strip possible. */
+  .biz-starter__bg {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+  }
+
+  /* Loader must also cover the fixed area */
+  .biz-starter__loader {
+    position: fixed;
+    inset: 0;
+  }
+
+  /* Overlays — fixed too, so gradients extend under the bar */
+  .biz-starter.is-ready::before,
+  .biz-starter::after {
+    position: fixed;
+    inset: 0;
   }
 
   .biz-starter__content {
