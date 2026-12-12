@@ -5,16 +5,15 @@
   width: 100%;
   height: 100vh;
 
-  /* Image — unchanged */
-  background-image: url("../../assets//images/business1.jpg");
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-
-  /* Darkening — no overlay, no ::before. The image itself
-     is darkened by blending it with a translucent black. */
-  background-color: rgba(0, 0, 0, 0.55);
-  background-blend-mode: multiply;
+  /* Darkening layer + image in the same background-image.
+     The gradient is first (front layer), the photo is second. */
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.55)),
+    url("../../assets//images/business1.jpg");
+  background-size: cover, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
+  background-color: black;
 
   position: relative;
   overflow: hidden;
@@ -222,8 +221,10 @@
     height: 100dvh;
     min-height: 100dvh;
 
-    /* Slightly darker on phones */
-    background-color: rgba(0, 0, 0, 0.65);
+    /* Slightly darker gradient on phones */
+    background-image:
+      linear-gradient(rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0.65)),
+      url("../../assets//images/business1.jpg");
 
     transform-origin: bottom right;
     transform: perspective(1200px) rotate3d(0, 0, 1, 0deg) scale(1);
