@@ -1,8 +1,7 @@
-// src/pages/NewBusiness/BusinessStarter.tsx
+// src/pages/newbusiness/BusinessStarter.tsx
 import { useEffect, useState } from "react";
 
-import firstimgbsn from "../../assets/images/business1.jpg";
-import Spinner from "../../components/Spinner/Spinner";
+import imgbsn from "../../assets/images/business1.jpg";
 import "./BusinessStarter.css";
 
 type Props = {
@@ -13,13 +12,10 @@ type Props = {
 export default function BusinessStarter({ leaving, onStart }: Props) {
   const [imageReady, setImageReady] = useState(false);
 
-  // Preload the image, then flip state so the CSS background
-  // fades in. No <img> tag involved — the image is a CSS
-  // background on the hero element, which guarantees it
-  // always covers the container regardless of layout quirks.
+  // Preload the image so the button can enable at the right moment
   useEffect(() => {
     const img = new Image();
-    img.src = firstimgbsn;
+    img.src = imgbsn;
     if (img.complete && img.naturalWidth > 0) {
       setImageReady(true);
       return;
@@ -31,43 +27,41 @@ export default function BusinessStarter({ leaving, onStart }: Props) {
   return (
     <div
       className={[
-        "biz-starter",
+        "overall-business-starter",
         imageReady ? "is-ready" : "is-loading",
         leaving ? "is-leaving" : "",
       ]
         .filter(Boolean)
         .join(" ")}
-      style={
-        imageReady
-          ? { backgroundImage: `url(${firstimgbsn})` }
-          : undefined
-      }
     >
-      {!imageReady && (
-        <div className="biz-starter__loader" aria-hidden="true">
-          <Spinner />
-        </div>
-      )}
+      <img
+        src={imgbsn}
+        alt=""
+        className="overall-business-starter__img"
+        draggable={false}
+      />
 
-      <div className="biz-starter__content">
-        <div className="biz-starter__actions">
-          <p className="biz-starter__statement">
+      <div className="overall-business-starter__content">
+        <div className="overall-business-starter__actions">
+          <p className="overall-business-starter__statement">
             Put your business on the map today.
           </p>
 
           <button
             type="button"
-            className="biz-starter__start-btn"
+            className="overall-business-starter__btn"
             onClick={onStart}
             disabled={leaving || !imageReady}
           >
             Start
-            <span className="biz-starter__start-arrow" aria-hidden="true">
+            <span className="overall-business-starter__arrow" aria-hidden="true">
               →
             </span>
           </button>
 
-          <p className="biz-starter__footnote">Takes about 3 minutes.</p>
+          <p className="overall-business-starter__footnote">
+            Takes about 3 minutes.
+          </p>
         </div>
       </div>
     </div>

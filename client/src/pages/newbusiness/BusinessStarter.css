@@ -1,48 +1,35 @@
 /* ============================================================
-   src/pages/NewBusiness/BusinessStarter.css
-   Landing hero.
-   • Sizes itself from the viewport minus the dashboard bars
-     (uses --dash-header-h / --dash-bottom-h from dashboard.css).
-   • Image is a CSS background on the hero itself — cannot leak.
-   • Plain flex layout: content sits at the bottom, no absolute
-     positioning on any visual element except the loader overlay
-     and the exit shadow.
-   • White base + spinner while loading.
-   • Theme-aware (light + dark).
-   • Book-opening animation from the bottom-right corner.
+   src/pages/newbusiness/BusinessStarter.css
+   Full-viewport landing hero.
+   - Image fills the wrapper (object-fit: cover)
+   - Statement + button near the bottom
+   - Book-open exit animation from the bottom-right corner
+   - Sizes itself from viewport minus the dashboard bars
    ============================================================ */
 
-/* ── Hero ──────────────────────────────────────────────── */
-.biz-starter {
-  position: relative;                 /* only for overlays */
+.overall-business-starter {
+  position: relative;
   width: 100%;
 
-  /* The hero sizes ITSELF from the viewport, not from the
-     parent. 100dvh minus the two dashboard bars. Falls back to
-     64px each if the vars aren't defined (hero rendered outside
-     the shell). */
+  /* Fill the screen minus the two dashboard bars.
+     Falls back to 64px each if the vars aren't defined. */
   min-height: calc(
     100dvh
     - var(--dash-header-h, 64px)
     - var(--dash-bottom-h, 64px)
   );
 
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;          /* CTA sits at the bottom */
-
-  overflow: hidden;
+  justify-content: flex-end;
   isolation: isolate;
-
-  /* Image defaults to no background until loaded */
-  background-color: #ffffff;
-  background-repeat: no-repeat;
-  background-position: center center;
-  background-size: cover;
+  background-color: #0b1220;
 
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  color: #0b1220;
+  color: #ffffff;
 
+  /* Hinge at the bottom-right corner for the book animation */
   transform-origin: bottom right;
   transform: perspective(2000px) rotate3d(0, 0, 1, 0deg) scale(1);
   backface-visibility: hidden;
@@ -54,14 +41,55 @@
     filter 900ms ease;
 }
 
-.is-dark .biz-starter,
-.biz-starter.is-dark {
-  background-color: #0b1220;
-  color: #ffffff;
+/* ── Image fills the wrapper ─────────────────────────── */
+.overall-business-starter__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: 0;
+  user-select: none;
+  -webkit-user-drag: none;
+  opacity: 0;
+  transition: opacity 500ms ease;
 }
 
-/* ── Book-open exit ────────────────────────────────────── */
-.biz-starter.is-leaving {
+.overall-business-starter.is-ready .overall-business-starter__img {
+  opacity: 1;
+}
+
+/* ── Dark tint so the white copy stays legible ───────── */
+.overall-business-starter::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      100deg,
+      rgba(2, 6, 23, 0.50) 0%,
+      rgba(2, 6, 23, 0.25) 55%,
+      rgba(2, 6, 23, 0.05) 100%
+    ),
+    linear-gradient(
+      to top,
+      rgba(2, 6, 23, 0.60) 0%,
+      rgba(2, 6, 23, 0.10) 40%,
+      rgba(2, 6, 23, 0.00) 65%
+    );
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+
+.overall-business-starter.is-ready::before {
+  opacity: 1;
+}
+
+/* ── Book-open exit ──────────────────────────────────── */
+.overall-business-starter.is-leaving {
   transform:
     perspective(2000px)
     rotate3d(0.35, -0.55, 1, -105deg)
@@ -77,9 +105,8 @@
     filter 900ms ease;
 }
 
-/* Shadow sweep during the exit — the only absolutely
-   positioned piece for the animation. */
-.biz-starter::after {
+/* Shadow sweeping across as the page lifts */
+.overall-business-starter::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -102,74 +129,12 @@
   transition: opacity 900ms ease 100ms;
 }
 
-.biz-starter.is-leaving::after {
+.overall-business-starter.is-leaving::after {
   opacity: 1;
 }
 
-/* ── Loader overlay — only visible while loading ──────── */
-.biz-starter__loader {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: inherit;
-  transition: opacity 300ms ease;
-}
-
-.biz-starter.is-ready .biz-starter__loader {
-  opacity: 0;
-  pointer-events: none;
-}
-
-/* ── Dark-tint gradient over the image ────────────────── */
-/* Only applied when the image is ready so the loading
-   screen stays pure white. Bottom of the gradient is
-   transparent, so no dark strip where the dashboard bar
-   sits. */
-.biz-starter.is-ready::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background:
-    linear-gradient(
-      100deg,
-      rgba(2, 6, 23, 0.55) 0%,
-      rgba(2, 6, 23, 0.28) 55%,
-      rgba(2, 6, 23, 0.08) 100%
-    ),
-    linear-gradient(
-      to top,
-      rgba(2, 6, 23, 0.00) 0%,
-      rgba(2, 6, 23, 0.00) 25%,
-      rgba(2, 6, 23, 0.22) 55%,
-      rgba(2, 6, 23, 0.40) 90%
-    );
-}
-
-.is-dark .biz-starter.is-ready::before,
-.biz-starter.is-dark.is-ready::before {
-  background:
-    linear-gradient(
-      100deg,
-      rgba(2, 6, 23, 0.70) 0%,
-      rgba(2, 6, 23, 0.40) 55%,
-      rgba(2, 6, 23, 0.15) 100%
-    ),
-    linear-gradient(
-      to top,
-      rgba(2, 6, 23, 0.00) 0%,
-      rgba(2, 6, 23, 0.00) 25%,
-      rgba(2, 6, 23, 0.30) 55%,
-      rgba(2, 6, 23, 0.55) 90%
-    );
-}
-
-/* ── Content — flex child, sits at the bottom ─────────── */
-.biz-starter__content {
+/* ── Content — sits at the bottom of the hero ────────── */
+.overall-business-starter__content {
   position: relative;
   z-index: 2;
   width: 100%;
@@ -185,16 +150,16 @@
     clamp(1.25rem, 5vw, 2.5rem)
     clamp(2rem, 6vh, 3.5rem);
 
-  animation: biz-starter-reveal 800ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: obs-reveal 800ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
-@keyframes biz-starter-reveal {
+@keyframes obs-reveal {
   from { opacity: 0; transform: translateY(22px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
-/* ── CTA block ────────────────────────────────────────── */
-.biz-starter__actions {
+/* ── CTA block ───────────────────────────────────────── */
+.overall-business-starter__actions {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -203,8 +168,8 @@
   max-width: 480px;
 }
 
-/* ── Statement ────────────────────────────────────────── */
-.biz-starter__statement {
+/* ── Statement (pure white) ──────────────────────────── */
+.overall-business-starter__statement {
   font-size: clamp(1.3rem, 2vw, 1.75rem);
   line-height: 1.35;
   font-weight: 700;
@@ -221,12 +186,12 @@
     0 12px 40px rgba(0, 0, 0, 0.55);
 }
 
-.biz-starter.is-ready .biz-starter__statement {
+.overall-business-starter.is-ready .overall-business-starter__statement {
   opacity: 1;
 }
 
-/* ── Start button ─────────────────────────────────────── */
-.biz-starter__start-btn {
+/* ── Start button ────────────────────────────────────── */
+.overall-business-starter__btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -254,7 +219,7 @@
   min-height: 62px;
 }
 
-.biz-starter__start-btn:hover:not(:disabled) {
+.overall-business-starter__btn:hover:not(:disabled) {
   background: #f1f5f9;
   transform: translateY(-2px);
   box-shadow:
@@ -263,35 +228,35 @@
     0 8px 20px rgba(0, 0, 0, 0.4);
 }
 
-.biz-starter__start-btn:active:not(:disabled) {
+.overall-business-starter__btn:active:not(:disabled) {
   transform: translateY(0);
   background: #e2e8f0;
 }
 
-.biz-starter__start-btn:focus-visible {
+.overall-business-starter__btn:focus-visible {
   outline: none;
   box-shadow:
     0 0 0 5px rgba(255, 255, 255, 0.7),
     0 20px 44px rgba(0, 0, 0, 0.5);
 }
 
-.biz-starter__start-btn:disabled {
+.overall-business-starter__btn:disabled {
   cursor: not-allowed;
   opacity: 0.65;
 }
 
-.biz-starter__start-arrow {
+.overall-business-starter__arrow {
   font-size: 1.3em;
   line-height: 1;
   transition: transform 0.2s ease;
 }
 
-.biz-starter__start-btn:hover:not(:disabled) .biz-starter__start-arrow {
+.overall-business-starter__btn:hover:not(:disabled) .overall-business-starter__arrow {
   transform: translateX(6px);
 }
 
-/* ── Footnote ─────────────────────────────────────────── */
-.biz-starter__footnote {
+/* ── Footnote ────────────────────────────────────────── */
+.overall-business-starter__footnote {
   font-size: clamp(0.82rem, 1vw, 0.9rem);
   color: #ffffff;
   margin: 0;
@@ -303,12 +268,13 @@
     0 4px 14px rgba(0, 0, 0, 0.65);
 }
 
-.biz-starter.is-ready .biz-starter__footnote {
+.overall-business-starter.is-ready .overall-business-starter__footnote {
   opacity: 1;
 }
 
-.biz-starter.is-leaving .biz-starter__start-btn,
-.biz-starter.is-leaving .biz-starter__start-arrow {
+/* ── Prevent clicks on button during exit ────────────── */
+.overall-business-starter.is-leaving .overall-business-starter__btn,
+.overall-business-starter.is-leaving .overall-business-starter__arrow {
   pointer-events: none;
 }
 
@@ -316,12 +282,7 @@
    PHONES (≤640px)
    ============================================================ */
 @media (max-width: 640px) {
-  .biz-starter {
-    min-height: calc(
-      100dvh
-      - var(--dash-header-h, 64px)
-      - var(--dash-bottom-h, 64px)
-    );
+  .overall-business-starter {
     transform-origin: bottom right;
     transform: perspective(1400px) rotate3d(0, 0, 1, 0deg) scale(1);
     transition:
@@ -330,7 +291,7 @@
       filter 800ms ease;
   }
 
-  .biz-starter.is-leaving {
+  .overall-business-starter.is-leaving {
     transform:
       perspective(1400px)
       rotate3d(0.3, -0.5, 1, -100deg)
@@ -344,76 +305,50 @@
       filter 800ms ease;
   }
 
-  .biz-starter__content {
+  .overall-business-starter__content {
     padding:
       1rem
       1.25rem
       calc(1rem + env(safe-area-inset-bottom, 0px));
   }
 
-  .biz-starter__actions {
+  .overall-business-starter__actions {
     width: 100%;
     max-width: 480px;
     gap: 0.75rem;
   }
 
-  .biz-starter__statement {
+  .overall-business-starter__statement {
     font-size: clamp(1.2rem, 5.5vw, 1.5rem);
     line-height: 1.35;
     max-width: 20ch;
     margin-bottom: 0.25rem;
   }
 
-  .biz-starter__start-btn {
+  .overall-business-starter__btn {
     width: 100%;
     padding: 1.15rem 1.5rem;
     font-size: 1.12rem;
     min-height: 60px;
   }
 
-  .biz-starter__footnote {
+  .overall-business-starter__footnote {
     font-size: 0.82rem;
   }
 }
 
 /* ============================================================
-   VERY SMALL PHONES (≤380px)
-   ============================================================ */
-@media (max-width: 380px) {
-  .biz-starter__content {
-    padding:
-      0.75rem
-      1rem
-      calc(0.75rem + env(safe-area-inset-bottom, 0px));
-  }
-
-  .biz-starter__statement {
-    font-size: 1.15rem;
-    max-width: 18ch;
-  }
-
-  .biz-starter__start-btn {
-    padding: 1.05rem 1.25rem;
-    font-size: 1.05rem;
-    min-height: 56px;
-  }
-}
-
-/* ============================================================
-   DESKTOP (≥901px)
-   The dashboard has no bottom bar on desktop, so subtract
-   only the header. This makes the hero reach the bottom of
-   the screen.
+   DESKTOP (≥901px) — no bottom bar, subtract only header
    ============================================================ */
 @media (min-width: 901px) {
-  .biz-starter {
+  .overall-business-starter {
     min-height: calc(
       100dvh
       - var(--dash-header-h, 64px)
     );
   }
 
-  .biz-starter__content {
+  .overall-business-starter__content {
     max-width: 720px;
     padding:
       clamp(2rem, 6vh, 4rem)
@@ -421,16 +356,16 @@
       clamp(2rem, 5vh, 3rem);
   }
 
-  .biz-starter__actions {
+  .overall-business-starter__actions {
     max-width: 420px;
   }
 
-  .biz-starter__statement {
+  .overall-business-starter__statement {
     font-size: 1.85rem;
     max-width: 24ch;
   }
 
-  .biz-starter__start-btn {
+  .overall-business-starter__btn {
     padding: 1.3rem 2.5rem;
     font-size: 1.25rem;
     min-height: 66px;
@@ -441,16 +376,16 @@
    REDUCED MOTION
    ============================================================ */
 @media (prefers-reduced-motion: reduce) {
-  .biz-starter,
-  .biz-starter__content,
-  .biz-starter__actions,
-  .biz-starter__start-btn,
-  .biz-starter__loader,
-  .biz-starter__statement {
+  .overall-business-starter,
+  .overall-business-starter__content,
+  .overall-business-starter__img,
+  .overall-business-starter__actions,
+  .overall-business-starter__btn,
+  .overall-business-starter__statement {
     animation: none !important;
     transition: none !important;
   }
-  .biz-starter.is-leaving {
+  .overall-business-starter.is-leaving {
     opacity: 0;
     transform: none;
     filter: none;
