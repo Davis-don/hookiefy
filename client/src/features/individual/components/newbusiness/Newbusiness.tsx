@@ -216,7 +216,23 @@ export default function NewBusiness() {
 
   // ── Render: intro ──────────────────────────────────────
   if (screen === "intro") {
-    return <BusinessStarter onStart={handleStart} />;
+    return (
+      <div
+        onClick={handleStart}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            handleStart();
+          }
+        }}
+        role="button"
+        tabIndex={0}
+        style={{ cursor: "pointer", outline: "none" }}
+        aria-label="Get started creating a business"
+      >
+        <BusinessStarter />
+      </div>
+    );
   }
 
   // ── Render: wizard ─────────────────────────────────────
