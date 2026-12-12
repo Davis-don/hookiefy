@@ -4,20 +4,19 @@
 .overall-business-starter {
   width: 100%;
   height: 100vh;
-
-  /* Darkening layer + image in the same background-image.
-     The gradient is first (front layer), the photo is second. */
+   /* The darkening + image together, in ONE property */
   background-image:
     linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.55)),
     url("../../assets//images/business1.jpg");
-  background-size: cover, cover;
-  background-position: center, center;
-  background-repeat: no-repeat, no-repeat;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   background-color: black;
 
   position: relative;
   overflow: hidden;
 
+  /* Center the content block on both axes */
   display: flex;
   align-items: center;
   justify-content: center;
@@ -96,7 +95,7 @@
   gap: 1.25rem;
 }
 
-/* ── Dots ────────────────────────────────────────────── */
+/* ── Dots — decorative ───────────────────────────────── */
 .overall-business-starter__dots {
   display: inline-flex;
   align-items: center;
@@ -119,7 +118,7 @@
   transform: scale(1.4);
 }
 
-/* ── Arrow ───────────────────────────────────────────── */
+/* ── Arrow — big fat circle ──────────────────────────── */
 .overall-business-starter__arrow-btn {
   display: inline-flex;
   align-items: center;
@@ -211,49 +210,6 @@
     0 1px 2px rgba(0, 0, 0, 0.9),
     0 4px 12px rgba(0, 0, 0, 0.65),
     0 0 18px rgba(255, 255, 255, 0.55); }
-}
-
-/* ============================================================
-   TABLET / PHONES (≤900px)
-   ============================================================ */
-@media (max-width: 900px) {
-  .overall-business-starter {
-    height: 100dvh;
-    min-height: 100dvh;
-
-    /* Slightly darker gradient on phones */
-    background-image:
-      linear-gradient(rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0.65)),
-      url("../../assets//images/business1.jpg");
-
-    transform-origin: bottom right;
-    transform: perspective(1200px) rotate3d(0, 0, 1, 0deg) scale(1);
-
-    transition:
-      transform 850ms cubic-bezier(0.55, 0.05, 0.28, 1),
-      opacity 500ms cubic-bezier(0.4, 0, 0.2, 1) 350ms,
-      filter 600ms ease;
-  }
-
-  .overall-business-starter.is-leaving {
-    transform:
-      perspective(1200px)
-      rotate3d(0.35, -0.55, 1, -110deg)
-      translate3d(0, 0, 60px)
-      scale(1.03);
-    opacity: 0;
-    filter: brightness(0.6) blur(2px);
-  }
-
-  .overall-business-starter__top {
-    gap: 1.25rem;
-    padding: 1rem 1.25rem;
-    max-width: 92vw;
-  }
-
-  .overall-business-starter__text {
-    font-size: clamp(1.5rem, 6.5vw, 2rem);
-  }
 }
 
 /* ============================================================
