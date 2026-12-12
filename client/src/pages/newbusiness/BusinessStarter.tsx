@@ -1,5 +1,5 @@
 // src/pages/NewBusiness/BusinessStarter.tsx
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 import firstimgbsn from "../../assets/images/business1.jpg";
 import Spinner from "../../components/Spinner/Spinner";
@@ -11,12 +11,21 @@ type Props = {
 };
 
 export default function BusinessStarter({ leaving, onStart }: Props) {
-  const imgRef = useRef<HTMLImageElement | null>(null);
   const [imageReady, setImageReady] = useState(false);
 
+  // Preload the image, then flip state so the CSS background
+  // fades in. No <img> tag involved — the image is a CSS
+  // background on the hero element, which guarantees it
+  // always covers the container regardless of layout quirks.
   useEffect(() => {
-    const img = imgRef.current;
-    if (img && img.complete && img.naturalWidth > 0) setImageReady(true);
+    const img = new Image();
+    img.src = firstimgbsn;
+    if (img.complete && img.naturalWidth > 0) {
+      setImageReady(true);
+      return;
+    }
+    img.onload = () => setImageReady(true);
+    img.onerror = () => setImageReady(true);
   }, []);
 
   return (
@@ -28,18 +37,12 @@ export default function BusinessStarter({ leaving, onStart }: Props) {
       ]
         .filter(Boolean)
         .join(" ")}
+      style={
+        imageReady
+          ? { backgroundImage: `url(${firstimgbsn})` }
+          : undefined
+      }
     >
-      <img
-        ref={imgRef}
-        src={firstimgbsn}
-        alt=""
-        aria-hidden="true"
-        className="biz-starter__bg"
-        draggable={false}
-        onLoad={() => setImageReady(true)}
-        onError={() => setImageReady(true)}
-      />
-
       {!imageReady && (
         <div className="biz-starter__loader" aria-hidden="true">
           <Spinner />

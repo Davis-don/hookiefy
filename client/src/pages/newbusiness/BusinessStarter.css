@@ -1,30 +1,47 @@
 /* ============================================================
    src/pages/NewBusiness/BusinessStarter.css
    Landing hero.
-   • Image fills the viewport behind the dashboard chrome.
-   • Overlay is anchored to the hero, bottom-left transparent
-     so no dark strip appears above the dashboard bottom bar.
+   • Sizes itself from the viewport minus the dashboard bars
+     (uses --dash-header-h / --dash-bottom-h from dashboard.css).
+   • Image is a CSS background on the hero itself — cannot leak.
+   • Plain flex layout: content sits at the bottom, no absolute
+     positioning on any visual element except the loader overlay
+     and the exit shadow.
    • White base + spinner while loading.
-   • One statement above the button, pure white.
-   • Book-opening animation pivoted at the bottom-right.
+   • Theme-aware (light + dark).
+   • Book-opening animation from the bottom-right corner.
    ============================================================ */
 
-/* ── Shell ───────────────────────────────────────────── */
+/* ── Hero ──────────────────────────────────────────────── */
 .biz-starter {
-  position: relative;
+  position: relative;                 /* only for overlays */
   width: 100%;
-  min-height: 100vh;
-  min-height: 100dvh;
-  overflow: hidden;
 
-  background: #ffffff;
+  /* The hero sizes ITSELF from the viewport, not from the
+     parent. 100dvh minus the two dashboard bars. Falls back to
+     64px each if the vars aren't defined (hero rendered outside
+     the shell). */
+  min-height: calc(
+    100dvh
+    - var(--dash-header-h, 64px)
+    - var(--dash-bottom-h, 64px)
+  );
+
   display: flex;
-  align-items: stretch;
-  justify-content: center;
+  flex-direction: column;
+  justify-content: flex-end;          /* CTA sits at the bottom */
+
+  overflow: hidden;
+  isolation: isolate;
+
+  /* Image defaults to no background until loaded */
+  background-color: #ffffff;
+  background-repeat: no-repeat;
+  background-position: center center;
+  background-size: cover;
 
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: #0b1220;
-  isolation: isolate;
 
   transform-origin: bottom right;
   transform: perspective(2000px) rotate3d(0, 0, 1, 0deg) scale(1);
@@ -39,11 +56,11 @@
 
 .is-dark .biz-starter,
 .biz-starter.is-dark {
-  background: #0b1220;
+  background-color: #0b1220;
   color: #ffffff;
 }
 
-/* ── Book-open exit ──────────────────────────────────── */
+/* ── Book-open exit ────────────────────────────────────── */
 .biz-starter.is-leaving {
   transform:
     perspective(2000px)
@@ -60,7 +77,8 @@
     filter 900ms ease;
 }
 
-/* Shadow that sweeps across as the cover lifts */
+/* Shadow sweep during the exit — the only absolutely
+   positioned piece for the animation. */
 .biz-starter::after {
   content: "";
   position: absolute;
@@ -88,39 +106,11 @@
   opacity: 1;
 }
 
-/* ── Background image ───────────────────────────────── */
-.biz-starter__bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  z-index: 0;
-  user-select: none;
-  -webkit-user-drag: none;
-
-  opacity: 0;
-  transform: scale(1.04);
-  transition: opacity 500ms ease;
-  animation: none;
-}
-
-.biz-starter.is-ready .biz-starter__bg {
-  opacity: 1;
-  animation: biz-starter-zoom 22s ease-out infinite alternate;
-}
-
-@keyframes biz-starter-zoom {
-  from { transform: scale(1.04); }
-  to   { transform: scale(1.12); }
-}
-
-/* ── Loader ─────────────────────────────────────────── */
+/* ── Loader overlay — only visible while loading ──────── */
 .biz-starter__loader {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 3;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -133,13 +123,14 @@
   pointer-events: none;
 }
 
-/* ── Overlay ──────────────────────────────────────────
-   Only applied when the image is ready. The bottom of
-   the overlay fades to transparent so no dark strip
-   appears where the dashboard bottom bar sits.            */
+/* ── Dark-tint gradient over the image ────────────────── */
+/* Only applied when the image is ready so the loading
+   screen stays pure white. Bottom of the gradient is
+   transparent, so no dark strip where the dashboard bar
+   sits. */
 .biz-starter.is-ready::before {
   content: "";
-  position: absolute;   /* anchored to hero, not viewport */
+  position: absolute;
   inset: 0;
   z-index: 1;
   pointer-events: none;
@@ -153,9 +144,9 @@
     linear-gradient(
       to top,
       rgba(2, 6, 23, 0.00) 0%,
-      rgba(2, 6, 23, 0.00) 20%,
-      rgba(2, 6, 23, 0.20) 45%,
-      rgba(2, 6, 23, 0.45) 80%
+      rgba(2, 6, 23, 0.00) 25%,
+      rgba(2, 6, 23, 0.22) 55%,
+      rgba(2, 6, 23, 0.40) 90%
     );
 }
 
@@ -171,13 +162,13 @@
     linear-gradient(
       to top,
       rgba(2, 6, 23, 0.00) 0%,
-      rgba(2, 6, 23, 0.00) 20%,
-      rgba(2, 6, 23, 0.25) 45%,
-      rgba(2, 6, 23, 0.55) 80%
+      rgba(2, 6, 23, 0.00) 25%,
+      rgba(2, 6, 23, 0.30) 55%,
+      rgba(2, 6, 23, 0.55) 90%
     );
 }
 
-/* ── Content column ─────────────────────────────────── */
+/* ── Content — flex child, sits at the bottom ─────────── */
 .biz-starter__content {
   position: relative;
   z-index: 2;
@@ -187,17 +178,12 @@
 
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
   align-items: center;
 
   padding:
     clamp(2rem, 6vh, 4rem)
     clamp(1.25rem, 5vw, 2.5rem)
-    calc(clamp(4.5rem, 12vh, 7rem) + env(safe-area-inset-bottom, 0px));
-
-  background: transparent;
-  border: none;
-  box-shadow: none;
+    clamp(2rem, 6vh, 3.5rem);
 
   animation: biz-starter-reveal 800ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
@@ -207,7 +193,7 @@
   to   { opacity: 1; transform: translateY(0); }
 }
 
-/* ── CTA block ──────────────────────────────────────── */
+/* ── CTA block ────────────────────────────────────────── */
 .biz-starter__actions {
   display: flex;
   flex-direction: column;
@@ -217,7 +203,7 @@
   max-width: 480px;
 }
 
-/* ── Statement ──────────────────────────────────────── */
+/* ── Statement ────────────────────────────────────────── */
 .biz-starter__statement {
   font-size: clamp(1.3rem, 2vw, 1.75rem);
   line-height: 1.35;
@@ -239,7 +225,7 @@
   opacity: 1;
 }
 
-/* ── Start button ───────────────────────────────────── */
+/* ── Start button ─────────────────────────────────────── */
 .biz-starter__start-btn {
   display: inline-flex;
   align-items: center;
@@ -304,7 +290,7 @@
   transform: translateX(6px);
 }
 
-/* ── Footnote ───────────────────────────────────────── */
+/* ── Footnote ─────────────────────────────────────────── */
 .biz-starter__footnote {
   font-size: clamp(0.82rem, 1vw, 0.9rem);
   color: #ffffff;
@@ -328,13 +314,14 @@
 
 /* ============================================================
    PHONES (≤640px)
-   Image is FIXED so it always paints behind the dashboard
-   bottom bar. Overlay stays absolute (inset:0) inside the
-   hero — no dark strip at the bottom.
    ============================================================ */
 @media (max-width: 640px) {
   .biz-starter {
-    min-height: calc(100dvh + 64px);
+    min-height: calc(
+      100dvh
+      - var(--dash-header-h, 64px)
+      - var(--dash-bottom-h, 64px)
+    );
     transform-origin: bottom right;
     transform: perspective(1400px) rotate3d(0, 0, 1, 0deg) scale(1);
     transition:
@@ -357,72 +344,11 @@
       filter 800ms ease;
   }
 
-  /* Image: fills the whole viewport so nothing behind the
-     bottom bar turns white. */
-  .biz-starter__bg {
-    position: fixed;
-    inset: 0;
-    width: 100vw;
-    height: 100dvh;
-  }
-
-  /* Loader must also cover the fixed area while loading */
-  .biz-starter__loader {
-    position: fixed;
-    inset: 0;
-  }
-
-  /* Overlay deliberately NOT fixed — it stays inside the
-     hero and fades to transparent at its bottom, so there is
-     no dark band above the dashboard bar. */
-  .biz-starter.is-ready::before {
-    position: absolute;
-    inset: 0;
-  }
-
-  /* Bottom edge of the gradient is transparent within the
-     hero, so even the part that extends behind the bar has
-     no dark tint. */
-  .biz-starter.is-ready::before {
-    background:
-      linear-gradient(
-        100deg,
-        rgba(2, 6, 23, 0.55) 0%,
-        rgba(2, 6, 23, 0.28) 55%,
-        rgba(2, 6, 23, 0.08) 100%
-      ),
-      linear-gradient(
-        to top,
-        rgba(2, 6, 23, 0.00) 0%,
-        rgba(2, 6, 23, 0.00) 25%,
-        rgba(2, 6, 23, 0.22) 55%,
-        rgba(2, 6, 23, 0.40) 90%
-      );
-  }
-
-  .is-dark .biz-starter.is-ready::before,
-  .biz-starter.is-dark.is-ready::before {
-    background:
-      linear-gradient(
-        100deg,
-        rgba(2, 6, 23, 0.70) 0%,
-        rgba(2, 6, 23, 0.40) 55%,
-        rgba(2, 6, 23, 0.15) 100%
-      ),
-      linear-gradient(
-        to top,
-        rgba(2, 6, 23, 0.00) 0%,
-        rgba(2, 6, 23, 0.00) 25%,
-        rgba(2, 6, 23, 0.30) 55%,
-        rgba(2, 6, 23, 0.55) 90%
-      );
-  }
-
   .biz-starter__content {
     padding:
-      calc(64px + 1rem + env(safe-area-inset-top, 0px))
+      1rem
       1.25rem
-      calc(64px + 7rem + env(safe-area-inset-bottom, 0px));
+      calc(1rem + env(safe-area-inset-bottom, 0px));
   }
 
   .biz-starter__actions {
@@ -456,9 +382,9 @@
 @media (max-width: 380px) {
   .biz-starter__content {
     padding:
-      calc(64px + 0.75rem + env(safe-area-inset-top, 0px))
+      0.75rem
       1rem
-      calc(64px + 6rem + env(safe-area-inset-bottom, 0px));
+      calc(0.75rem + env(safe-area-inset-bottom, 0px));
   }
 
   .biz-starter__statement {
@@ -474,15 +400,25 @@
 }
 
 /* ============================================================
-   LARGE SCREENS (≥1280px)
+   DESKTOP (≥901px)
+   The dashboard has no bottom bar on desktop, so subtract
+   only the header. This makes the hero reach the bottom of
+   the screen.
    ============================================================ */
-@media (min-width: 1280px) {
+@media (min-width: 901px) {
+  .biz-starter {
+    min-height: calc(
+      100dvh
+      - var(--dash-header-h, 64px)
+    );
+  }
+
   .biz-starter__content {
     max-width: 720px;
     padding:
       clamp(2rem, 6vh, 4rem)
       clamp(2rem, 4vw, 3rem)
-      calc(clamp(5rem, 10vh, 7rem) + env(safe-area-inset-bottom, 0px));
+      clamp(2rem, 5vh, 3rem);
   }
 
   .biz-starter__actions {
@@ -507,7 +443,6 @@
 @media (prefers-reduced-motion: reduce) {
   .biz-starter,
   .biz-starter__content,
-  .biz-starter__bg,
   .biz-starter__actions,
   .biz-starter__start-btn,
   .biz-starter__loader,
