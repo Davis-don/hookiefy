@@ -8,12 +8,16 @@
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
+  background-color: black;
 
   position: relative;
   overflow: hidden;
 
-  /* Capture horizontal swipes across the whole hero,
-     still allow vertical page scroll */
+  /* Center the content block on both axes */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
   touch-action: pan-y;
 
   transform-origin: bottom right;
@@ -45,12 +49,9 @@
   height: 100%;
 }
 
-/* ── Top block ───────────────────────────────────────── */
+/* ── Centered content block ──────────────────────────── */
 .overall-business-starter__top {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
+  position: relative;
   z-index: 2;
 
   display: flex;
@@ -58,12 +59,9 @@
   align-items: center;
   gap: 1.5rem;
 
-  padding:
-    calc(var(--dash-header-h, 64px) + 4vh)
-    1.5rem
-    1.5rem;
-
-  /* touch-action moved to the outer wrapper */
+  padding: 1.5rem;
+  max-width: 560px;
+  text-align: center;
 }
 
 /* ── Statement ───────────────────────────────────────── */
@@ -216,8 +214,8 @@
    ============================================================ */
 @media (min-width: 901px) {
   .overall-business-starter__top {
-    padding-top: calc(var(--dash-header-h, 64px) + 6vh);
     gap: 1.75rem;
+    max-width: 620px;
   }
 
   .overall-business-starter__text {
@@ -245,9 +243,8 @@
    ============================================================ */
 @media (max-width: 380px) {
   .overall-business-starter__top {
-    padding-left: 1rem;
-    padding-right: 1rem;
-    gap: 1.25rem;
+    padding: 0.75rem 1rem;
+    gap: 1rem;
   }
 
   .overall-business-starter__text {
