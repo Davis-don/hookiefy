@@ -15,7 +15,7 @@ import {
   type Phase,
 } from "../../../../pages/newbusiness/shared";
 
-import './newbusiness.css'
+import "./newbusiness.css";
 
 // ── Constants ──────────────────────────────────────────────
 const MAX_LOGO_BYTES = 8 * 1024 * 1024;
@@ -26,8 +26,6 @@ const PHASES: { key: Phase; label: string; required: boolean }[] = [
   { key: 2, label: "Contact",       required: false },
   { key: 3, label: "Online & logo", required: false },
 ];
-
-const STARTER_EXIT_MS = 620;
 
 // ── Helpers ────────────────────────────────────────────────
 function collectFieldErrors(err: unknown): FieldErrors {
@@ -64,7 +62,6 @@ export default function NewBusiness() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [screen, setScreen] = useState<"intro" | "wizard">("intro");
-  const [leaving, setLeaving] = useState(false);
   const [phase, setPhase] = useState<Phase>(1);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [logoFile, setLogoFile] = useState<File | null>(null);
@@ -91,13 +88,9 @@ export default function NewBusiness() {
     }
   };
 
-  // ── Intro → wizard with animation ─────────────────────
+  // ── Intro → wizard ────────────────────────────────────
   const handleStart = () => {
-    setLeaving(true);
-    window.setTimeout(() => {
-      setScreen("wizard");
-      setLeaving(false);
-    }, STARTER_EXIT_MS);
+    setScreen("wizard");
   };
 
   // ── Logo handling ──────────────────────────────────────
@@ -223,7 +216,23 @@ export default function NewBusiness() {
 
   // ── Render: intro ──────────────────────────────────────
   if (screen === "intro") {
-    return <BusinessStarter leaving={leaving} onStart={handleStart} />;
+    return (
+      <div
+        onClick={handleStart}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            handleStart();
+          }
+        }}
+        role="button"
+        tabIndex={0}
+        style={{ cursor: "pointer", outline: "none" }}
+        aria-label="Get started creating a business"
+      >
+        <BusinessStarter />
+      </div>
+    );
   }
 
   // ── Render: wizard ─────────────────────────────────────
