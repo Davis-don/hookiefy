@@ -1,12 +1,12 @@
 /* ============================================================
    src/pages/NewBusiness/BusinessStarter.css
    Landing hero.
-   • Image fills the viewport including the area behind the
-     dashboard bottom bar (no white strip on phones).
+   • Image fills the viewport behind the dashboard chrome.
+   • Overlay is anchored to the hero, bottom-left transparent
+     so no dark strip appears above the dashboard bottom bar.
    • White base + spinner while loading.
    • One statement above the button, pure white.
-   • Theme-aware (light + dark).
-   • Book-opening animation pivoted at the bottom-right corner.
+   • Book-opening animation pivoted at the bottom-right.
    ============================================================ */
 
 /* ── Shell ───────────────────────────────────────────── */
@@ -17,7 +17,7 @@
   min-height: 100dvh;
   overflow: hidden;
 
-  background: #ffffff;    /* LIGHT default */
+  background: #ffffff;
   display: flex;
   align-items: stretch;
   justify-content: center;
@@ -60,6 +60,7 @@
     filter 900ms ease;
 }
 
+/* Shadow that sweeps across as the cover lifts */
 .biz-starter::after {
   content: "";
   position: absolute;
@@ -88,8 +89,6 @@
 }
 
 /* ── Background image ───────────────────────────────── */
-/* IMPORTANT: fixed on phones so it always fills the screen,
-   even behind the dashboard bottom bar. */
 .biz-starter__bg {
   position: absolute;
   inset: 0;
@@ -134,10 +133,13 @@
   pointer-events: none;
 }
 
-/* ── Overlays ───────────────────────────────────────── */
+/* ── Overlay ──────────────────────────────────────────
+   Only applied when the image is ready. The bottom of
+   the overlay fades to transparent so no dark strip
+   appears where the dashboard bottom bar sits.            */
 .biz-starter.is-ready::before {
   content: "";
-  position: absolute;
+  position: absolute;   /* anchored to hero, not viewport */
   inset: 0;
   z-index: 1;
   pointer-events: none;
@@ -150,8 +152,10 @@
     ),
     linear-gradient(
       to top,
-      rgba(2, 6, 23, 0.55) 0%,
-      rgba(2, 6, 23, 0.00) 45%
+      rgba(2, 6, 23, 0.00) 0%,
+      rgba(2, 6, 23, 0.00) 20%,
+      rgba(2, 6, 23, 0.20) 45%,
+      rgba(2, 6, 23, 0.45) 80%
     );
 }
 
@@ -166,8 +170,10 @@
     ),
     linear-gradient(
       to top,
-      rgba(2, 6, 23, 0.65) 0%,
-      rgba(2, 6, 23, 0.00) 45%
+      rgba(2, 6, 23, 0.00) 0%,
+      rgba(2, 6, 23, 0.00) 20%,
+      rgba(2, 6, 23, 0.25) 45%,
+      rgba(2, 6, 23, 0.55) 80%
     );
 }
 
@@ -322,14 +328,12 @@
 
 /* ============================================================
    PHONES (≤640px)
-   KEY FIX: the hero is at least the full viewport AND we
-   let the image bleed under the fixed dashboard bottom bar.
-   Also pad the CTA so it clears the bar + gap.
+   Image is FIXED so it always paints behind the dashboard
+   bottom bar. Overlay stays absolute (inset:0) inside the
+   hero — no dark strip at the bottom.
    ============================================================ */
 @media (max-width: 640px) {
   .biz-starter {
-    /* Full viewport + the height of the dash header so the
-       hero paints behind the fixed top header area too. */
     min-height: calc(100dvh + 64px);
     transform-origin: bottom right;
     transform: perspective(1400px) rotate3d(0, 0, 1, 0deg) scale(1);
@@ -353,8 +357,8 @@
       filter 800ms ease;
   }
 
-  /* Image: FIXED to the viewport so it is always behind the
-     fixed dashboard bottom bar. No white strip possible. */
+  /* Image: fills the whole viewport so nothing behind the
+     bottom bar turns white. */
   .biz-starter__bg {
     position: fixed;
     inset: 0;
@@ -362,17 +366,56 @@
     height: 100dvh;
   }
 
-  /* Loader must also cover the fixed area */
+  /* Loader must also cover the fixed area while loading */
   .biz-starter__loader {
     position: fixed;
     inset: 0;
   }
 
-  /* Overlays — fixed too, so gradients extend under the bar */
-  .biz-starter.is-ready::before,
-  .biz-starter::after {
-    position: fixed;
+  /* Overlay deliberately NOT fixed — it stays inside the
+     hero and fades to transparent at its bottom, so there is
+     no dark band above the dashboard bar. */
+  .biz-starter.is-ready::before {
+    position: absolute;
     inset: 0;
+  }
+
+  /* Bottom edge of the gradient is transparent within the
+     hero, so even the part that extends behind the bar has
+     no dark tint. */
+  .biz-starter.is-ready::before {
+    background:
+      linear-gradient(
+        100deg,
+        rgba(2, 6, 23, 0.55) 0%,
+        rgba(2, 6, 23, 0.28) 55%,
+        rgba(2, 6, 23, 0.08) 100%
+      ),
+      linear-gradient(
+        to top,
+        rgba(2, 6, 23, 0.00) 0%,
+        rgba(2, 6, 23, 0.00) 25%,
+        rgba(2, 6, 23, 0.22) 55%,
+        rgba(2, 6, 23, 0.40) 90%
+      );
+  }
+
+  .is-dark .biz-starter.is-ready::before,
+  .biz-starter.is-dark.is-ready::before {
+    background:
+      linear-gradient(
+        100deg,
+        rgba(2, 6, 23, 0.70) 0%,
+        rgba(2, 6, 23, 0.40) 55%,
+        rgba(2, 6, 23, 0.15) 100%
+      ),
+      linear-gradient(
+        to top,
+        rgba(2, 6, 23, 0.00) 0%,
+        rgba(2, 6, 23, 0.00) 25%,
+        rgba(2, 6, 23, 0.30) 55%,
+        rgba(2, 6, 23, 0.55) 90%
+      );
   }
 
   .biz-starter__content {
