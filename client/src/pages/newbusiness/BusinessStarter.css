@@ -11,6 +11,31 @@
 
   position: relative;
   overflow: hidden;
+
+  /* Capture horizontal swipes across the whole hero,
+     still allow vertical page scroll */
+  touch-action: pan-y;
+
+  transform-origin: bottom right;
+  transform: perspective(2000px) rotate3d(0, 0, 1, 0deg) scale(1);
+  backface-visibility: hidden;
+  will-change: transform, opacity, filter;
+
+  transition:
+    transform 900ms cubic-bezier(0.55, 0.05, 0.28, 1),
+    opacity 650ms cubic-bezier(0.4, 0, 0.2, 1) 200ms,
+    filter 800ms ease;
+}
+
+.overall-business-starter.is-leaving {
+  transform:
+    perspective(2000px)
+    rotate3d(0.35, -0.55, 1, -105deg)
+    translate3d(0, 0, 80px)
+    scale(1.04);
+  opacity: 0;
+  filter: brightness(0.65) blur(2px);
+  pointer-events: none;
 }
 
 /* ── Img rule ────────────────────────────────────────── */
@@ -20,102 +45,198 @@
   height: 100%;
 }
 
-/* ── Bottom block: text + button ─────────────────────── */
-.overall-business-starter__bottom {
+/* ── Top block ───────────────────────────────────────── */
+.overall-business-starter__top {
   position: absolute;
+  top: 0;
   left: 0;
   right: 0;
-  bottom: 0;
   z-index: 2;
 
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1rem;
+  gap: 1.5rem;
 
-  /* 6rem → 8rem: clearer gap above the dashboard bar */
   padding:
+    calc(var(--dash-header-h, 64px) + 4vh)
     1.5rem
-    1.5rem
-    calc(
-      var(--dash-bottom-h, 64px)
-      + 8rem
-      + env(safe-area-inset-bottom, 0px)
-    );
+    1.5rem;
+
+  /* touch-action moved to the outer wrapper */
 }
 
-/* ── Statement text ──────────────────────────────────── */
+/* ── Statement ───────────────────────────────────────── */
 .overall-business-starter__text {
   margin: 0;
-  font-size: clamp(1.5rem, 3.2vw, 1.9rem);
+  font-size: clamp(1.6rem, 3.5vw, 2.2rem);
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.3;
   color: #ffffff;
   text-align: center;
-  max-width: 22ch;
+  max-width: 20ch;
   text-shadow:
     0 1px 2px rgba(0, 0, 0, 0.9),
     0 4px 14px rgba(0, 0, 0, 0.7),
     0 12px 32px rgba(0, 0, 0, 0.45);
+  animation: obs-text-in 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
-/* ── Start button ────────────────────────────────────── */
-.overall-business-starter__start {
+@keyframes obs-text-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Controls row (dots + arrow) ─────────────────────── */
+.overall-business-starter__controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+/* ── Dots — decorative ───────────────────────────────── */
+.overall-business-starter__dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.overall-business-starter__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.45);
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+  transition: background 0.25s ease, transform 0.25s ease,
+              border-color 0.25s ease;
+}
+
+.overall-business-starter__dot.is-active {
+  background: #ffffff;
+  border-color: #ffffff;
+  transform: scale(1.4);
+}
+
+/* ── Arrow — big fat circle ──────────────────────────── */
+.overall-business-starter__arrow-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
-  max-width: 640px;
-  padding: 1.35rem 2rem;
-  font-size: 1.35rem;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  color: #0b1220;
+
+  width: 76px;
+  height: 76px;
+
   background: #ffffff;
+  color: #0b1220;
   border: none;
-  border-radius: 999px;
+  border-radius: 50%;
   cursor: pointer;
+
   box-shadow:
-    0 14px 34px rgba(0, 0, 0, 0.4),
-    0 4px 12px rgba(0, 0, 0, 0.28);
-  transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
-  font-family: inherit;
-  min-height: 72px;
+    0 14px 32px rgba(0, 0, 0, 0.45),
+    0 4px 12px rgba(0, 0, 0, 0.3);
+
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    background 0.18s ease;
 }
 
-.overall-business-starter__start:hover {
+.overall-business-starter__arrow-btn:hover {
   background: #f1f5f9;
   transform: translateY(-2px);
   box-shadow:
-    0 18px 42px rgba(0, 0, 0, 0.45),
-    0 6px 16px rgba(0, 0, 0, 0.32);
+    0 18px 40px rgba(0, 0, 0, 0.5),
+    0 6px 16px rgba(0, 0, 0, 0.35);
 }
 
-.overall-business-starter__start:active {
-  transform: translateY(0);
-  background: #e2e8f0;
+.overall-business-starter__arrow-btn:active {
+  transform: translateY(0) scale(0.97);
 }
 
-.overall-business-starter__start:focus-visible {
+.overall-business-starter__arrow-btn:focus-visible {
   outline: none;
   box-shadow:
     0 0 0 4px rgba(255, 255, 255, 0.7),
-    0 14px 34px rgba(0, 0, 0, 0.4);
+    0 14px 32px rgba(0, 0, 0, 0.45);
+}
+
+.overall-business-starter__arrow {
+  font-size: 2rem;
+  font-weight: 900;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+
+.overall-business-starter__arrow-btn:hover .overall-business-starter__arrow {
+  transform: translateX(4px);
+}
+
+/* ── Hint ────────────────────────────────────────────── */
+.overall-business-starter__hint {
+  margin: 0.5rem 0 0;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #ffffff;
+  min-height: 1.4em;
+}
+
+.overall-business-starter__hint-text {
+  display: inline-block;
+  color: #ffffff;
+  letter-spacing: 0.02em;
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.9),
+    0 4px 12px rgba(0, 0, 0, 0.65);
+
+  animation:
+    obs-hint-slide 3.2s ease-in-out infinite,
+    obs-hint-glow 2.4s ease-in-out infinite;
+}
+
+@keyframes obs-hint-slide {
+  0%   { transform: translateX(0);   opacity: 0.7; }
+  50%  { transform: translateX(8px); opacity: 1;   }
+  100% { transform: translateX(0);   opacity: 0.7; }
+}
+
+@keyframes obs-hint-glow {
+  0%, 100% { text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.9),
+    0 4px 12px rgba(0, 0, 0, 0.65); }
+  50%      { text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.9),
+    0 4px 12px rgba(0, 0, 0, 0.65),
+    0 0 18px rgba(255, 255, 255, 0.55); }
 }
 
 /* ============================================================
    DESKTOP (≥901px)
    ============================================================ */
 @media (min-width: 901px) {
-  .overall-business-starter__bottom {
-    padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
-    gap: 1.15rem;
+  .overall-business-starter__top {
+    padding-top: calc(var(--dash-header-h, 64px) + 6vh);
+    gap: 1.75rem;
   }
 
-  .overall-business-starter__start {
-    padding: 1.45rem 2.25rem;
-    font-size: 1.45rem;
-    min-height: 78px;
+  .overall-business-starter__text {
+    font-size: clamp(2rem, 2.6vw, 2.6rem);
+    max-width: 22ch;
+  }
+
+  .overall-business-starter__arrow-btn {
+    width: 92px;
+    height: 92px;
+  }
+
+  .overall-business-starter__arrow {
+    font-size: 2.4rem;
+  }
+
+  .overall-business-starter__dot {
+    width: 11px;
+    height: 11px;
   }
 }
 
@@ -123,23 +244,37 @@
    VERY SMALL PHONES (≤380px)
    ============================================================ */
 @media (max-width: 380px) {
-  .overall-business-starter__bottom {
+  .overall-business-starter__top {
     padding-left: 1rem;
     padding-right: 1rem;
-    padding-bottom: calc(
-      var(--dash-bottom-h, 64px)
-      + 7rem
-      + env(safe-area-inset-bottom, 0px)
-    );
+    gap: 1.25rem;
   }
 
   .overall-business-starter__text {
-    font-size: 1.35rem;
+    font-size: 1.45rem;
   }
 
-  .overall-business-starter__start {
-    padding: 1.2rem 1.5rem;
-    font-size: 1.2rem;
-    min-height: 64px;
+  .overall-business-starter__arrow-btn {
+    width: 64px;
+    height: 64px;
+  }
+
+  .overall-business-starter__arrow {
+    font-size: 1.75rem;
+  }
+}
+
+/* ============================================================
+   REDUCED MOTION
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .overall-business-starter,
+  .overall-business-starter__text,
+  .overall-business-starter__arrow-btn,
+  .overall-business-starter__dot,
+  .overall-business-starter__arrow,
+  .overall-business-starter__hint-text {
+    animation: none !important;
+    transition: none !important;
   }
 }
