@@ -1,0 +1,335 @@
+/* src/features/business/pages/listingnew.css */
+
+/* ════════════════════════════════════════════════════════
+   FORM — standard desktop width
+   ════════════════════════════════════════════════════════ */
+
+.listingnew {
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.listingnew__alert {
+  padding: 1.1rem 1.35rem;
+  font-size: 1.05rem;
+  color: #991b1b;
+  background: #fef2f2;
+  border: 1.5px solid #fecaca;
+  border-radius: 12px;
+  line-height: 1.5;
+}
+
+.listingnew__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.listingnew__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+
+@media (max-width: 640px) {
+  .listingnew__row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.listingnew__label {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.listingnew__req {
+  color: #dc2626;
+  font-weight: 700;
+}
+
+/* ── Inputs ─────────────────────────────────────────── */
+
+.listingnew__input {
+  width: 100%;
+  padding: 1rem 1.15rem;
+  font-size: 1.15rem;
+  line-height: 1.5;
+  color: #0f172a;
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  outline: none;
+  font-family: inherit;
+  min-height: 56px;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.listingnew__input::placeholder {
+  color: #94a3b8;
+  font-size: 1.08rem;
+}
+
+.listingnew__input:hover:not(:disabled) {
+  border-color: #94a3b8;
+}
+
+.listingnew__input:focus {
+  border-color: #0f172a;
+  box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.10);
+}
+
+.listingnew__input:disabled {
+  background: #f8fafc;
+  color: #94a3b8;
+  cursor: not-allowed;
+}
+
+.listingnew__textarea {
+  resize: vertical;
+  min-height: 150px;
+  line-height: 1.6;
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+
+/* ── Actions ────────────────────────────────────────── */
+
+.listingnew__actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 0.5rem;
+}
+
+.listingnew__btn {
+  padding: 1rem 1.9rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: #0f172a;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: inherit;
+  min-height: 56px;
+  transition: background 0.15s ease, transform 0.05s ease;
+}
+
+.listingnew__btn:hover:not(:disabled) {
+  background: #1e293b;
+}
+
+.listingnew__btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.listingnew__btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ════════════════════════════════════════════════════════
+   PHONES (≤640px) — bigger while typing
+   ════════════════════════════════════════════════════════ */
+
+@media (max-width: 640px) {
+  .listingnew {
+    gap: 1.75rem;
+    max-width: 100%;
+  }
+
+  .listingnew__alert {
+    padding: 1rem 1.15rem;
+    font-size: 1.1rem;
+  }
+
+  .listingnew__label {
+    font-size: 1.3rem;              /* was 1.15rem */
+  }
+
+  .listingnew__input {
+    padding: 1.25rem 1.3rem;        /* was 1rem 1.15rem */
+    font-size: 1.35rem;             /* was 1.15rem — bigger text while typing */
+    min-height: 66px;               /* was 56px */
+    border-radius: 12px;
+    line-height: 1.5;
+  }
+
+  .listingnew__input::placeholder {
+    font-size: 1.2rem;              /* was 1.05rem */
+  }
+
+  .listingnew__textarea {
+    min-height: 180px;              /* was 150px */
+    padding-top: 1.25rem;
+    padding-bottom: 1.25rem;
+  }
+
+  .listingnew__actions {
+    justify-content: stretch;
+  }
+
+  .listingnew__btn {
+    width: 100%;
+    padding: 1.25rem 1.5rem;        /* was 1rem 1.25rem */
+    font-size: 1.3rem;              /* was 1.15rem */
+    min-height: 64px;               /* was 56px */
+  }
+}
+
+/* ════════════════════════════════════════════════════════
+   REDUCED MOTION
+   ════════════════════════════════════════════════════════ */
+
+@media (prefers-reduced-motion: reduce) {
+  .listingnew__input,
+  .listingnew__btn {
+    transition: none !important;
+  }
+}
+/* Add to listingnew.css */
+
+.listingnew__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.listingnew__btn svg {
+  flex-shrink: 0;
+}
+/* src/features/business/pages/listingnew.css */
+
+.listingnew {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* ════════════════════════════════════════════════════════
+   PROPERTIES — dynamic name/value rows
+   ════════════════════════════════════════════════════════ */
+
+.listingnew__props {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.listingnew__prop-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+@media (max-width: 640px) {
+  .listingnew__prop-row {
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      "name remove"
+      "value value";
+    gap: 0.6rem;
+  }
+
+  .listingnew__prop-row > .listingnew__prop-name {
+    grid-area: name;
+  }
+
+  .listingnew__prop-row > .listingnew__prop-value {
+    grid-area: value;
+  }
+
+  .listingnew__prop-row > .listingnew__prop-remove {
+    grid-area: remove;
+    justify-self: end;
+  }
+}
+
+.listingnew__prop-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border: 1.5px solid #e2e8f0;
+  background: #ffffff;
+  color: #64748b;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.listingnew__prop-remove:hover:not(:disabled) {
+  background: #fef2f2;
+  color: #dc2626;
+  border-color: #fecaca;
+}
+
+.listingnew__prop-remove:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.listingnew__prop-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.25rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #0f172a;
+  background: #f8fafc;
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 10px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.listingnew__prop-add:hover:not(:disabled) {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+  color: #0f172a;
+}
+
+.listingnew__prop-add:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.listingnew__prop-empty {
+  font-size: 1.02rem;
+  color: #94a3b8;
+  font-style: italic;
+}
+
+@media (max-width: 640px) {
+  .listingnew__prop-remove {
+    width: 52px;
+    height: 52px;
+    min-width: 52px;
+  }
+
+  .listingnew__prop-add {
+    padding: 1rem 1.25rem;
+    font-size: 1.2rem;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .listingnew__prop-remove,
+  .listingnew__prop-add {
+    transition: none !important;
+  }
+}
