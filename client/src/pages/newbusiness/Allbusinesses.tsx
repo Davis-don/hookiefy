@@ -91,7 +91,7 @@ export default function Allbusinesses() {
         </div>
       )}
 
-      {/* ── Business grid — no badges, clean cards ───── */}
+      {/* ── Business grid — clickable cards ──────────── */}
       {!isLoading && !isError && businesses.length > 0 && (
         <ul className="allbiz-grid">
           {businesses.map((b) => (
@@ -99,7 +99,7 @@ export default function Allbusinesses() {
               <button
                 type="button"
                 className="allbiz-card"
-                onClick={() => navigate(`/businesses/${b.id}`)}
+                onClick={() => navigate(`/account/business/${b.id}`)}
                 aria-label={`Open ${b.name}`}
               >
                 <div className="allbiz-card__header">

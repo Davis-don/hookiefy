@@ -8,8 +8,11 @@ import {
 
 import {
   createBusiness,
+  deleteBusiness,
+  fetchBusiness,
   fetchBusinessUsage,
   fetchCategories,
+  fetchMyBusinesses,
   type CreateBusinessPayload,
   type CreateBusinessResponse,
 } from "../api/businesses";
@@ -36,8 +39,32 @@ export function useBusinessUsage() {
   });
 }
 
+export function useMyBusinesses() {
+  return useQuery({
+    queryKey: ["my-businesses"],
+    queryFn: fetchMyBusinesses,
+    staleTime: 30 * 1000,
+    retry: 1,
+  });
+}
+
+/**
+ * Single business — used by BusinessLayout + every tab inside the
+ * business dashboard. Reads `GET /businesses/businesses/:id/`.
+ * Disabled until an id is available, so it's safe to call unconditionally.
+ */
+export function useBusiness(id: string | undefined) {
+  return useQuery({
+    queryKey: ["business", id],
+    queryFn: () => fetchBusiness(id!),
+    enabled: !!id,
+    staleTime: 30 * 1000,
+    retry: 1,
+  });
+}
+
 // ════════════════════════════════════════════════════════
-// MUTATION
+// MUTATIONS
 // ════════════════════════════════════════════════════════
 
 export function useCreateBusiness() {
@@ -52,19 +79,6 @@ export function useCreateBusiness() {
     },
   });
 }
-
-import { fetchMyBusinesses } from "../api/businesses";
-
-export function useMyBusinesses() {
-  return useQuery({
-    queryKey: ["my-businesses"],
-    queryFn: fetchMyBusinesses,
-    staleTime: 30 * 1000,
-    retry: 1,
-  });
-}
-// src/hooks/useBusinesses.ts
-import { deleteBusiness } from "../api/businesses";
 
 export function useDeleteBusiness() {
   const qc = useQueryClient();

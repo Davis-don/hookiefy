@@ -18,6 +18,7 @@ import Cookies from './pages/Cookies'
 
 // ── Layouts ─────────────────────────────────────────────
 import IndividualLayout from './layouts/IndividualLayout'
+import BusinessLayout from './layouts/BusinessLayout'
 
 // ── Individual dashboard pages ──────────────────────────
 import DashboardHome from './features/individual/pages/DashboardHome'
@@ -32,8 +33,12 @@ import Security from './features/individual/pages/Security'
 import HelpSupport from './features/individual/pages/HelpSupport'
 import Search from './features/individual/pages/Search'
 
-// ── Other dashboards (unchanged) ────────────────────────
-import Businessaccount from './features/business/pages/Businessaccount'
+// ── Business dashboard tabs ─────────────────────────────
+import BusinessListings from './features/business/components/BusinessListings'
+import BusinessSettings from './features/business/components/BusinessSettings'
+import BusinessProfile from './features/business/components/BusinessProfile'
+
+// ── Other dashboards ────────────────────────────────────
 import Adminaccount from './features/admin/pages/Adminaccount'
 import Superadminaccount from './features/superadmin/pages/Superadminaccount'
 
@@ -109,13 +114,12 @@ function App() {
 
           {/* ================================
               PROTECTED ROUTES
-              Role-gated per dashboard
               ================================ */}
 
-          {/* Individual dashboard — nested layout.
-              Child paths are RELATIVE (no leading slash) so they
-              render inside IndividualLayout's <Outlet />.
-              ProtectedRoute gates the whole subtree once. */}
+          {/* ── Individual dashboard ─────────────────────
+              Nested layout. Child paths are RELATIVE (no
+              leading slash) so they render inside
+              IndividualLayout's <Outlet />. */}
           <Route
             path="/account/individual"
             element={
@@ -134,20 +138,29 @@ function App() {
             <Route path="settings" element={<Settings />} />
             <Route path="security" element={<Security />} />
             <Route path="help" element={<HelpSupport />} />
-           <Route path="search" element={<Search />} />
+            <Route path="search" element={<Search />} />
           </Route>
 
-          {/* Business dashboard — unchanged, keyed per business */}
+          {/* ── Business dashboard ───────────────────────
+              Per-business context. Sidebar/header come from
+              BusinessLayout; every tab reads `business`
+              from <Outlet context>. Three tabs only:
+              Listings · Settings · Profile. */}
           <Route
             path="/account/business/:businessId"
             element={
               <ProtectedRoute>
-                <Businessaccount />
+                <BusinessLayout />
               </ProtectedRoute>
             }
-          />
+          >
+            <Route index element={<BusinessListings />} />
+            <Route path="settings" element={<BusinessSettings />} />
+            <Route path="profile" element={<BusinessProfile />} />
+          </Route>
 
-          {/* Admin dashboard — admin OR superadmin can view */}
+          {/* ── Admin dashboard ──────────────────────────
+              admin OR superadmin can view */}
           <Route
             path="/account/admin"
             element={
@@ -157,7 +170,8 @@ function App() {
             }
           />
 
-          {/* Superadmin dashboard — superadmin only */}
+          {/* ── Superadmin dashboard ─────────────────────
+              superadmin only */}
           <Route
             path="/account/superadmin"
             element={

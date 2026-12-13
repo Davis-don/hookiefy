@@ -395,3 +395,15 @@ export async function deleteBusiness(id: string): Promise<void> {
   }
   if (!res.ok) throw new ApiError(res.status, json);
 }
+// ────────────────────────────────────────────────────────
+// Single business — GET /businesses/businesses/:id/
+// ────────────────────────────────────────────────────────
+
+export async function fetchBusiness(id: string): Promise<Business> {
+  const res = await fetch(`${API_BASE}/businesses/businesses/${id}/`, {
+    method: "GET",
+    headers: authHeaders(),
+    cache: "no-store",
+  });
+  return handleJson<Business>(res);
+}
