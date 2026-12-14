@@ -35,8 +35,23 @@ urlpatterns = [
         include("businesses.urls"),
     ),
 
-   path("listings/", 
-   include("listings.urls")),
+    # ============================================================
+    # BUSINESS CONNECTIONS
+    # ============================================================
+
+    path(
+        "businessConnections/",
+        include("businessConnections.urls"),
+    ),
+
+    # ============================================================
+    # LISTINGS
+    # ============================================================
+
+    path(
+        "listings/",
+        include("listings.urls"),
+    ),
 
     # ============================================================
     # JWT TOKEN REFRESH
