@@ -407,3 +407,71 @@ export async function fetchBusiness(id: string): Promise<Business> {
   });
   return handleJson<Business>(res);
 }
+
+// ────────────────────────────────────────────────────────
+// Update business — PATCH /businesses/businesses/:id/update/
+// Accepts multipart so we can send BOTH fields and a logo File.
+// ────────────────────────────────────────────────────────
+
+export type UpdateBusinessPayload = {
+  name?: string;
+  description?: string;
+  category?: string;          // category UUID  (NOT category_id)
+  location?: string;
+  address?: string;
+  phone_number?: string;
+  email?: string;
+  website?: string;
+  logo?: File | null;         // new logo image
+};
+
+export async function updateBusiness(
+  id: string,
+  payload: UpdateBusinessPayload,
+): Promise<{ message: string; business: Business }> {
+  // Only send fields that were actually provided (PATCH semantics).
+  const fd = new FormData();
+
+  const push = (key: string, value: string | undefined) => {
+    if (value !== undefined && value !== null) fd.append(key, value);
+  };
+
+  push("name", payload.name?.trim());
+  push("description", payload.description?.trim());
+  push("category", payload.category?.trim());
+  push("location", payload.location?.trim());
+  push("address", payload.address?.trim());
+  push("phone_number", payload.phone_number?.trim());
+  push("email", payload.email?.trim());
+  push("website", payload.website?.trim());
+
+  if (payload.logo) {
+    if (payload.logo.size > MAX_LOGO_BYTES) {
+      const mb = (payload.logo.size / 1024 / 1024).toFixed(2);
+      throw new ApiError(413, {
+        logo: [`Logo is too large (${mb} MB). Max ${MAX_LOGO_LABEL}.`],
+      });
+    }
+    if (
+      payload.logo.type &&
+      !ALLOWED_LOGO_MIME.includes(payload.logo.type.toLowerCase())
+    ) {
+      throw new ApiError(415, {
+        logo: [`Unsupported image type "${payload.logo.type}".`],
+      });
+    }
+    fd.append("logo", payload.logo);
+  }
+
+  const res = await fetch(
+    `${API_BASE}/businesses/businesses/${id}/update/`,
+    {
+      method: "PATCH",
+      headers: authHeaders(), // NO Content-Type — let browser set multipart boundary
+      body: fd,
+      cache: "no-store",
+    },
+  );
+
+  return handleJson<{ message: string; business: Business }>(res);
+}

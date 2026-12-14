@@ -13,8 +13,11 @@ import {
   fetchBusinessUsage,
   fetchCategories,
   fetchMyBusinesses,
+  updateBusiness,
+  type Business,
   type CreateBusinessPayload,
   type CreateBusinessResponse,
+  type UpdateBusinessPayload,
 } from "../api/businesses";
 
 // ════════════════════════════════════════════════════════
@@ -48,11 +51,6 @@ export function useMyBusinesses() {
   });
 }
 
-/**
- * Single business — used by BusinessLayout + every tab inside the
- * business dashboard. Reads `GET /businesses/businesses/:id/`.
- * Disabled until an id is available, so it's safe to call unconditionally.
- */
 export function useBusiness(id: string | undefined) {
   return useQuery({
     queryKey: ["business", id],
@@ -88,6 +86,24 @@ export function useDeleteBusiness() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["my-businesses"] });
       qc.invalidateQueries({ queryKey: ["business-usage"] });
+    },
+  });
+}
+
+export function useUpdateBusiness() {
+  const qc = useQueryClient();
+
+  return useMutation<
+    { message: string; business: Business },
+    Error,
+    { id: string; payload: UpdateBusinessPayload }
+  >({
+    mutationFn: ({ id, payload }) => updateBusiness(id, payload),
+    onSuccess: (_data, vars) => {
+      // Refresh the single business (used by the tab) + the lists
+      qc.invalidateQueries({ queryKey: ["business", vars.id] });
+      qc.invalidateQueries({ queryKey: ["my-businesses"] });
+      qc.invalidateQueries({ queryKey: ["all-businesses"] });
     },
   });
 }
