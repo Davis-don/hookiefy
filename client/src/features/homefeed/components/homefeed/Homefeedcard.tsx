@@ -7,7 +7,7 @@ import "./homefeedcard.css";
 type Props = {
   item: FeedCard;
   onClick?: (item: FeedCard) => void;
-  connectionsCount?: number;      // optional — wire later
+  connectionsCount?: number;
   onConnect?: (item: FeedCard) => void;
 };
 
@@ -18,6 +18,38 @@ function initials(name: string): string {
     .slice(0, 2)
     .map((w) => w[0]?.toUpperCase() ?? "")
     .join("");
+}
+
+function timeAgo(iso: string): string {
+  const then = new Date(iso).getTime();
+  if (Number.isNaN(then)) return "";
+
+  const diffSec = Math.max(0, Math.floor((Date.now() - then) / 1000));
+
+  const units: Array<[number, string]> = [
+    [60, "second"],
+    [60, "minute"],
+    [24, "hour"],
+    [7, "day"],
+    [4.345, "week"],
+    [12, "month"],
+    [Number.POSITIVE_INFINITY, "year"],
+  ];
+
+  let value = diffSec;
+  let unit = "second";
+
+  for (const [limit, name] of units) {
+    if (value < limit) {
+      unit = name;
+      break;
+    }
+    value = value / limit;
+  }
+
+  const rounded = Math.max(1, Math.floor(value));
+  const suffix = rounded === 1 ? "" : "s";
+  return `${rounded} ${unit}${suffix} ago`;
 }
 
 function Homefeedcard({
@@ -41,6 +73,7 @@ function Homefeedcard({
   };
 
   const description = item.description ?? "";
+  const postedLabel = timeAgo(item.created_at);
 
   return (
     <article className="ig-card">
@@ -53,10 +86,9 @@ function Homefeedcard({
           </div>
           <div className="ig-card__names">
             <span className="ig-card__business">{item.business_name}</span>
-            <span className="ig-card__sub">
-              {item.listing_type} ·{" "}
-              {new Date(item.created_at).toLocaleDateString()}
-            </span>
+            {postedLabel && (
+              <span className="ig-card__sub">{postedLabel}</span>
+            )}
           </div>
         </div>
 
@@ -113,8 +145,8 @@ function Homefeedcard({
       <div className="ig-card__stats">
         <span className="ig-card__stat">
           <svg
-            width="20"
-            height="20"
+            width="28"
+            height="28"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -133,8 +165,8 @@ function Homefeedcard({
 
         <span className="ig-card__stat">
           <svg
-            width="20"
-            height="20"
+            width="28"
+            height="28"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"

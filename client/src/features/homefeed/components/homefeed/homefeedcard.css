@@ -1,8 +1,7 @@
 /* src/features/components/newbusiness/homefeed/homefeedcard.css
  *
  * Instagram-style feed card. Theme-aware via --dash-* variables.
- * Avatar + business name at IG-post scale (compact header).
- * Body text kept large for readability.
+ * Compact avatar, LARGE business name, big title, BIG description.
  */
 
 /* ============================================================
@@ -26,33 +25,33 @@
 }
 
 /* ============================================================
-   HEADER — compact IG-post scale
+   HEADER — compact avatar, LARGE business name
    ============================================================ */
 
 .ig-card__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 16px;
+  gap: 14px;
+  padding: 14px 18px;
 }
 
 .ig-card__identity {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   min-width: 0;
   flex: 1;
 }
 
 .ig-card__avatar {
-  width: 44px;                   /* IG-post avatar size */
-  height: 44px;
+  width: 48px;
+  height: 48px;
   border-radius: 50%;
   background: linear-gradient(135deg, #f58529 0%, #dd2a7b 50%, #8134af 100%);
   color: #ffffff;
   font-weight: 700;
-  font-size: 1rem;               /* initials fit in 44px */
+  font-size: 1.1rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -68,18 +67,17 @@
 
 .ig-card__business {
   font-weight: 700;
-  font-size: 1rem;               /* IG username scale */
+  font-size: 1.55rem;
   color: var(--dash-text, #0b0b0c);
-  line-height: 1.25;
+  line-height: 1.2;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .ig-card__sub {
-  font-size: 0.8rem;             /* IG sub-text scale */
+  font-size: 0.95rem;
   color: var(--dash-muted, #6b6b72);
-  text-transform: capitalize;
   line-height: 1.3;
   white-space: nowrap;
   overflow: hidden;
@@ -98,8 +96,8 @@
   color: var(--dash-brand-fg, #ffffff);
   border: 0;
   border-radius: 999px;
-  padding: 8px 18px;
-  font-size: 0.9rem;             /* compact pill */
+  padding: 9px 20px;
+  font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -117,7 +115,7 @@
 .ig-card__more {
   background: none;
   border: none;
-  font-size: 1.6rem;
+  font-size: 1.75rem;
   color: var(--dash-text, #374151);
   cursor: pointer;
   padding: 4px 6px;
@@ -180,7 +178,7 @@
   display: flex;
   align-items: center;
   gap: 24px;
-  padding: 16px 16px 0;
+  padding: 16px 18px 0;
 }
 
 .ig-card__stat {
@@ -200,20 +198,20 @@
 }
 
 /* ============================================================
-   BODY — title + clamped description + price
+   BODY — big title + BIG description + price
    ============================================================ */
 
 .ig-card__body {
-  padding: 14px 16px 22px;
+  padding: 14px 18px 22px;
   cursor: pointer;
 }
 
 .ig-card__title {
-  margin: 0 0 10px;
-  font-size: 1.65rem;
+  margin: 0 0 12px;
+  font-size: 2rem;
   font-weight: 700;
   color: var(--dash-text, #111827);
-  line-height: 1.35;
+  line-height: 1.3;
 }
 
 .ig-card__description-wrap {
@@ -222,8 +220,8 @@
 
 .ig-card__description {
   margin: 0;
-  font-size: 1.35rem;
-  color: var(--dash-muted, #4b5563);
+  font-size: 1.7rem;              /* ↑ MUCH bigger description */
+  color: var(--dash-text, #374151); /* slightly stronger than muted */
   line-height: 1.55;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -242,8 +240,8 @@
   background: none;
   border: none;
   padding: 0;
-  margin-top: 10px;
-  font-size: 1.3rem;
+  margin-top: 12px;
+  font-size: 1.5rem;              /* ↑ bigger "More" link */
   font-weight: 600;
   color: var(--dash-text, #0b0b0c);
   cursor: pointer;
@@ -255,18 +253,17 @@
 }
 
 .ig-card__price-row {
-  margin-top: 14px;
+  margin-top: 16px;
 }
 
 .ig-card__price {
   font-weight: 700;
-  font-size: 1.7rem;
+  font-size: 1.85rem;             /* ↑ slightly bigger price */
   color: var(--dash-text, #111827);
 }
 
 /* ============================================================
-   PHONE — full-bleed, header stays compact (IG-like),
-   body text remains large
+   PHONE — full-bleed, large business name, big title, BIG description
    ============================================================ */
 
 @media (max-width: 640px) {
@@ -278,35 +275,35 @@
   }
 
   .ig-card__header {
-    padding: 12px 14px;
-    gap: 10px;
+    padding: 14px 14px;
+    gap: 12px;
   }
 
   .ig-card__identity {
-    gap: 10px;
+    gap: 12px;
   }
 
   .ig-card__avatar {
-    width: 42px;                 /* compact IG-post avatar */
-    height: 42px;
-    font-size: 0.95rem;
+    width: 46px;
+    height: 46px;
+    font-size: 1.05rem;
   }
 
   .ig-card__business {
-    font-size: 1rem;             /* compact username */
+    font-size: 1.45rem;
   }
 
   .ig-card__sub {
-    font-size: 0.8rem;
+    font-size: 0.9rem;
   }
 
   .ig-card__connect {
-    padding: 7px 16px;
-    font-size: 0.88rem;
+    padding: 8px 18px;
+    font-size: 0.92rem;
   }
 
   .ig-card__more {
-    font-size: 1.55rem;
+    font-size: 1.65rem;
   }
 
   .ig-card__media {
@@ -344,23 +341,24 @@
   }
 
   .ig-card__title {
-    font-size: 1.55rem;
+    font-size: 1.85rem;
+    margin-bottom: 10px;
   }
 
   .ig-card__description {
-    font-size: 1.3rem;
+    font-size: 1.6rem;            /* ↑ MUCH bigger description on phone */
   }
 
   .ig-card__more-link {
-    font-size: 1.25rem;
-    margin-top: 10px;
+    font-size: 1.45rem;           /* ↑ bigger "More" link on phone */
+    margin-top: 12px;
   }
 
   .ig-card__price-row {
-    margin-top: 14px;
+    margin-top: 16px;
   }
 
   .ig-card__price {
-    font-size: 1.65rem;
+    font-size: 1.8rem;            /* ↑ slightly bigger price on phone */
   }
 }
