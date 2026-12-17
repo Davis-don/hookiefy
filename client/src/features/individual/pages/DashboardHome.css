@@ -1,0 +1,173 @@
+/* src/pages/individual/DashboardHome.css
+ *
+ * Instagram-style feed layout, scoped to the dashboard.
+ *
+ * THEME:
+ *   All colours come from the `--dash-*` variables defined on
+ *   `.dash-shell.is-light` / `.dash-shell.is-dark` in
+ *   src/components/dashboard/dashboard.css.
+ *   Fallback values are provided so the page still looks right if
+ *   rendered outside `.dash-shell`.
+ */
+
+/* ============================================================
+   VIEWPORT — the whole page does NOT scroll; the column does
+   ============================================================ */
+
+.feed-viewport {
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;                       /* page itself never scrolls */
+  display: flex;
+  justify-content: center;                /* centre the column */
+  background: var(--dash-bg, #fafafa);    /* theme-aware backdrop */
+  color: var(--dash-text, #0b0b0c);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* ============================================================
+   COLUMN — the dedicated scroll area (Instagram-style)
+   ============================================================ */
+
+.feed-column {
+  width: 100%;
+  max-width: 630px;
+  height: 100%;
+  overflow-y: auto;                       /* ← ONLY this scrolls */
+  overflow-x: hidden;
+  box-sizing: border-box;
+  padding: 0 12px 24px;
+
+  -webkit-overflow-scrolling: touch;
+
+  /* scrollbar colours follow the theme */
+  scrollbar-width: thin;
+  scrollbar-color: var(--dash-border, #d1d5db) transparent;
+}
+
+.feed-column::-webkit-scrollbar {
+  width: 8px;
+}
+
+.feed-column::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.feed-column::-webkit-scrollbar-thumb {
+  background: var(--dash-border, #d1d5db);
+  border-radius: 8px;
+}
+
+.feed-column::-webkit-scrollbar-thumb:hover {
+  background: var(--dash-muted, #9ca3af);
+}
+
+/* Phones: column goes full-bleed, edge-to-edge */
+@media (max-width: 640px) {
+  .feed-column {
+    max-width: none;
+    padding: 0 0 16px;
+  }
+}
+
+/* ============================================================
+   TOOLBAR
+   ============================================================ */
+
+.feed-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 4px;
+  font-size: 0.875rem;
+  color: var(--dash-muted, #6b7280);
+}
+
+.feed-toolbar__count {
+  font-weight: 600;
+}
+
+.feed-toolbar__refreshing {
+  font-style: italic;
+  opacity: 0.75;
+}
+
+@media (max-width: 640px) {
+  .feed-toolbar {
+    padding: 12px 16px;
+  }
+}
+
+/* ============================================================
+   GRID — stacked single column on all sizes
+   ============================================================ */
+
+.feed-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (max-width: 640px) {
+  .feed-grid {
+    gap: 12px;
+  }
+}
+
+/* ============================================================
+   STATE BLOCKS (loading / error / empty)
+   ============================================================ */
+
+.feed-state {
+  padding: 2rem;
+  text-align: center;
+  color: var(--dash-muted, #6b7280);
+  font-size: 1rem;
+}
+
+.feed-state--loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40vh;
+}
+
+.feed-state--error {
+  color: var(--dash-danger, #b91c1c);
+}
+
+.feed-state--error button {
+  margin-top: 12px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 1px solid var(--dash-border, #e5e5e8);
+  background: var(--dash-search-bg, #f3f3f5);
+  color: var(--dash-text, #0b0b0c);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.feed-state--error button:hover {
+  background: var(--dash-rail-hover, #efeff1);
+  border-color: var(--dash-text, #0b0b0c);
+}
+
+.feed-state--empty {
+  /* subtle icon-free empty state */
+  padding: 4rem 1rem;
+}
+
+/* ============================================================
+   CARD TWEAKS (phone edge-to-edge)
+   ============================================================ */
+
+@media (max-width: 640px) {
+  .homefeed-card,
+  .ig-card {
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+  }
+}
