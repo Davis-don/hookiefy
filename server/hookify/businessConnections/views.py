@@ -7,6 +7,8 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework import status
 
+from businesses.models import Businesses
+
 from .models import BusinessConnection, ConnectionMessage
 from .serializers import (
     BusinessConnectionSerializer,
@@ -46,24 +48,53 @@ def _find_connection_for_business(connection_id, user):
 
 # ============================================================
 # SEND A CONNECTION REQUEST
-# POST /businessConnections/connections/create/
+# POST /businessConnections/businesses/<business_id>/connections/create/
+#
+# The authenticated user must own `business_id`; that business
+# becomes the `requester`. The target business is supplied in the
+# request body as `receiver` (UUID).
+#
+# An initial ConnectionMessage is always created atomically with the
+# connection (caller's optional `message`, or a default note).
 # ============================================================
 
 @api_view(["POST"])
 @permission_classes([IsAuthenticated])
-def create_connection(request):
+def create_connection(request, business_id):
+    # 1. Verify the requester business belongs to the authenticated user
+    requester_business = (
+        Businesses.objects
+        .filter(id=business_id, owner=request.user)
+        .first()
+    )
+    if requester_business is None:
+        return Response(
+            {"message": "Business not found."},
+            status=status.HTTP_404_NOT_FOUND,
+        )
+
+    # 2. Validate + create (connection + initial message, atomically)
     serializer = BusinessConnectionCreateSerializer(
         data=request.data,
-        context={"request": request},
+        context={
+            "request": request,
+            "requester": requester_business,
+        },
     )
     if not serializer.is_valid():
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
     connection = serializer.save()
+    first_message = connection.messages.order_by("created_at").first()
+
     return Response(
         {
             "message": "Connection request sent.",
             "connection": BusinessConnectionSerializer(connection).data,
+            "initial_message": (
+                ConnectionMessageSerializer(first_message).data
+                if first_message else None
+            ),
         },
         status=status.HTTP_201_CREATED,
     )
@@ -129,6 +160,9 @@ def retrieve_connection(request, connection_id):
 # UPDATE CONNECTION STATUS (accept / reject / block)
 # PATCH /businessConnections/connections/<id>/status/
 # Only the receiver can change status.
+#
+# A ConnectionMessage is logged atomically when the status actually
+# changes (caller's optional `message`, or a default status note).
 # ============================================================
 
 @api_view(["PATCH"])
@@ -149,6 +183,8 @@ def update_connection_status(request, connection_id):
             status=status.HTTP_403_FORBIDDEN,
         )
 
+    old_status = connection.status
+
     serializer = BusinessConnectionUpdateSerializer(
         connection,
         data=request.data,
@@ -157,11 +193,21 @@ def update_connection_status(request, connection_id):
     if not serializer.is_valid():
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-    serializer.save()
+    connection = serializer.save()
+
+    # Fetch the message created by this status change (if any)
+    status_message = None
+    if connection.status != old_status:
+        status_message = connection.messages.order_by("-created_at").first()
+
     return Response(
         {
             "message": "Connection updated.",
             "connection": BusinessConnectionSerializer(connection).data,
+            "status_message": (
+                ConnectionMessageSerializer(status_message).data
+                if status_message else None
+            ),
         },
         status=status.HTTP_200_OK,
     )

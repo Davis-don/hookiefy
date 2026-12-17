@@ -1,5 +1,6 @@
 # businessConnections/serializers.py
 
+from django.db import transaction
 from rest_framework import serializers
 
 from businesses.models import Businesses
@@ -38,28 +39,32 @@ class BusinessConnectionCreateSerializer(serializers.ModelSerializer):
             "incorrect_type": "Receiver must be a valid UUID.",
         },
     )
+    message = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        max_length=2000,
+        help_text="Optional initial message sent with the connection request.",
+    )
 
     class Meta:
         model = BusinessConnection
-        fields = ("receiver",)
+        fields = ("receiver", "message")
 
     def validate_receiver(self, receiver):
-        request = self.context["request"]
-        user_businesses = request.user.businesses.all()
-        user_business_ids = list(user_businesses.values_list("id", flat=True))
+        requester = self.context["requester"]
+        requester_business_ids = list(
+            self.context["request"].user.businesses.values_list("id", flat=True)
+        )
 
-        if receiver.id in user_business_ids:
+        if receiver.id in requester_business_ids:
             raise serializers.ValidationError(
                 "You cannot send a connection request to your own business."
             )
 
-        # Prevent duplicates in either direction
         if BusinessConnection.objects.filter(
-            requester_id__in=user_business_ids,
-            receiver=receiver,
+            requester=requester, receiver=receiver
         ).exists() or BusinessConnection.objects.filter(
-            requester=receiver,
-            receiver_id__in=user_business_ids,
+            requester=receiver, receiver=requester
         ).exists():
             raise serializers.ValidationError(
                 "A connection already exists between these businesses."
@@ -67,20 +72,29 @@ class BusinessConnectionCreateSerializer(serializers.ModelSerializer):
 
         return receiver
 
+    def validate_message(self, value):
+        return (value or "").strip()
+
+    @transaction.atomic
     def create(self, validated_data):
-        request = self.context["request"]
-        requester_business = request.user.businesses.first()
+        requester = self.context["requester"]
+        message_text = validated_data.pop("message", "") or ""
 
-        if requester_business is None:
-            raise serializers.ValidationError(
-                {"requester": ["You need a business to send a connection request."]}
-            )
-
-        return BusinessConnection.objects.create(
-            requester=requester_business,
+        connection = BusinessConnection.objects.create(
+            requester=requester,
             receiver=validated_data["receiver"],
             status=BusinessConnection.Status.PENDING,
         )
+
+        # Always create an initial message row so the thread is never empty.
+        # If the caller didn't supply a note, use a sensible default.
+        ConnectionMessage.objects.create(
+            connection=connection,
+            sender=requester,
+            message=message_text or "Connection request sent.",
+        )
+
+        return connection
 
 
 # ============================================================
@@ -88,9 +102,16 @@ class BusinessConnectionCreateSerializer(serializers.ModelSerializer):
 # ============================================================
 
 class BusinessConnectionUpdateSerializer(serializers.ModelSerializer):
+    message = serializers.CharField(
+        required=False,
+        allow_blank=True,
+        max_length=2000,
+        help_text="Optional note attached to this status change.",
+    )
+
     class Meta:
         model = BusinessConnection
-        fields = ("status",)
+        fields = ("status", "message")
 
     def validate_status(self, value):
         allowed = {
@@ -103,6 +124,34 @@ class BusinessConnectionUpdateSerializer(serializers.ModelSerializer):
                 f"Status must be one of: {', '.join(sorted(allowed))}."
             )
         return value
+
+    def validate_message(self, value):
+        return (value or "").strip()
+
+    @transaction.atomic
+    def update(self, instance, validated_data):
+        new_status = validated_data.get("status", instance.status)
+        note = validated_data.get("message", "") or ""
+        old_status = instance.status
+
+        instance.status = new_status
+        instance.save(update_fields=["status", "updated_at"])
+
+        # Only log a message if the status actually changed.
+        if new_status != old_status:
+            # The actor is the receiver business (view already enforces this).
+            actor = instance.receiver
+            label = dict(BusinessConnection.Status.choices).get(
+                new_status, new_status
+            )
+            default_text = f"Connection {label.lower()}."
+            ConnectionMessage.objects.create(
+                connection=instance,
+                sender=actor,
+                message=note or default_text,
+            )
+
+        return instance
 
 
 # ============================================================

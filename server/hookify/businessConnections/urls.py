@@ -12,11 +12,14 @@ urlpatterns = [
         views.list_connections,
         name="list-business-connections",
     ),
+
+    # NEW: business-scoped create (user must own <business_id>)
     path(
-        "connections/create/",
+        "businesses/<uuid:business_id>/connections/create/",
         views.create_connection,
         name="create-business-connection",
     ),
+
     path(
         "connections/<uuid:connection_id>/",
         views.retrieve_connection,
