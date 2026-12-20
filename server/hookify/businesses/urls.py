@@ -12,7 +12,14 @@ urlpatterns = [
     path("categories/<uuid:category_id>/delete/", views.delete_category,
          name="delete-category"),
 
-    # Businesses
+    # Businesses — public (no auth)
+    path(
+        "public/businesses/<uuid:business_id>/",
+        views.public_business_detail,
+        name="public-business-detail",
+    ),
+
+    # Businesses — owner / authenticated
     path("create/", views.create_business, name="create-business"),
     path("businesses/mine/", views.list_my_businesses, name="list-my-businesses"),
     path("businesses/all/", views.list_all_businesses, name="list-all-businesses"),

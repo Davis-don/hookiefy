@@ -1,0 +1,235 @@
+/* src/features/business/components/alllistingspublic.css
+ *
+ * Instagram-style grid of a business's public listings.
+ * Theme-aware via --dash-* variables.
+ */
+
+.alp-root {
+  padding: 8px 0 24px;
+}
+
+/* ============================================================
+   GRID — 3 columns on desktop, 2 on phone
+   ============================================================ */
+
+.alp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+}
+
+@media (max-width: 640px) {
+  .alp-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3px;
+  }
+}
+
+/* ============================================================
+   TILE — square image with overlay
+   ============================================================ */
+
+.alp-tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--dash-search-bg, #f3f3f5);
+  cursor: pointer;
+  overflow: hidden;
+  border-radius: 4px;
+  aspect-ratio: 1 / 1;
+  transition: transform 0.15s ease;
+}
+
+.alp-tile:active {
+  transform: scale(0.98);
+}
+
+/* ── Media ──────────────────────────────────────────────── */
+
+.alp-tile__media {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.alp-tile__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.25s ease;
+}
+
+.alp-tile:hover .alp-tile__image {
+  transform: scale(1.05);
+}
+
+.alp-tile__placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--dash-muted, #9ca3af);
+  font-size: 0.9rem;
+}
+
+/* ── Photo-count badge (top-right) ─────────────────────── */
+
+.alp-tile__badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.65);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+}
+
+/* ── Overlay (title + price) ───────────────────────────── */
+
+.alp-tile__overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 32px 10px 10px;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.7) 100%
+  );
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: flex-start;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.alp-tile:hover .alp-tile__overlay,
+.alp-tile:focus-visible .alp-tile__overlay {
+  opacity: 1;
+}
+
+.alp-tile__title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #ffffff;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+  line-height: 1.2;
+}
+
+.alp-tile__price {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #f0f0f0;
+  line-height: 1.2;
+}
+
+/* On phones, overlay is always visible (no hover) */
+@media (max-width: 640px) {
+  .alp-tile__overlay {
+    opacity: 1;
+    padding: 20px 8px 8px;
+  }
+
+  .alp-tile__title {
+    font-size: 0.8rem;
+  }
+
+  .alp-tile__price {
+    font-size: 0.75rem;
+  }
+}
+
+/* ============================================================
+   STATE BLOCKS (error / empty)
+   ============================================================ */
+
+.alp-state {
+  padding: 3rem 1rem;
+  text-align: center;
+  color: var(--dash-muted, #6b6b72);
+  font-size: 1.05rem;
+}
+
+.alp-state--error {
+  color: var(--dash-danger, #dc2626);
+}
+
+/* ============================================================
+   SKELETON — loading placeholders
+   ============================================================ */
+
+.alp-tile--skeleton {
+  pointer-events: none;
+  cursor: default;
+  aspect-ratio: 1 / 1;
+}
+
+.alp-skel-image {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  background: var(--dash-search-bg, #f3f3f5);
+}
+
+.alp-skel-image::after,
+.alp-skel-line::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--dash-rail-hover, rgba(255, 255, 255, 0.35)) 50%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: alp-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes alp-shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.alp-skel-info {
+  display: none;   /* grid tiles are images only — no info block needed */
+}
+
+.alp-skel-line {
+  position: relative;
+  overflow: hidden;
+  background: var(--dash-search-bg, #f3f3f5);
+  border-radius: 4px;
+}
+
+/* ============================================================
+   PHONE — 2 columns, tighter gaps
+   ============================================================ */
+
+@media (max-width: 640px) {
+  .alp-root {
+    padding: 4px 0 16px;
+  }
+}

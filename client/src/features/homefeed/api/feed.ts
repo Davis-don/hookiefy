@@ -23,6 +23,7 @@ export type FeedCard = {
   image_count: number;
   business_id: string;
   business_name: string;
+  business_logo_url: string | null;    // ← added
   created_at: string;
 };
 

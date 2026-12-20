@@ -153,7 +153,16 @@ function HomefeedcardInner({
             aria-label={`View ${item.business_name}`}
           >
             <div className="ig-card__avatar" aria-hidden="true">
-              {initials(item.business_name)}
+              {item.business_logo_url ? (
+                <img
+                  src={item.business_logo_url}
+                  alt={item.business_name}
+                  className="ig-card__avatar-img"
+                  loading="lazy"
+                />
+              ) : (
+                initials(item.business_name)
+              )}
             </div>
           </button>
 

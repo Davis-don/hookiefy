@@ -4,8 +4,12 @@ import logging
 import uuid
 
 from rest_framework import status
-from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.decorators import (
+    api_view,
+    permission_classes,
+    authentication_classes,
+)
+from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.response import Response
 
 from account.controllers.cloudinary_utils import (
@@ -20,6 +24,7 @@ from .serializers import (
     ListingImageSerializer,
     ListingSerializer,
     ListingWriteSerializer,
+    PublicListingSerializer,
 )
 
 logger = logging.getLogger(__name__)
@@ -142,18 +147,12 @@ def listing_detail(request, listing_id):
         )
 
     # ── DELETE ───────────────────────────────────────────
-    # Order matters: remove Cloudinary assets FIRST, then the DB
-    # row. If Cloudinary fails for any image, we abort and keep the
-    # listing so the user can retry — no orphaned assets, no
-    # "deleted row but image still alive" situations.
     image_rows = list(listing.images.values_list("id", "public_id"))
 
     failed_public_ids = []
 
     for _image_id, public_id in image_rows:
         if not public_id:
-            # Row exists but has no Cloudinary reference — nothing to
-            # clean up remotely. It'll vanish with the cascade.
             continue
         try:
             delete_image_from_cloudinary(public_id)
@@ -178,8 +177,6 @@ def listing_detail(request, listing_id):
             status=status.HTTP_502_BAD_GATEWAY,
         )
 
-    # All Cloudinary assets are gone — now it's safe to drop the row.
-    # ListingImage rows cascade via Listing.delete → FK on_delete=CASCADE.
     listing.delete()
     return Response(
         {"message": "Listing deleted successfully."},
@@ -224,9 +221,6 @@ def listing_images(request, listing_id):
 
     for file in files:
         slug = file.name.rsplit(".", 1)[0]
-        # UUID suffix guarantees a fresh public_id on every upload —
-        # prevents IntegrityError from re-uploading a file with the
-        # same original name.
         public_id = f"listing_{listing.id}_{slug}_{uuid.uuid4().hex[:8]}"
 
         try:
@@ -282,8 +276,6 @@ def listing_image_delete(request, listing_id, image_id):
             status=status.HTTP_404_NOT_FOUND,
         )
 
-    # Same safe ordering as listing delete: Cloudinary first, then DB.
-    # If Cloudinary fails, keep the row so the user can retry.
     try:
         delete_image_from_cloudinary(image.public_id)
     except Exception as e:
@@ -306,5 +298,64 @@ def listing_image_delete(request, listing_id, image_id):
     image.delete()
     return Response(
         {"message": "Image deleted successfully."},
+        status=status.HTTP_200_OK,
+    )
+
+
+# ============================================================
+# LISTING — PUBLIC DETAIL (no auth required)
+# ============================================================
+
+@api_view(["GET"])
+@authentication_classes([])
+@permission_classes([AllowAny])
+def public_listing_detail(request, listing_id):
+    """
+    GET /listings/public/listings/<listing_id>/
+
+    Public payload for one listing. No auth required.
+    Only returns listings with status="active".
+    """
+    listing = (
+        Listing.objects
+        .select_related("business")
+        .prefetch_related("images", "properties")
+        .filter(id=listing_id, status="active")
+        .first()
+    )
+    if listing is None:
+        return Response(
+            {"message": "Listing not found."},
+            status=status.HTTP_404_NOT_FOUND,
+        )
+
+    return Response(
+        {"listing": PublicListingSerializer(listing).data},
+        status=status.HTTP_200_OK,
+    )
+
+# listings/views.py — add this view
+
+@api_view(["GET"])
+@authentication_classes([])
+@permission_classes([AllowAny])
+def public_business_listings(request, business_id):
+    """
+    GET /listings/public/businesses/<business_id>/listings/
+
+    Public list of all active listings for a business. No auth.
+    """
+    qs = (
+        Listing.objects
+        .select_related("business")
+        .prefetch_related("images", "properties")
+        .filter(business_id=business_id, status="active")
+        .order_by("-created_at")
+    )
+    return Response(
+        {
+            "count": qs.count(),
+            "results": PublicListingSerializer(qs, many=True).data,
+        },
         status=status.HTTP_200_OK,
     )

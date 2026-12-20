@@ -59,6 +59,8 @@ class BusinessesAdmin(admin.ModelAdmin):
         "status",
         "verification_status",
         "location",
+        "follows_count",           # ← the follower count
+        "followers_actual",        # ← the actual computed count (for verification)
         "created_at",
     )
 
@@ -203,3 +205,28 @@ class BusinessesAdmin(admin.ModelAdmin):
             request,
             f"{updated} business(es) marked as Rejected.",
         )
+
+    # ── Followers count helpers ───────────────────────────
+    @admin.display(description="Followers (stored)")
+    def follows_count(self, obj):
+        """
+        The denormalized column on the Business row.
+        Updated by engagements.services on every follow/unfollow.
+        """
+        return obj.follows_count
+
+    @admin.display(description="Followers (actual)")
+    def followers_actual(self, obj):
+        """
+        The real count — computed from UserFollow rows.
+        Useful for spotting drift between the stored column and
+        the actual number of follows.
+        """
+        actual = obj.followers.count()
+        stored = obj.follows_count
+
+        if actual == stored:
+            return actual
+
+        # Show the discrepancy so admins can spot drift
+        return f"{actual} ⚠ (stored: {stored})"

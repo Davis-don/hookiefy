@@ -5,6 +5,20 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
+    # Public — business's listings list (no auth)
+    path(
+        "public/businesses/<uuid:business_id>/listings/",
+        views.public_business_listings,
+        name="public-business-listings",
+    ),
+
+    # Public listing detail — no auth required
+    path(
+        "public/listings/<uuid:listing_id>/",
+        views.public_listing_detail,
+        name="public-listing-detail",
+    ),
+
     # Listings under a business
     path(
         "businesses/<uuid:business_id>/listings/",
@@ -12,7 +26,7 @@ urlpatterns = [
         name="business-listings",
     ),
 
-    # Single listing
+    # Single listing (owner-only)
     path(
         "<uuid:listing_id>/",
         views.listing_detail,

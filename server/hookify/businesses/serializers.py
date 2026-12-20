@@ -75,9 +75,6 @@ class BusinessSerializer(serializers.ModelSerializer):
 # ============================================================
 
 class BusinessCreateSerializer(serializers.ModelSerializer):
-    # Client sends category as a UUID. Any existing category is accepted —
-    # we no longer reject inactive categories (that constraint blocked
-    # legitimate creates when a category was temporarily disabled).
     category = serializers.PrimaryKeyRelatedField(
         queryset=BusinessCategory.objects.all(),
         error_messages={
@@ -156,7 +153,6 @@ class BusinessUpdateSerializer(serializers.ModelSerializer):
         instance.save()
 
         if logo_file:
-            # Validate + upload new logo BEFORE deleting old one.
             try:
                 result = upload_image_to_cloudinary(
                     logo_file,
@@ -180,7 +176,7 @@ class BusinessUpdateSerializer(serializers.ModelSerializer):
                 try:
                     delete_image_from_cloudinary(old_public_id)
                 except Exception:
-                    pass  # non-fatal orphan; can be cleaned by cron
+                    pass
 
         return instance
 
@@ -197,9 +193,44 @@ class BusinessDetailSerializer(BusinessSerializer):
         fields = BusinessSerializer.Meta.fields + ("posts", "products")
 
     def get_posts(self, obj):
-        from posts.serializers import PostSerializer  # adjust import
+        from posts.serializers import PostSerializer
         return PostSerializer(obj.posts.all(), many=True).data
 
     def get_products(self, obj):
-        from products.serializers import ProductSerializer  # adjust import
+        from products.serializers import ProductSerializer
         return ProductSerializer(obj.products.all(), many=True).data
+
+
+# ============================================================
+# PUBLIC — BUSINESS DETAIL (no auth)
+# ============================================================
+
+class PublicBusinessCategorySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = BusinessCategory
+        fields = ("id", "name", "slug")
+        read_only_fields = fields
+
+
+class PublicBusinessSerializer(serializers.ModelSerializer):
+    category = PublicBusinessCategorySerializer(read_only=True)
+
+    class Meta:
+        model = Businesses
+        fields = (
+            "id",
+            "name",
+            "description",
+            "category",
+            "location",
+            "address",
+            "phone_number",
+            "email",
+            "website",
+            "logo_url",
+            "status",
+            "verification_status",
+            "follows_count",
+            "created_at",
+        )
+        read_only_fields = fields

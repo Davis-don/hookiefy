@@ -24,6 +24,7 @@ from .serializers import (
     BusinessCreateSerializer,
     BusinessUpdateSerializer,
     BusinessDetailSerializer,
+    PublicBusinessSerializer,
 )
 
 
@@ -94,8 +95,8 @@ def _delete_business_images(business):
 # ============================================================
 
 @api_view(["GET"])
-@authentication_classes([])        # <- no auth required
-@permission_classes([AllowAny])    # <- public endpoint
+@authentication_classes([])
+@permission_classes([AllowAny])
 def list_categories(request):
     qs = (
         BusinessCategory.objects
@@ -178,7 +179,7 @@ def delete_category(request, category_id):
 
 
 # ============================================================
-# BUSINESS — CREATE  (no profile gate, no plan, no limit)
+# BUSINESS — CREATE
 # ============================================================
 
 @api_view(["POST"])
@@ -250,7 +251,7 @@ def list_all_businesses(request):
 
 
 # ============================================================
-# BUSINESS — RETRIEVE
+# BUSINESS — RETRIEVE (owner-only)
 # ============================================================
 
 @api_view(["GET"])
@@ -288,7 +289,7 @@ def retrieve_business_details(request, business_id):
 
 
 # ============================================================
-# BUSINESS — UPDATE  (no subscription gate)
+# BUSINESS — UPDATE
 # ============================================================
 
 @api_view(["PATCH", "PUT"])
@@ -353,7 +354,7 @@ def update_business_status(request, business_id):
 
 
 # ============================================================
-# BUSINESS — DELETE  (no plan gate)
+# BUSINESS — DELETE
 # ============================================================
 
 @api_view(["DELETE"])
@@ -372,5 +373,37 @@ def delete_business(request, business_id):
         {"message": "Business deleted successfully.",
          "images_deleted": cleanup["deleted"],
          "images_failed": cleanup["failed"]},
+        status=status.HTTP_200_OK,
+    )
+
+
+# ============================================================
+# BUSINESS — PUBLIC DETAIL (no auth required)
+# ============================================================
+
+@api_view(["GET"])
+@authentication_classes([])
+@permission_classes([AllowAny])
+def public_business_detail(request, business_id):
+    """
+    GET /public/businesses/<business_id>/
+
+    Public payload for one business. No auth required.
+    Only returns businesses with status="active".
+    """
+    business = (
+        Businesses.objects
+        .select_related("category")
+        .filter(id=business_id, status="active")
+        .first()
+    )
+    if business is None:
+        return Response(
+            {"message": "Business not found."},
+            status=status.HTTP_404_NOT_FOUND,
+        )
+
+    return Response(
+        {"business": PublicBusinessSerializer(business).data},
         status=status.HTTP_200_OK,
     )

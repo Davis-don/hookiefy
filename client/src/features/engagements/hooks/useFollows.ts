@@ -16,6 +16,8 @@ import {
   type UserFollow,
 } from "../api/follows";
 
+import type { PublicBusiness } from "../../shared/api/public";
+
 // ════════════════════════════════════════════════════════
 // QUERIES
 // ════════════════════════════════════════════════════════
@@ -40,12 +42,13 @@ export function useBusinessFollowsCount(businessId: string | undefined) {
 }
 
 // ════════════════════════════════════════════════════════
-// MUTATION — follow (optimistic: follows list + count)
+// MUTATION — follow (optimistic: follows list + count + public business)
 // ════════════════════════════════════════════════════════
 
 type FollowCtx = {
   prevFollows: UserFollow[] | undefined;
   prevCount: number | undefined;
+  prevBusiness: PublicBusiness | undefined;
 };
 
 export function useFollowBusiness() {
@@ -59,10 +62,15 @@ export function useFollowBusiness() {
       // our optimistic writes
       await qc.cancelQueries({ queryKey: ["follows"] });
       await qc.cancelQueries({ queryKey: ["follows-count", businessId] });
+      await qc.cancelQueries({ queryKey: ["public-business", businessId] });
 
       const prevFollows = qc.getQueryData<UserFollow[]>(["follows"]);
       const prevCount = qc.getQueryData<number>([
         "follows-count",
+        businessId,
+      ]);
+      const prevBusiness = qc.getQueryData<PublicBusiness>([
+        "public-business",
         businessId,
       ]);
 
@@ -83,22 +91,35 @@ export function useFollowBusiness() {
         ];
       });
 
-      // 2. Optimistically increment the count
+      // 2. Optimistically increment the follow count
       qc.setQueryData<number>(
         ["follows-count", businessId],
         (old = 0) => (old ?? 0) + 1,
       );
 
-      return { prevFollows, prevCount };
+      // 3. Optimistically bump follows_count on the cached public business
+      //    → the profile header count reacts the same frame as the click
+      qc.setQueryData<PublicBusiness>(
+        ["public-business", businessId],
+        (old) =>
+          old
+            ? { ...old, follows_count: old.follows_count + 1 }
+            : old,
+      );
+
+      return { prevFollows, prevCount, prevBusiness };
     },
 
     onError: (_err, businessId, ctx) => {
-      // Roll back both caches
+      // Roll back all three caches
       if (ctx?.prevFollows !== undefined) {
         qc.setQueryData(["follows"], ctx.prevFollows);
       }
       if (ctx?.prevCount !== undefined) {
         qc.setQueryData(["follows-count", businessId], ctx.prevCount);
+      }
+      if (ctx?.prevBusiness !== undefined) {
+        qc.setQueryData(["public-business", businessId], ctx.prevBusiness);
       }
     },
 
@@ -106,12 +127,13 @@ export function useFollowBusiness() {
       qc.invalidateQueries({ queryKey: ["follows"] });
       qc.invalidateQueries({ queryKey: ["homefeed"] });
       qc.invalidateQueries({ queryKey: ["follows-count", businessId] });
+      qc.invalidateQueries({ queryKey: ["public-business", businessId] });
     },
   });
 }
 
 // ════════════════════════════════════════════════════════
-// MUTATION — unfollow (optimistic: follows list + count)
+// MUTATION — unfollow (optimistic: follows list + count + public business)
 // ════════════════════════════════════════════════════════
 
 export function useUnfollowBusiness() {
@@ -123,10 +145,15 @@ export function useUnfollowBusiness() {
     onMutate: async (businessId) => {
       await qc.cancelQueries({ queryKey: ["follows"] });
       await qc.cancelQueries({ queryKey: ["follows-count", businessId] });
+      await qc.cancelQueries({ queryKey: ["public-business", businessId] });
 
       const prevFollows = qc.getQueryData<UserFollow[]>(["follows"]);
       const prevCount = qc.getQueryData<number>([
         "follows-count",
+        businessId,
+      ]);
+      const prevBusiness = qc.getQueryData<PublicBusiness>([
+        "public-business",
         businessId,
       ]);
 
@@ -135,13 +162,23 @@ export function useUnfollowBusiness() {
         old.filter((f) => f.business !== businessId),
       );
 
-      // 2. Optimistically decrement the count (floor at 0)
+      // 2. Optimistically decrement the follow count (floor at 0)
       qc.setQueryData<number>(
         ["follows-count", businessId],
         (old = 0) => Math.max(0, (old ?? 0) - 1),
       );
 
-      return { prevFollows, prevCount };
+      // 3. Optimistically decrement follows_count on the cached
+      //    public business — header count flips instantly
+      qc.setQueryData<PublicBusiness>(
+        ["public-business", businessId],
+        (old) =>
+          old
+            ? { ...old, follows_count: Math.max(0, old.follows_count - 1) }
+            : old,
+      );
+
+      return { prevFollows, prevCount, prevBusiness };
     },
 
     onError: (_err, businessId, ctx) => {
@@ -151,12 +188,16 @@ export function useUnfollowBusiness() {
       if (ctx?.prevCount !== undefined) {
         qc.setQueryData(["follows-count", businessId], ctx.prevCount);
       }
+      if (ctx?.prevBusiness !== undefined) {
+        qc.setQueryData(["public-business", businessId], ctx.prevBusiness);
+      }
     },
 
     onSettled: (_data, _err, businessId) => {
       qc.invalidateQueries({ queryKey: ["follows"] });
       qc.invalidateQueries({ queryKey: ["homefeed"] });
       qc.invalidateQueries({ queryKey: ["follows-count", businessId] });
+      qc.invalidateQueries({ queryKey: ["public-business", businessId] });
     },
   });
 }

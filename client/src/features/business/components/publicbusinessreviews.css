@@ -1,0 +1,432 @@
+/* src/features/business/components/publicbusinessreviews.css
+ *
+ * TikTok-style business profile header.
+ * Theme-aware via --dash-* variables.
+ * FollowButton is enlarged only within .pbr-header-action
+ * — the base followButton.css is NOT touched.
+ */
+
+.overall-reviews-container {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  padding: 32px 20px;
+  color: var(--dash-text, #0b0b0c);
+}
+
+/* ============================================================
+   STATE BLOCKS
+   ============================================================ */
+
+.pbr-state {
+  padding: 4rem 1rem;
+  text-align: center;
+  color: var(--dash-muted, #6b6b72);
+  font-size: 1.6rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.pbr-state--error {
+  color: var(--dash-danger, #dc2626);
+}
+
+.pbr-state button {
+  padding: 14px 26px;
+  border-radius: 14px;
+  border: 1px solid var(--dash-border, #e5e5e8);
+  background: var(--dash-search-bg, #f3f3f5);
+  color: var(--dash-text, #0b0b0c);
+  font-size: 1.4rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.pbr-state button:hover {
+  background: var(--dash-rail-hover, #efeff1);
+}
+
+/* ============================================================
+   HEADER — avatar + identity + follow button
+   ============================================================ */
+
+.pbr-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 32px;
+}
+
+/* ── Avatar ──────────────────────────────────────────────── */
+
+.pbr-avatar {
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: var(--dash-avatar-bg, #e7e7ea);
+  color: var(--dash-avatar-fg, #0b0b0c);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.14);
+}
+
+.pbr-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.pbr-avatar-initials {
+  font-size: 4.5rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+/* ── Identity ────────────────────────────────────────────── */
+
+.pbr-identity {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pbr-name {
+  margin: 0;
+  font-size: 3.6rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--dash-text, #0b0b0c);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Chips (category / location / verified) ─────────────── */
+
+.pbr-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.pbr-chip {
+  font-size: 1.8rem;
+  font-weight: 500;
+  padding: 10px 22px;
+  border-radius: 999px;
+  background: var(--dash-search-bg, #f3f3f5);
+  color: var(--dash-muted, #6b6b72);
+  white-space: nowrap;
+}
+
+.pbr-chip--verified {
+  background: rgba(34, 197, 94, 0.15);
+  color: #16a34a;
+  font-weight: 600;
+}
+
+/* ── Stats row — follower count ─────────────────────────── */
+
+.pbr-stats {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  margin-top: 10px;
+}
+
+.pbr-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.pbr-stat__count {
+  font-size: 3.2rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--dash-text, #0b0b0c);
+}
+
+.pbr-stat__label {
+  font-size: 1.8rem;
+  font-weight: 500;
+  color: var(--dash-muted, #6b6b72);
+  letter-spacing: 0.4px;
+}
+
+/* ============================================================
+   FOLLOW BUTTON — enlarged only in the profile header
+   ============================================================
+ * Uses a 2-class selector (.pbr-header-action .pbr-follow-btn)
+ * so it beats the base .ig-follow rule (1 class) without
+ * touching followButton.css.
+ */
+
+.pbr-header-action {
+  display: flex;
+  align-items: flex-start;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.pbr-header-action .pbr-follow-btn {
+  padding: 14px 32px;
+  font-size: 1.35rem;
+  font-weight: 700;
+  min-width: 160px;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* ============================================================
+   DESCRIPTION (bio)
+   ============================================================ */
+
+.pbr-description {
+  margin: 0;
+  font-size: 2rem;
+  line-height: 1.6;
+  color: var(--dash-muted, #4b5563);
+  white-space: pre-line;
+}
+
+/* ============================================================
+   CONTACT STRIP
+   ============================================================ */
+
+.pbr-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 1.8rem;
+  color: var(--dash-muted, #6b6b72);
+}
+
+.pbr-contact-item {
+  padding: 14px 26px;
+  border: 1px solid var(--dash-border, #e5e5e8);
+  border-radius: 999px;
+  background: var(--dash-bg, #ffffff);
+  white-space: nowrap;
+}
+
+/* ============================================================
+   SKELETON — loading state
+   ============================================================ */
+
+.pbr-skeleton {
+  pointer-events: none;
+  user-select: none;
+}
+
+.pbr-skel-avatar,
+.pbr-skel-line,
+.pbr-skel-chip {
+  position: relative;
+  overflow: hidden;
+  background: var(--dash-search-bg, #f3f3f5);
+  border-radius: 8px;
+}
+
+.pbr-skel-avatar {
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.pbr-skel-line {
+  height: 32px;
+}
+
+.pbr-skel-line--name {
+  width: 320px;
+  height: 56px;
+}
+
+.pbr-skel-line--chip {
+  width: 160px;
+  height: 44px;
+  border-radius: 999px;
+}
+
+.pbr-skel-line--stat {
+  width: 200px;
+  height: 50px;
+  margin-top: 10px;
+}
+
+.pbr-skel-line--bio {
+  width: 100%;
+  height: 36px;
+}
+
+.pbr-skel-line--short {
+  width: 60%;
+}
+
+.pbr-skel-chip {
+  width: 220px;
+  height: 60px;
+  border-radius: 999px;
+}
+
+/* Shimmer */
+.pbr-skel-avatar::after,
+.pbr-skel-line::after,
+.pbr-skel-chip::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--dash-rail-hover, rgba(255, 255, 255, 0.35)) 50%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: pbr-skel-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes pbr-skel-shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* ============================================================
+   PHONE — stacked, contact strip flows inline
+   ============================================================ */
+
+@media (max-width: 640px) {
+  .overall-reviews-container {
+    padding: 24px 16px;
+    gap: 28px;
+  }
+
+  .pbr-header {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 20px;
+  }
+
+  .pbr-avatar {
+    width: 200px;
+    height: 200px;
+  }
+
+  .pbr-avatar-initials {
+    font-size: 4rem;
+  }
+
+  .pbr-identity {
+    align-items: center;
+    text-align: center;
+  }
+
+  .pbr-name {
+    font-size: 2.8rem;
+  }
+
+  .pbr-meta {
+    justify-content: center;
+  }
+
+  .pbr-chip {
+    font-size: 1.5rem;
+    padding: 8px 18px;
+  }
+
+  .pbr-stats {
+    justify-content: center;
+    gap: 28px;
+  }
+
+  .pbr-stat {
+    align-items: center;
+  }
+
+  .pbr-stat__count {
+    font-size: 2.6rem;
+  }
+
+  .pbr-stat__label {
+    font-size: 1.5rem;
+  }
+
+  /* Follow button — own row, centered, still large */
+  .pbr-header-action {
+    margin-left: 0;
+    margin-top: 8px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+  }
+
+  .pbr-header-action .pbr-follow-btn {
+    padding: 12px 28px;
+    font-size: 1.25rem;
+    min-width: 140px;
+    width: auto;
+  }
+
+  .pbr-description {
+    font-size: 1.7rem;
+    text-align: center;
+  }
+
+  /* Contact strip — inline flow, no column stack */
+  .pbr-contact {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.15rem;
+  }
+
+  .pbr-contact-item {
+    padding: 8px 14px;
+    font-size: 1.1rem;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* Skeleton scales */
+  .pbr-skel-avatar {
+    width: 200px;
+    height: 200px;
+  }
+
+  .pbr-skel-line--name {
+    width: 240px;
+    height: 46px;
+  }
+
+  .pbr-skel-line--chip {
+    width: 130px;
+    height: 38px;
+  }
+
+  .pbr-skel-line--stat {
+    width: 160px;
+    height: 42px;
+  }
+
+  .pbr-skel-line--bio {
+    height: 30px;
+  }
+
+  .pbr-skel-chip {
+    width: 180px;
+    height: 52px;
+  }
+}

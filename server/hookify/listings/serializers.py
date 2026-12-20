@@ -92,11 +92,6 @@ class ListingWriteSerializer(serializers.ModelSerializer):
         return value
 
     def validate_properties(self, value):
-        """
-        Reject rows where BOTH name and value are empty — nothing to
-        store. Individual rows may still be partially filled (only a
-        name, or only a value) because both model fields are nullable.
-        """
         cleaned = []
         for item in value:
             name = (item.get("name") or "").strip()
@@ -107,10 +102,6 @@ class ListingWriteSerializer(serializers.ModelSerializer):
         return cleaned
 
     def _sync_properties(self, listing, properties_data):
-        """
-        Replace the listing's properties with the given list.
-        Called from create() and update().
-        """
         listing.properties.all().delete()
         ListingProperty.objects.bulk_create(
             [
@@ -132,7 +123,6 @@ class ListingWriteSerializer(serializers.ModelSerializer):
         return listing
 
     def update(self, instance, validated_data):
-        # `properties` is a full replace; if absent, leave untouched.
         has_properties = "properties" in validated_data
         properties_data = validated_data.pop("properties", None)
 
@@ -166,3 +156,50 @@ class ListingImageUploadSerializer(serializers.Serializer):
                 {"images": ["No image files provided."]}
             )
         return attrs
+
+
+# ============================================================
+# PUBLIC — LISTING DETAIL (no auth)
+# ============================================================
+
+class PublicListingImageSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ListingImage
+        fields = ("id", "image_url", "public_id", "created_at")
+        read_only_fields = fields
+
+
+class PublicListingPropertySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ListingProperty
+        fields = ("id", "name", "value", "position")
+        read_only_fields = fields
+
+
+class PublicListingSerializer(serializers.ModelSerializer):
+    business_name = serializers.CharField(
+        source="business.name",
+        read_only=True,
+    )
+    images = PublicListingImageSerializer(many=True, read_only=True)
+    properties = PublicListingPropertySerializer(many=True, read_only=True)
+
+    class Meta:
+        model = Listing
+        fields = (
+            "id",
+            "business",
+            "business_name",
+            "title",
+            "description",
+            "listing_type",
+            "price",
+            "price_display",
+            "currency",
+            "status",
+            "images",
+            "properties",
+            "created_at",
+            "updated_at",
+        )
+        read_only_fields = fields

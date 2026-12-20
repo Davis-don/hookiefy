@@ -12,6 +12,15 @@ class FeedCardSerializer(serializers.ModelSerializer):
     """
     business_id = serializers.UUIDField(source="business.id", read_only=True)
     business_name = serializers.CharField(source="business.name", read_only=True)
+    business_logo_url = serializers.URLField(
+        source="business.logo_url",
+        read_only=True,
+        allow_null=True,
+    )
+    owner_id = serializers.UUIDField(
+        source="business.owner_id",
+        read_only=True,
+    )
 
     thumbnail = serializers.SerializerMethodField()
     image_count = serializers.SerializerMethodField()
@@ -32,6 +41,8 @@ class FeedCardSerializer(serializers.ModelSerializer):
             "image_count",
             "business_id",
             "business_name",
+            "business_logo_url",
+            "owner_id",                # ← add
             "created_at",
         )
 

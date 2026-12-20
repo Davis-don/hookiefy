@@ -1,9 +1,12 @@
 
+import Publicbusinessreviews from '../components/Publicbusinessreviews'
+import Alllistingspublic from '../components/Alllistingspublic'
 
 function BusinessPublicProfile() {
   return (
-    <div>
-      <h1>heloo</h1>
+    <div className="overall-busibess-profile-container">
+      <Publicbusinessreviews/>
+      <Alllistingspublic/>
     </div>
   )
 }

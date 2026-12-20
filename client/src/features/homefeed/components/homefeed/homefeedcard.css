@@ -155,7 +155,7 @@
 }
 
 /* ============================================================
-   STATS ROW — layout for <ConnectionCount /> + image stat
+   STATS ROW
    ============================================================ */
 
 .ig-card__stats {
@@ -165,7 +165,6 @@
   padding: 16px 18px 0;
 }
 
-/* Image stat stays inline (ConnectionCount has its own file) */
 .ig-card__stat {
   display: inline-flex;
   align-items: center;
@@ -183,7 +182,7 @@
 }
 
 /* ============================================================
-   BODY — big title + BIG description + price
+   BODY
    ============================================================ */
 
 .ig-card__body {
@@ -248,7 +247,135 @@
 }
 
 /* ============================================================
-   PHONE — full-bleed
+   AVATAR + BUSINESS NAME as buttons
+   ============================================================ */
+
+.ig-card__avatar-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  flex-shrink: 0;
+  border-radius: 50%;
+  transition: opacity 0.15s ease, transform 0.1s ease;
+}
+
+.ig-card__avatar-btn:hover {
+  opacity: 0.85;
+}
+
+.ig-card__avatar-btn:active {
+  transform: scale(0.95);
+}
+
+.ig-card__avatar-btn:focus-visible {
+  outline: 2px solid var(--dash-text, #0b0b0c);
+  outline-offset: 2px;
+}
+
+.ig-card__business-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  color: inherit;
+  transition: opacity 0.15s ease;
+}
+
+.ig-card__business-btn:hover {
+  opacity: 0.75;
+  text-decoration: underline;
+}
+
+/* ============================================================
+   ⋯ MENU POPOVER
+   ============================================================ */
+
+.ig-card__menu {
+  position: relative;
+}
+
+.ig-card__menu-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 200px;
+  background: var(--dash-bg, #ffffff);
+  border: 1px solid var(--dash-border, #e5e5e8);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
+  padding: 6px;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transform-origin: top right;
+  animation: ig-card-menu-in 0.15s ease-out;
+}
+
+@keyframes ig-card-menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.ig-card__menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: transparent;
+  border: 0;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--dash-text, #0b0b0c);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.ig-card__menu-item:hover {
+  background: var(--dash-rail-hover, #efeff1);
+}
+
+.ig-card__menu-item svg {
+  flex-shrink: 0;
+  color: var(--dash-muted, #6b6b72);
+}
+
+.ig-card__menu-item:hover svg {
+  color: var(--dash-text, #0b0b0c);
+}
+
+/* ============================================================
+   AVATAR IMAGE — fills the circle, edge-to-edge
+   ============================================================ */
+
+.ig-card__avatar {
+  overflow: hidden;        /* clip anything to the circle */
+}
+
+.ig-card__avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;       /* fill the circle, crop if needed */
+  display: block;
+  border-radius: 50%;
+  background: var(--dash-search-bg, #f3f3f5);
+}
+
+/* ============================================================
+   PHONE
    ============================================================ */
 
 @media (max-width: 640px) {
@@ -341,125 +468,7 @@
   .ig-card__price {
     font-size: 1.8rem;
   }
-}
-/* ============================================================
-   AVATAR + BUSINESS NAME as buttons
-   ============================================================ */
 
-.ig-card__avatar-btn {
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  display: inline-flex;
-  flex-shrink: 0;
-  border-radius: 50%;
-  transition: opacity 0.15s ease, transform 0.1s ease;
-}
-
-.ig-card__avatar-btn:hover {
-  opacity: 0.85;
-}
-
-.ig-card__avatar-btn:active {
-  transform: scale(0.95);
-}
-
-.ig-card__avatar-btn:focus-visible {
-  outline: 2px solid var(--dash-text, #0b0b0c);
-  outline-offset: 2px;
-}
-
-.ig-card__business-btn {
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
-  text-align: left;
-  font-family: inherit;
-  color: inherit;
-  transition: opacity 0.15s ease;
-}
-
-.ig-card__business-btn:hover {
-  opacity: 0.75;
-  text-decoration: underline;
-}
-
-/* ============================================================
-   ⋯ MENU POPOVER
-   ============================================================ */
-
-.ig-card__menu {
-  position: relative;
-}
-
-.ig-card__menu-popover {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  min-width: 200px;
-  background: var(--dash-bg, #ffffff);
-  border: 1px solid var(--dash-border, #e5e5e8);
-  border-radius: 12px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
-  padding: 6px;
-  z-index: 50;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-
-  /* Pop-in animation */
-  transform-origin: top right;
-  animation: ig-card-menu-in 0.15s ease-out;
-}
-
-@keyframes ig-card-menu-in {
-  from {
-    opacity: 0;
-    transform: scale(0.92) translateY(-4px);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
-}
-
-.ig-card__menu-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: transparent;
-  border: 0;
-  font-size: 0.95rem;
-  font-weight: 500;
-  color: var(--dash-text, #0b0b0c);
-  text-align: left;
-  cursor: pointer;
-  transition: background-color 0.12s ease;
-}
-
-.ig-card__menu-item:hover {
-  background: var(--dash-rail-hover, #efeff1);
-}
-
-.ig-card__menu-item svg {
-  flex-shrink: 0;
-  color: var(--dash-muted, #6b6b72);
-}
-
-.ig-card__menu-item:hover svg {
-  color: var(--dash-text, #0b0b0c);
-}
-
-/* ============================================================
-   PHONE
-   ============================================================ */
-
-@media (max-width: 640px) {
   .ig-card__menu-popover {
     min-width: 180px;
     right: -8px;
