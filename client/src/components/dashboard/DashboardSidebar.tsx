@@ -29,7 +29,7 @@ const ICON_SIZE = 26
 const ACCOUNT_ICON_SIZE = 22
 
 const PRIMARY: NavItem[] = [
-  { label: 'Dashboard',     to: '/account/individual',               icon: <FiHome size={ICON_SIZE} />,     end: true },
+  { label: 'Discover',      to: '/account/individual',               icon: <FiHome size={ICON_SIZE} />,     end: true },
   { label: 'Activity',      to: '/account/individual/activity',      icon: <FiActivity size={ICON_SIZE} /> },
   { label: 'Businesses',    to: '/account/individual/businesses',    icon: <FiGrid size={ICON_SIZE} /> },
   { label: 'Saved',         to: '/account/individual/saved',         icon: <FiBookmark size={ICON_SIZE} /> },

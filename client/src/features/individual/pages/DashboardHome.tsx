@@ -1,9 +1,10 @@
 // src/pages/individual/DashboardHome.tsx
 
 import { useEffect, useMemo, useRef } from "react";
-import Spinner from "../../../components/Spinner/Spinner";
+
 
 import Homefeedcard from "../../homefeed/components/homefeed/Homefeedcard";
+import Spinner from "../../../components/Spinner/Spinner";
 import { useFeedInfinite } from "../../homefeed/hooks/useFeed";
 import {
   useFollows,
