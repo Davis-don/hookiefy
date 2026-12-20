@@ -1,4 +1,3 @@
-
 // src/components/ProtectedRoute/ProtectedRoute.tsx
 
 import { Navigate, useLocation } from 'react-router-dom'
@@ -6,6 +5,7 @@ import { Navigate, useLocation } from 'react-router-dom'
 import { useCurrentUser } from '../../hooks/useCurrentUser'
 import { useAuthStore } from '../../store/authStore'
 import './protected-route.css'
+import Appopennerspinner from '../appopener/Appopennerspinner'
 
 
 type ProtectedRouteProps = {
@@ -59,12 +59,7 @@ function ProtectedRoute({
   // ============================================================
 
   if (isLoading) {
-    return (
-      <div className="route-loading">
-        <div className="route-loading-spinner" />
-        <p>Loading…</p>
-      </div>
-    )
+    return <Appopennerspinner />
   }
 
 

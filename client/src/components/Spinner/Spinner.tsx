@@ -4,7 +4,7 @@ import './spinner.css'
 
 
 type SpinnerSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl'
-type SpinnerVariant = 'brand' | 'light' | 'dark' | 'muted'
+type SpinnerVariant = 'brand' | 'light' | 'dark' | 'muted' | 'auto'
 
 
 type SpinnerProps = {
@@ -18,7 +18,7 @@ type SpinnerProps = {
 
 function Spinner({
   size = 'md',
-  variant = 'brand',
+  variant = 'auto',
   label,
   fullscreen = false,
 }: SpinnerProps) {
