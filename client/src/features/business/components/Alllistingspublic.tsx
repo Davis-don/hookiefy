@@ -1,11 +1,16 @@
 // src/features/business/components/Alllistingspublic.tsx
 
+import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import { useInfiniteQuery } from "@tanstack/react-query";
 
-import { usePublicBusinessListings } from "../../shared/hooks/usePublic";
+import { fetchPublicBusinessListings } from "../../shared/api/public";
 import { useViewStore } from "../../../store/viewStore";
 import type { PublicListing } from "../../shared/api/public";
 import "./alllistingspublic.css";
+import Spinner from "../../../components/Spinner/Spinner";
+
+const PAGE_SIZE = 6;
 
 function formatPrice(price: string | null, display: string): string {
   if (display) return display;
@@ -19,23 +24,69 @@ function AlllistingspublicInner() {
   const setListingId = useViewStore((s) => s.setListingId);
 
   const {
-    data: listings = [],
+    data,
     isLoading,
     isError,
     error,
-  } = usePublicBusinessListings(businessId ?? undefined);
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteQuery({
+    queryKey: ["public-business-listings", businessId],
+    queryFn: ({ pageParam = 1 }) =>
+      fetchPublicBusinessListings(businessId!, {
+        page: pageParam,
+        page_size: PAGE_SIZE,
+      }),
+    getNextPageParam: (lastPage) => {
+      const loaded = lastPage.page * lastPage.page_size;
+      if (loaded < lastPage.count) return lastPage.page + 1;
+      return undefined;
+    },
+    initialPageParam: 1,
+    enabled: !!businessId,
+    staleTime: 60 * 1000,
+    retry: 1,
+  });
+
+  const listings: PublicListing[] =
+    data?.pages.flatMap((p) => p.results) ?? [];
 
   const handleListingClick = (listing: PublicListing) => {
     setListingId(listing.id);
     navigate("/account/individual/listing");
   };
 
-  // ── Loading ──────────────────────────────────────────────
+  // ── Scroll-triggered next-page load ─────────────────────
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el) return;
+
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (
+          entries[0].isIntersecting &&
+          hasNextPage &&
+          !isFetchingNextPage
+        ) {
+          fetchNextPage();
+        }
+      },
+      { rootMargin: "400px" },
+    );
+
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
+
+  // ── Loading (initial) ────────────────────────────────────
   if (isLoading) {
     return (
       <div className="alp-root">
         <div className="alp-grid">
-          {Array.from({ length: 6 }).map((_, i) => (
+          {Array.from({ length: PAGE_SIZE }).map((_, i) => (
             <div key={i} className="alp-tile alp-tile--skeleton">
               <div className="alp-skel-image" />
               <div className="alp-skel-info">
@@ -73,7 +124,7 @@ function AlllistingspublicInner() {
     );
   }
 
-  // ── Grid ─────────────────────────────────────────────────
+  // ── Grid + infinite scroll ───────────────────────────────
   return (
     <div className="alp-root">
       <div className="alp-grid">
@@ -131,6 +182,21 @@ function AlllistingspublicInner() {
           </button>
         ))}
       </div>
+
+      {/* Infinite-scroll sentinel */}
+      {hasNextPage && (
+        <div ref={sentinelRef} className="alp-sentinel">
+          {isFetchingNextPage && (
+            <div className="alp-loader">
+              <Spinner />
+            </div>
+          )}
+        </div>
+      )}
+
+      {!hasNextPage && listings.length > 0 && (
+        <div className="alp-end">You've reached the end.</div>
+      )}
     </div>
   );
 }

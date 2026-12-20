@@ -334,16 +334,27 @@ def public_listing_detail(request, listing_id):
         status=status.HTTP_200_OK,
     )
 
-# listings/views.py — add this view
 
 @api_view(["GET"])
 @authentication_classes([])
 @permission_classes([AllowAny])
 def public_business_listings(request, business_id):
     """
-    GET /listings/public/businesses/<business_id>/listings/
+    GET /listings/public/businesses/<business_id>/listings/?page=1&page_size=6
 
-    Public list of all active listings for a business. No auth.
+    Public paginated list of all active listings for a business. No auth.
+
+    Query params:
+        page       — 1-based page number (default 1)
+        page_size  — items per page (default 6, max 50)
+
+    Response:
+        {
+            "count": <total active listings for this business>,
+            "page": <current page>,
+            "page_size": <page size used>,
+            "results": [<PublicListingSerializer>, ...]
+        }
     """
     qs = (
         Listing.objects
@@ -352,10 +363,30 @@ def public_business_listings(request, business_id):
         .filter(business_id=business_id, status="active")
         .order_by("-created_at")
     )
+
+    # ── Parse & clamp pagination params ──────────────────
+    try:
+        page = int(request.query_params.get("page", 1))
+    except (TypeError, ValueError):
+        page = 1
+    page = max(1, page)
+
+    try:
+        page_size = int(request.query_params.get("page_size", 6))
+    except (TypeError, ValueError):
+        page_size = 6
+    page_size = min(50, max(1, page_size))
+
+    count = qs.count()
+    start = (page - 1) * page_size
+    items = qs[start:start + page_size]
+
     return Response(
         {
-            "count": qs.count(),
-            "results": PublicListingSerializer(qs, many=True).data,
+            "count": count,
+            "page": page,
+            "page_size": page_size,
+            "results": PublicListingSerializer(items, many=True).data,
         },
         status=status.HTTP_200_OK,
     )

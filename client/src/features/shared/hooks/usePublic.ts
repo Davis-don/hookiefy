@@ -6,6 +6,7 @@ import {
   fetchPublicBusiness,
   fetchPublicBusinessListings,
   fetchPublicListing,
+  type PublicBusinessListingsParams,
 } from "../api/public";
 
 // ════════════════════════════════════════════════════════
@@ -23,15 +24,19 @@ export function usePublicBusiness(businessId: string | undefined) {
 }
 
 // ════════════════════════════════════════════════════════
-// BUSINESS LISTINGS (list)
+// BUSINESS LISTINGS (paginated list)
 // ════════════════════════════════════════════════════════
 
 export function usePublicBusinessListings(
   businessId: string | undefined,
+  params: PublicBusinessListingsParams = {},
 ) {
+  const { page = 1, page_size = 6 } = params;
+
   return useQuery({
-    queryKey: ["public-business-listings", businessId],
-    queryFn: () => fetchPublicBusinessListings(businessId!),
+    queryKey: ["public-business-listings", businessId, page, page_size],
+    queryFn: () =>
+      fetchPublicBusinessListings(businessId!, { page, page_size }),
     enabled: !!businessId,
     staleTime: 60 * 1000,
     retry: 1,

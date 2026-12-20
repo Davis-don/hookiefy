@@ -233,3 +233,70 @@
     padding: 4px 0 16px;
   }
 }
+/* ── Pagination ─────────────────────────────────────────── */
+
+.alp-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin-top: 28px;
+  flex-wrap: wrap;
+}
+
+.alp-page-btn {
+  min-width: 40px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--dash-border, #e5e5e8);
+  background: var(--dash-bg, #ffffff);
+  color: var(--dash-text, #0b0b0c);
+  font-size: 1.4rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.alp-page-btn:hover:not(:disabled) {
+  background: var(--dash-rail-hover, #efeff1);
+}
+
+.alp-page-btn.is-active {
+  background: var(--dash-accent, #111827);
+  color: #ffffff;
+  border-color: var(--dash-accent, #111827);
+}
+
+.alp-page-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+  .alp-page-btn {
+    min-width: 36px;
+    height: 36px;
+    font-size: 1.3rem;
+  }
+}
+/* ── Infinite scroll sentinel / loader / end ────────────── */
+
+.alp-sentinel {
+  height: 1px;
+  width: 100%;
+}
+
+.alp-loader {
+  display: flex;
+  justify-content: center;
+  padding: 24px 0;
+}
+
+.alp-end {
+  display: flex;
+  justify-content: center;
+  padding: 24px 0;
+  font-size: 1.3rem;
+  color: var(--dash-muted, #8e8e8e);
+}

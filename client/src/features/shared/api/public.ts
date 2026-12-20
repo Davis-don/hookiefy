@@ -56,7 +56,14 @@ export type PublicListing = {
 
 export type PublicListingListResponse = {
   count: number;
+  page: number;
+  page_size: number;
   results: PublicListing[];
+};
+
+export type PublicBusinessListingsParams = {
+  page?: number;
+  page_size?: number;
 };
 
 // ════════════════════════════════════════════════════════
@@ -119,20 +126,33 @@ export async function fetchPublicListing(
 }
 
 /**
- * GET /listings/public/businesses/<business_id>/listings/
- * Returns all active public listings for one business.
+ * GET /listings/public/businesses/<business_id>/listings/?page=&page_size=
+ *
+ * Paginated public listings for one business.
+ * Defaults (server-side): page=1, page_size=6 (max 50).
+ *
+ * Returns the full paginated envelope:
+ *   { count, page, page_size, results }
  */
 export async function fetchPublicBusinessListings(
   businessId: string,
-): Promise<PublicListing[]> {
+  params: PublicBusinessListingsParams = {},
+): Promise<PublicListingListResponse> {
+  const qs = new URLSearchParams();
+  if (params.page !== undefined) qs.append("page", String(params.page));
+  if (params.page_size !== undefined)
+    qs.append("page_size", String(params.page_size));
+  const query = qs.toString();
+
   const res = await fetch(
-    `${API_BASE}/listings/public/businesses/${businessId}/listings/`,
+    `${API_BASE}/listings/public/businesses/${businessId}/listings/${
+      query ? `?${query}` : ""
+    }`,
     {
       method: "GET",
       headers: { Accept: "application/json" },
       cache: "no-store",
     },
   );
-  const data = await handleJson<PublicListingListResponse>(res);
-  return data.results ?? [];
+  return handleJson<PublicListingListResponse>(res);
 }

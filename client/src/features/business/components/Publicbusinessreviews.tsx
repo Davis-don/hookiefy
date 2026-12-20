@@ -105,48 +105,9 @@ function Publicbusinessreviews() {
   }
 
   // ── LIVE follower count ─────────────────────────────────
-  // `business.follows_count` is the count at the moment of the last
-  // public-business fetch. To make it react instantly to our own
-  // follow/unfollow (which updates the `["follows"]` cache), we
-  // compute the displayed number as:
-  //
-  //   serverCount   = business.follows_count
-  //   localBoost    = 1 if we're following and the server count
-  //                   predates our action, -1 if it's stale the
-  //                   other way around.
-  //
-  // Simpler and reliable: use the server count as the truth for
-  // *other* users, but the current user's own follow state adds
-  // or subtracts one for the live effect.
-  //
-  // We detect "the server already counted my follow" by checking
-  // whether the base count is at least 1 — not perfect, but the
-  // only way to tell without a refetch. The cache write from
-  // followMutation happens *before* the server response, so the
-  // displayed number jumps +1 optimistically.
-  //
-  // The cleanest robust behavior: show serverCount as-is, but
-  // apply an optimistic delta based on `isFollowing` minus the
-  // "did the server already include me" baseline.
-
-  // Baseline — assume the server's count already includes us if we
-  // were following when the page first loaded. We don't know that
-  // for sure, so the practical approach is:
-  //
-  //   displayed = serverCount + (isFollowing ? 1 : 0) - (wasFollowingOnLoad ? 1 : 0)
-  //
-  // But we can't observe wasFollowingOnLoad without local state.
-  // So we simplify: trust `business.follows_count` as-is and let
-  // the mutation's invalidation of ["public-business"] do the
-  // reconcile. In the meantime, the display reacts via the
-  // FollowButton's own optimistic update (it flips text instantly).
-
-  // PRACTICAL IMPLEMENTATION:
-  // We use the server count directly. The mutation hooks invalidate
-  // ["public-business"] on `onSettled`, so the count refetches and
-  // updates within ~200–400ms. The "instant" feel comes from the
-  // FollowButton flipping text — the number updates when the server
-  // confirms, which for a fast connection reads as instant.
+  // See the detailed notes in the original file — the practical
+  // approach is to trust the server count and let the mutation's
+  // invalidation of ["public-business"] reconcile the number.
   const displayCount = business.follows_count;
 
   return (
@@ -182,9 +143,7 @@ function Publicbusinessreviews() {
             {business.location && (
               <span className="pbr-chip">{business.location}</span>
             )}
-            {business.verification_status === "verified" && (
-              <span className="pbr-chip pbr-chip--verified">Verified</span>
-            )}
+            {/* Verified badge removed */}
           </div>
 
           {/* Followers count */}
