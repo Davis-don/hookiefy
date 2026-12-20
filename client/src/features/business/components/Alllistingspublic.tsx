@@ -188,8 +188,7 @@ function AlllistingspublicInner() {
         <div ref={sentinelRef} className="alp-sentinel">
           {isFetchingNextPage && (
             <div className="alp-loader">
-              {/* auto → follows dashboard light/dark theme */}
-              <Spinner variant="auto" />
+              <Spinner />
             </div>
           )}
         </div>
