@@ -1,0 +1,37 @@
+/* src/features/components/newbusiness/follow/followCount.css
+ *
+ * Follower count indicator. Theme-aware via --dash-* variables.
+ */
+
+.ig-follow-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.15rem;
+  color: var(--dash-muted, #6b6b72);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.ig-follow-count svg {
+  width: 28px;
+  height: 28px;
+  color: var(--dash-text, #374151);
+  flex-shrink: 0;
+}
+
+.ig-follow-count__text {
+  line-height: 1;
+}
+
+@media (max-width: 640px) {
+  .ig-follow-count {
+    font-size: 1.1rem;
+    gap: 8px;
+  }
+
+  .ig-follow-count svg {
+    width: 26px;
+    height: 26px;
+  }
+}

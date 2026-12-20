@@ -1,7 +1,12 @@
 /* src/features/components/newbusiness/homefeed/homefeedcard.css
  *
  * Instagram-style feed card. Theme-aware via --dash-* variables.
- * Compact avatar, LARGE business name, big title, BIG description.
+ *
+ * NOTE:
+ *   - Connect button styles live in connectButton.css
+ *   - Connection count styles live in connectionCount.css
+ *   This file only owns the card shell, header, media, stats row,
+ *   and body layout.
  */
 
 /* ============================================================
@@ -91,27 +96,6 @@
   flex-shrink: 0;
 }
 
-.ig-card__connect {
-  background: var(--dash-brand-bg, #0b0b0c);
-  color: var(--dash-brand-fg, #ffffff);
-  border: 0;
-  border-radius: 999px;
-  padding: 9px 20px;
-  font-size: 0.95rem;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: opacity 0.15s ease, transform 0.1s ease;
-}
-
-.ig-card__connect:hover {
-  opacity: 0.9;
-}
-
-.ig-card__connect:active {
-  transform: scale(0.97);
-}
-
 .ig-card__more {
   background: none;
   border: none;
@@ -171,7 +155,7 @@
 }
 
 /* ============================================================
-   STATS ROW — connections + images
+   STATS ROW — layout for <ConnectionCount /> + image stat
    ============================================================ */
 
 .ig-card__stats {
@@ -181,6 +165,7 @@
   padding: 16px 18px 0;
 }
 
+/* Image stat stays inline (ConnectionCount has its own file) */
 .ig-card__stat {
   display: inline-flex;
   align-items: center;
@@ -220,8 +205,8 @@
 
 .ig-card__description {
   margin: 0;
-  font-size: 1.7rem;              /* ↑ MUCH bigger description */
-  color: var(--dash-text, #374151); /* slightly stronger than muted */
+  font-size: 1.7rem;
+  color: var(--dash-text, #374151);
   line-height: 1.55;
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -241,7 +226,7 @@
   border: none;
   padding: 0;
   margin-top: 12px;
-  font-size: 1.5rem;              /* ↑ bigger "More" link */
+  font-size: 1.5rem;
   font-weight: 600;
   color: var(--dash-text, #0b0b0c);
   cursor: pointer;
@@ -258,12 +243,12 @@
 
 .ig-card__price {
   font-weight: 700;
-  font-size: 1.85rem;             /* ↑ slightly bigger price */
+  font-size: 1.85rem;
   color: var(--dash-text, #111827);
 }
 
 /* ============================================================
-   PHONE — full-bleed, large business name, big title, BIG description
+   PHONE — full-bleed
    ============================================================ */
 
 @media (max-width: 640px) {
@@ -295,11 +280,6 @@
 
   .ig-card__sub {
     font-size: 0.9rem;
-  }
-
-  .ig-card__connect {
-    padding: 8px 18px;
-    font-size: 0.92rem;
   }
 
   .ig-card__more {
@@ -346,11 +326,11 @@
   }
 
   .ig-card__description {
-    font-size: 1.6rem;            /* ↑ MUCH bigger description on phone */
+    font-size: 1.6rem;
   }
 
   .ig-card__more-link {
-    font-size: 1.45rem;           /* ↑ bigger "More" link on phone */
+    font-size: 1.45rem;
     margin-top: 12px;
   }
 
@@ -359,6 +339,6 @@
   }
 
   .ig-card__price {
-    font-size: 1.8rem;            /* ↑ slightly bigger price on phone */
+    font-size: 1.8rem;
   }
 }

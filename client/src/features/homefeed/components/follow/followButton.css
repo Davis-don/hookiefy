@@ -1,0 +1,43 @@
+/* src/features/components/newbusiness/follow/followButton.css
+ *
+ * Standalone Follow button. Theme-aware via --dash-* variables.
+ */
+
+.ig-follow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--dash-brand-bg, #0b0b0c);
+  color: var(--dash-brand-fg, #ffffff);
+  border: 0;
+  border-radius: 999px;
+  padding: 9px 20px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity 0.15s ease, transform 0.1s ease,
+    background-color 0.15s ease, color 0.15s ease;
+}
+
+.ig-follow:hover {
+  opacity: 0.9;
+}
+
+.ig-follow:active {
+  transform: scale(0.97);
+}
+
+/* Following state — subtle outline instead of solid */
+.ig-follow.is-connected {
+  background: transparent;
+  color: var(--dash-text, #0b0b0c);
+  border: 1px solid var(--dash-border, #e5e5e8);
+}
+
+@media (max-width: 640px) {
+  .ig-follow {
+    padding: 8px 18px;
+    font-size: 0.92rem;
+  }
+}

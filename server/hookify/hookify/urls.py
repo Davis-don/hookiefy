@@ -62,6 +62,11 @@ urlpatterns = [
         include("homefeed.urls"),
     ),
 
+    path(
+    "engagements/",
+    include("engagements.urls"),
+),
+
     # ============================================================
     # JWT TOKEN REFRESH
     # ============================================================
@@ -71,4 +76,5 @@ urlpatterns = [
         TokenRefreshView.as_view(),
         name="token_refresh",
     ),
+
 ]

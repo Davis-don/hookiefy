@@ -171,3 +171,159 @@
     border-right: 0;
   }
 }
+/* ============================================================
+   SKELETON LOADING CARDS
+   ============================================================ */
+
+.ig-skeleton {
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Shimmer base — all skeleton blocks use this */
+.ig-skeleton__avatar,
+.ig-skeleton__line,
+.ig-skeleton__button,
+.ig-skeleton__more,
+.ig-skeleton__media {
+  position: relative;
+  overflow: hidden;
+  background: var(--dash-search-bg, #f3f3f5);
+  border-radius: 6px;
+}
+
+/* Moving highlight */
+.ig-skeleton__avatar::after,
+.ig-skeleton__line::after,
+.ig-skeleton__button::after,
+.ig-skeleton__more::after,
+.ig-skeleton__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--dash-rail-hover, rgba(255, 255, 255, 0.35)) 50%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: ig-skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes ig-skeleton-shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* ── Header ──────────────────────────────────────────── */
+
+.ig-skeleton__avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.ig-skeleton__line {
+  height: 14px;
+}
+
+.ig-skeleton__line--title {
+  width: 140px;
+  height: 22px;
+  margin-bottom: 8px;
+}
+
+.ig-skeleton__line--sub {
+  width: 90px;
+  height: 14px;
+}
+
+.ig-skeleton__button {
+  width: 88px;
+  height: 34px;
+  border-radius: 999px;
+}
+
+.ig-skeleton__more {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+
+/* ── Media ───────────────────────────────────────────── */
+
+.ig-skeleton__media {
+  width: 100%;
+  height: 520px;
+  border-radius: 0;
+}
+
+/* ── Stats row ───────────────────────────────────────── */
+
+.ig-skeleton__line--stat {
+  width: 110px;
+  height: 22px;
+  border-radius: 6px;
+}
+
+/* ── Body ────────────────────────────────────────────── */
+
+.ig-skeleton__line--heading {
+  width: 70%;
+  height: 26px;
+  margin-bottom: 12px;
+}
+
+.ig-skeleton__line--body {
+  width: 100%;
+  height: 20px;
+  margin-bottom: 10px;
+}
+
+.ig-skeleton__line--body:last-of-type {
+  width: 60%;
+}
+
+.ig-skeleton__line--price {
+  width: 130px;
+  height: 26px;
+  margin-top: 16px;
+}
+
+/* ── Phone ───────────────────────────────────────────── */
+
+@media (max-width: 640px) {
+  .ig-skeleton__avatar {
+    width: 46px;
+    height: 46px;
+  }
+
+  .ig-skeleton__media {
+    height: 420px;
+  }
+
+  .ig-skeleton__line--title {
+    width: 120px;
+    height: 20px;
+  }
+
+  .ig-skeleton__line--heading {
+    height: 22px;
+  }
+
+  .ig-skeleton__line--body {
+    height: 18px;
+  }
+
+  .ig-skeleton__line--price {
+    height: 22px;
+    width: 110px;
+  }
+
+  .ig-skeleton__button {
+    width: 76px;
+    height: 30px;
+  }
+}
