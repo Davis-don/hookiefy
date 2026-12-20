@@ -1,0 +1,448 @@
+/* src/features/listings/pages/ListingDetail.css
+ *
+ * Catalogue-style listing detail page (Motif-inspired).
+ * Theme-aware via --dash-* variables.
+ */
+
+.ld-page {
+  min-height: 100vh;
+  background: var(--dash-bg, #fafafa);
+  color: var(--dash-text, #0b0b0c);
+  padding: 28px 16px 72px;
+}
+
+.ld-shell {
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* ============================================================
+   BACK ARROW
+   ============================================================ */
+
+.ld-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 0;
+  padding: 8px;
+  margin-left: -8px;
+  color: var(--dash-muted, #6b6b72);
+  cursor: pointer;
+  align-self: flex-start;
+  border-radius: 50%;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.ld-back:hover {
+  background: var(--dash-rail-hover, #efeff1);
+  color: var(--dash-text, #0b0b0c);
+}
+
+.ld-back:active {
+  transform: scale(0.95);
+}
+
+/* ============================================================
+   SELLER LINE
+   ============================================================ */
+
+.ld-seller-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 4px;
+}
+
+.ld-seller-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--dash-muted, #6b6b72);
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: var(--dash-border, #e5e5e8);
+  text-underline-offset: 4px;
+}
+
+.ld-seller-link:hover {
+  color: var(--dash-text, #0b0b0c);
+  text-decoration-color: var(--dash-text, #0b0b0c);
+}
+
+/* ============================================================
+   TITLE
+   ============================================================ */
+
+.ld-title {
+  font-size: 2.6rem;
+  font-weight: 800;
+  margin: 0;
+  line-height: 1.2;
+  color: var(--dash-text, #0b0b0c);
+  letter-spacing: -0.02em;
+}
+
+/* ============================================================
+   QUICK FACTS
+   ============================================================ */
+
+.ld-quickfacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ld-quickfact {
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--dash-search-bg, #f3f3f5);
+  color: var(--dash-text, #0b0b0c);
+  white-space: nowrap;
+}
+
+/* ============================================================
+   PRICE ROW
+   ============================================================ */
+
+.ld-price-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.ld-price {
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: var(--dash-text, #0b0b0c);
+  letter-spacing: -0.01em;
+}
+
+.ld-listing-type {
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: var(--dash-search-bg, #f3f3f5);
+  color: var(--dash-muted, #6b6b72);
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   IMAGE GALLERY — edge-to-edge
+   ============================================================
+ * The main image breaks out of the shell's max-width and side
+ * padding so it fills the entire viewport width. On desktop
+ * it spans the viewport but is capped at a comfortable height.
+ * On phones it is full-bleed edge-to-edge with no gaps.
+ */
+
+.ld-gallery {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  /* Break out of the shell's padding to reach viewport edges */
+  margin-left: -16px;
+  margin-right: -16px;
+}
+
+.ld-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 4;              /* portrait — taller, clearer */
+  border-radius: 0;                 /* edge-to-edge, no rounding */
+  overflow: hidden;
+  background: var(--dash-search-bg, #f3f3f5);
+}
+
+.ld-media__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ld-media__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--dash-muted, #9ca3af);
+  font-size: 1.25rem;
+}
+
+.ld-media__counter {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: rgba(0, 0, 0, 0.65);
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 999px;
+  backdrop-filter: blur(4px);
+}
+
+/* ── Thumbnail strip — kept inside the shell padding ────── */
+
+.ld-thumbs {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 0 16px 4px;              /* restore side padding for thumbs */
+  scrollbar-width: thin;
+  scrollbar-color: var(--dash-border, #d1d5db) transparent;
+}
+
+.ld-thumbs::-webkit-scrollbar {
+  height: 6px;
+}
+
+.ld-thumbs::-webkit-scrollbar-thumb {
+  background: var(--dash-border, #d1d5db);
+  border-radius: 6px;
+}
+
+.ld-thumb {
+  flex-shrink: 0;
+  width: 84px;
+  height: 84px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid transparent;
+  background: var(--dash-search-bg, #f3f3f5);
+  padding: 0;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.1s ease;
+}
+
+.ld-thumb:hover {
+  transform: scale(1.04);
+}
+
+.ld-thumb.is-active {
+  border-color: var(--dash-text, #0b0b0c);
+}
+
+.ld-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ld-gallery-caption {
+  font-size: 0.95rem;
+  color: var(--dash-muted, #6b6b72);
+  text-align: center;
+  padding: 0 16px;                  /* keep caption within padding */
+}
+
+/* ============================================================
+   SECTIONS
+   ============================================================ */
+
+.ld-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ld-section__title {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dash-muted, #6b6b72);
+  margin: 0;
+}
+
+.ld-description {
+  font-size: 1.5rem;
+  line-height: 1.7;
+  color: var(--dash-text, #374151);
+  margin: 0;
+  white-space: pre-line;
+}
+
+/* ============================================================
+   PROPERTIES — SPEC TABLE
+   ============================================================ */
+
+.ld-properties {
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--dash-border, #e5e5e8);
+  background: var(--dash-bg, #ffffff);
+}
+
+.ld-property {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--dash-border, #e5e5e8);
+}
+
+.ld-property:last-child {
+  border-bottom: 0;
+}
+
+.ld-property__name {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dash-muted, #6b6b72);
+  flex-shrink: 0;
+}
+
+.ld-property__value {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--dash-text, #0b0b0c);
+  text-align: right;
+  word-break: break-word;
+}
+
+/* ============================================================
+   META FOOTER
+   ============================================================ */
+
+.ld-meta-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  border-top: 1px solid var(--dash-border, #e5e5e8);
+}
+
+.ld-meta-date {
+  font-size: 1rem;
+  color: var(--dash-muted, #6b6b72);
+}
+
+.ld-status {
+  font-size: 0.95rem;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--dash-search-bg, #f3f3f5);
+  color: var(--dash-muted, #6b6b72);
+  text-transform: capitalize;
+}
+
+/* ============================================================
+   STATE BLOCKS
+   ============================================================ */
+
+.ld-state {
+  padding: 5rem 1rem;
+  text-align: center;
+  color: var(--dash-muted, #6b6b72);
+  font-size: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.ld-state--error {
+  color: var(--dash-danger, #dc2626);
+}
+
+.ld-state button {
+  padding: 12px 22px;
+  border-radius: 10px;
+  border: 1px solid var(--dash-border, #e5e5e8);
+  background: var(--dash-search-bg, #f3f3f5);
+  color: var(--dash-text, #0b0b0c);
+  font-size: 1.05rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ============================================================
+   PHONE — edge-to-edge image, tighter padding
+   ============================================================ */
+
+@media (max-width: 640px) {
+  .ld-page {
+    padding: 18px 14px 60px;
+  }
+
+  .ld-shell {
+    gap: 16px;
+  }
+
+  /* On phone, gallery breaks out of the 14px side padding */
+  .ld-gallery {
+    margin-left: -14px;
+    margin-right: -14px;
+  }
+
+  .ld-thumbs {
+    padding: 0 14px 4px;
+  }
+
+  .ld-gallery-caption {
+    padding: 0 14px;
+  }
+
+  .ld-title {
+    font-size: 2rem;
+  }
+
+  .ld-price {
+    font-size: 1.7rem;
+  }
+
+  .ld-seller-link {
+    font-size: 1rem;
+  }
+
+  .ld-description {
+    font-size: 1.35rem;
+    line-height: 1.7;
+  }
+
+  .ld-thumb {
+    width: 68px;
+    height: 68px;
+  }
+
+  .ld-property {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 14px 16px;
+  }
+
+  .ld-property__value {
+    text-align: left;
+    font-size: 1.1rem;
+  }
+
+  .ld-property__name {
+    font-size: 0.9rem;
+  }
+}
