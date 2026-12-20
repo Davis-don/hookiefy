@@ -44,6 +44,7 @@ class ListingAdmin(admin.ModelAdmin):
     ordering = ("-created_at",)
     date_hierarchy = "created_at"
     inlines = (ListingImageInline, ListingPropertyInline)
+    list_per_page = 100                     # ← 100 per page
 
     @admin.display(description="Price", ordering="price")
     def price_display_short(self, obj):
@@ -75,6 +76,7 @@ class ListingImageAdmin(admin.ModelAdmin):
     readonly_fields = ("id", "thumbnail", "created_at")
     autocomplete_fields = ("listing",)
     ordering = ("-created_at",)
+    list_per_page = 100
 
     @admin.display(description="Preview")
     def thumbnail(self, obj):
@@ -99,6 +101,7 @@ class ListingPropertyAdmin(admin.ModelAdmin):
     readonly_fields = ("id", "created_at", "updated_at")
     autocomplete_fields = ("listing",)
     ordering = ("listing", "position", "created_at")
+    list_per_page = 100
 
     @admin.display(description="Listing", ordering="listing__title")
     def listing_title(self, obj):

@@ -17,7 +17,7 @@ from listings.models import Listing
 @dataclass(frozen=True)
 class FeedParams:
     page: int = 1
-    page_size: int = 20
+    page_size: int = 10            # ← default 10 (was 20)
     listing_type: str | None = None
     status: str = "active"
     business_id: str | None = None
@@ -71,11 +71,6 @@ def _rank_ai(qs: QuerySet, user) -> Iterable[Listing]:
 
     Receives the already-filtered queryset + the user. Must return
     an ordered iterable of Listing instances.
-
-    Future implementation sketch:
-        1. candidate_ids = list(qs.values_list("id", flat=True))
-        2. ranked_ids = recommender.rank(user.id, candidate_ids)
-        3. reorder qs by ranked_ids (Case/When or fetch-by-id + sort)
     """
     # Fall back to rule-based until the recommender exists.
     return _rank_rule(qs, user)
@@ -108,7 +103,6 @@ def get_feed(user, params: FeedParams):
     start = (params.page - 1) * params.page_size
     end = start + params.page_size
 
-    # Works whether `ordered` is a QuerySet or a plain list.
     items = list(ordered[start:end])
 
     return items, total, params.strategy

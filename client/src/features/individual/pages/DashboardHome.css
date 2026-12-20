@@ -327,3 +327,34 @@
     height: 30px;
   }
 }
+/* ============================================================
+   INFINITE SCROLL — sentinel + end-of-feed
+   ============================================================ */
+
+.feed-sentinel {
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.feed-loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.feed-end {
+  padding: 24px 16px;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--dash-muted, #6b6b72);
+  border-top: 1px solid var(--dash-border, #e5e5e8);
+  margin-top: 8px;
+}
+
+@media (max-width: 640px) {
+  .feed-sentinel {
+    height: 72px;
+  }
+}

@@ -1,11 +1,10 @@
-
-
 // src/pages/individual/DashboardHome.tsx
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import Spinner from "../../../components/Spinner/Spinner";
 
 import Homefeedcard from "../../homefeed/components/homefeed/Homefeedcard";
-import { useFeed } from "../../homefeed/hooks/useFeed";
+import { useFeedInfinite } from "../../homefeed/hooks/useFeed";
 import {
   useFollows,
   useBusinessFollowsCount,
@@ -76,7 +75,10 @@ function DashboardHome() {
     isError,
     error,
     refetch,
-  } = useFeed({ page: 1, page_size: 20 });
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useFeedInfinite({});
 
   const { data: follows = [] } = useFollows();
 
@@ -84,6 +86,34 @@ function DashboardHome() {
     () => new Set(follows.map((f) => f.business)),
     [follows],
   );
+
+  // ── Scroll-triggered batch loading ──────────────────────
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el) return;
+
+    const obs = new IntersectionObserver(
+      (entries) => {
+        if (
+          entries[0].isIntersecting &&
+          hasNextPage &&
+          !isFetchingNextPage
+        ) {
+          fetchNextPage();
+        }
+      },
+      { rootMargin: "400px" },
+    );
+
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
+
+  // Flatten all loaded pages into one list
+  const allItems: FeedCard[] =
+    data?.pages.flatMap((p) => p.results) ?? [];
 
   return (
     <div className="feed-viewport">
@@ -109,22 +139,38 @@ function DashboardHome() {
           </div>
         )}
 
-        {!isLoading && !isError && (data?.results.length ?? 0) === 0 && (
+        {!isLoading && !isError && allItems.length === 0 && (
           <div className="feed-state feed-state--empty">
             No listings to show yet.
           </div>
         )}
 
-        {!isLoading && !isError && (data?.results.length ?? 0) > 0 && (
-          <div className="feed-grid">
-            {data!.results.map((item) => (
-              <FeedCardWithFollowCount
-                key={item.id}
-                item={item}
-                connected={followedBusinessIds.has(item.business_id)}
-              />
-            ))}
-          </div>
+        {!isLoading && !isError && allItems.length > 0 && (
+          <>
+            <div className="feed-grid">
+              {allItems.map((item) => (
+                <FeedCardWithFollowCount
+                  key={item.id}
+                  item={item}
+                  connected={followedBusinessIds.has(item.business_id)}
+                />
+              ))}
+            </div>
+
+            {hasNextPage && (
+              <div ref={sentinelRef} className="feed-sentinel">
+                {isFetchingNextPage && (
+                  <div className="feed-loader">
+                    <Spinner />
+                  </div>
+                )}
+              </div>
+            )}
+
+            {!hasNextPage && (
+              <div className="feed-end">You've reached the end.</div>
+            )}
+          </>
         )}
       </div>
     </div>

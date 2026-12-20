@@ -18,15 +18,15 @@ def _int(value, default, minimum=1, maximum=100):
 
 
 @api_view(["GET"])
-@permission_classes([AllowAny])   # flip to IsAuthenticated if feed is private
+@permission_classes([AllowAny])
 def home_feed(request):
     """
-    GET /homefeed/?page=1&page_size=20&listing_type=product&search=shoe
+    GET /homefeed/?page=1&page_size=10&listing_type=product&search=shoe
     Optional: &strategy=rule|ai
     """
     params = FeedParams(
         page=_int(request.query_params.get("page"), 1),
-        page_size=_int(request.query_params.get("page_size"), 20, 1, 100),
+        page_size=_int(request.query_params.get("page_size"), 10, 1, 100),   # ← 10 (was 20)
         listing_type=request.query_params.get("listing_type") or None,
         status=request.query_params.get("status", "active") or "active",
         business_id=request.query_params.get("business_id") or None,

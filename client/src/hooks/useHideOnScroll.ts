@@ -16,7 +16,7 @@ export function useHideOnScroll(options?: {
   minWidth?: number    // matches the CSS breakpoint (900px)
 }): boolean {
   const threshold = options?.threshold ?? 6
-  const topZone = options?.topZone ?? 40
+  const topZone = options?.topZone ?? 150     // ← was 40, now 150
   const minWidth = options?.minWidth ?? 900
 
   const [hidden, setHidden] = useState(false)
