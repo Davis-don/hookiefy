@@ -1,7 +1,7 @@
+
 // src/pages/individual/DashboardHome.tsx
 
-import { useCallback, useMemo } from "react";
-import { useNavigate } from "react-router-dom";
+import { useMemo } from "react";
 
 import Homefeedcard from "../../homefeed/components/homefeed/Homefeedcard";
 import { useFeed } from "../../homefeed/hooks/useFeed";
@@ -48,18 +48,12 @@ function FeedCardSkeleton() {
   );
 }
 
-/**
- * Wrapper around Homefeedcard that resolves the business's follower
- * count via the shared React Query cache and passes it as a prop.
- */
 function FeedCardWithFollowCount({
   item,
   connected,
-  onClick,
 }: {
   item: FeedCard;
   connected: boolean;
-  onClick: (item: FeedCard) => void;
 }) {
   const { data: followsCount = 0 } = useBusinessFollowsCount(
     item.business_id,
@@ -70,14 +64,11 @@ function FeedCardWithFollowCount({
       item={item}
       connected={connected}
       followsCount={followsCount}
-      onClick={onClick}
     />
   );
 }
 
 function DashboardHome() {
-  const navigate = useNavigate();
-
   const {
     data,
     isLoading,
@@ -91,13 +82,6 @@ function DashboardHome() {
   const followedBusinessIds = useMemo(
     () => new Set(follows.map((f) => f.business)),
     [follows],
-  );
-
-  const handleCardClick = useCallback(
-    (item: FeedCard) => {
-      navigate(`/listings/${item.id}`);
-    },
-    [navigate],
   );
 
   return (
@@ -137,7 +121,6 @@ function DashboardHome() {
                 key={item.id}
                 item={item}
                 connected={followedBusinessIds.has(item.business_id)}
-                onClick={handleCardClick}
               />
             ))}
           </div>

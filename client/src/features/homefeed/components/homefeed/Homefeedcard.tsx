@@ -1,14 +1,16 @@
 // src/features/components/newbusiness/homefeed/Homefeedcard.tsx
 
-import { memo, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+
 import type { FeedCard } from "../../../../features/homefeed/api/feed";
 import FollowButton from "../follow/FollowButton";
 import FollowCount from "../follow/Followcount";
+import { useViewStore } from "../../../../store/viewStore";
 import "./homefeedcard.css";
 
 type Props = {
   item: FeedCard;
-  onClick?: (item: FeedCard) => void;
   connected?: boolean;
   followsCount?: number;
 };
@@ -56,15 +58,81 @@ function timeAgo(iso: string): string {
 
 function HomefeedcardInner({
   item,
-  onClick,
   connected = false,
   followsCount = 0,
 }: Props) {
-  const [expanded, setExpanded] = useState(false);
+  const navigate = useNavigate();
+  const setListingId = useViewStore((s) => s.setListingId);
+  const setBusinessId = useViewStore((s) => s.setBusinessId);
 
-  const handleCardClick = () => onClick?.(item);
+  const [expanded, setExpanded] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const menuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const onClick = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", onClick);
+    return () => document.removeEventListener("mousedown", onClick);
+  }, [menuOpen]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
+
+  /** Store the listing id (clears businessId), then go to the fixed listing route. */
+  const goToListing = () => {
+    setListingId(item.id);
+    navigate("/account/individual/listing");
+  };
+
+  /** Store the business id (clears listingId), then go to the fixed business route. */
+  const goToBusiness = () => {
+    setBusinessId(item.business_id);
+    navigate("/account/individual/business");
+  };
+
+  const handleListingClick = () => {
+    goToListing();
+  };
+
+  const handleBusinessClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    goToBusiness();
+  };
 
   const handleMore = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setMenuOpen((v) => !v);
+  };
+
+  const handleViewBusiness = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setMenuOpen(false);
+    goToBusiness();
+  };
+
+  const handleViewListing = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setMenuOpen(false);
+    goToListing();
+  };
+
+  const handleShowLess = (e: React.MouseEvent) => {
     e.stopPropagation();
     setExpanded((v) => !v);
   };
@@ -78,11 +146,25 @@ function HomefeedcardInner({
       {/* ── Header ──────────────────────────────────────── */}
       <header className="ig-card__header">
         <div className="ig-card__identity">
-          <div className="ig-card__avatar" aria-hidden="true">
-            {initials(item.business_name)}
-          </div>
+          <button
+            type="button"
+            className="ig-card__avatar-btn"
+            onClick={handleBusinessClick}
+            aria-label={`View ${item.business_name}`}
+          >
+            <div className="ig-card__avatar" aria-hidden="true">
+              {initials(item.business_name)}
+            </div>
+          </button>
+
           <div className="ig-card__names">
-            <span className="ig-card__business">{item.business_name}</span>
+            <button
+              type="button"
+              className="ig-card__business ig-card__business-btn"
+              onClick={handleBusinessClick}
+            >
+              {item.business_name}
+            </button>
             {postedLabel && (
               <span className="ig-card__sub">{postedLabel}</span>
             )}
@@ -95,25 +177,80 @@ function HomefeedcardInner({
             connected={connected}
           />
 
-          <button
-            type="button"
-            className="ig-card__more"
-            aria-label="More options"
-            onClick={(e) => e.stopPropagation()}
-          >
-            ⋯
-          </button>
+          <div className="ig-card__menu" ref={menuRef}>
+            <button
+              type="button"
+              className="ig-card__more"
+              aria-label="More options"
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              onClick={handleMore}
+            >
+              ⋯
+            </button>
+
+            {menuOpen && (
+              <div className="ig-card__menu-popover" role="menu">
+                <button
+                  type="button"
+                  className="ig-card__menu-item"
+                  role="menuitem"
+                  onClick={handleViewBusiness}
+                >
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                    <polyline points="9 22 9 12 15 12 15 22" />
+                  </svg>
+                  View business
+                </button>
+
+                <button
+                  type="button"
+                  className="ig-card__menu-item"
+                  role="menuitem"
+                  onClick={handleViewListing}
+                >
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect x="3" y="4" width="18" height="16" rx="2" />
+                    <line x1="3" y1="10" x2="21" y2="10" />
+                    <line x1="9" y1="10" x2="9" y2="20" />
+                  </svg>
+                  View listing
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </header>
 
       {/* ── Media ───────────────────────────────────────── */}
       <div
         className="ig-card__media"
-        onClick={handleCardClick}
+        onClick={handleListingClick}
         role="button"
         tabIndex={0}
         onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") handleCardClick();
+          if (e.key === "Enter" || e.key === " ") handleListingClick();
         }}
       >
         {item.thumbnail ? (
@@ -157,7 +294,7 @@ function HomefeedcardInner({
       </div>
 
       {/* ── Body ────────────────────────────────────────── */}
-      <div className="ig-card__body" onClick={handleCardClick}>
+      <div className="ig-card__body" onClick={handleListingClick}>
         <h3 className="ig-card__title">{item.title}</h3>
 
         {description && (
@@ -174,7 +311,7 @@ function HomefeedcardInner({
               <button
                 type="button"
                 className="ig-card__more-link"
-                onClick={handleMore}
+                onClick={handleShowLess}
               >
                 {expanded ? "Show less" : "More"}
               </button>

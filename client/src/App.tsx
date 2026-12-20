@@ -33,6 +33,10 @@ import Security from './features/individual/pages/Security'
 import HelpSupport from './features/individual/pages/HelpSupport'
 import Search from './features/individual/pages/Search'
 
+// ── Detail pages (fixed routes, ID from store) ──────────
+import ListingDetail from './features/listings/pages/ListingDetail'
+import BusinessPublicProfile from './features/business/pages/BusinessPublicProfile'
+
 // ── Business dashboard tabs ─────────────────────────────
 import BusinessListings from './features/business/components/BusinessListings'
 import BusinessSettings from './features/business/components/BusinessSettings'
@@ -67,8 +71,6 @@ function ScrollToTop() {
 
 // ============================================================
 // AUTH BOOTSTRAP
-// Fetches user from backend on load. If token is invalid,
-// clears it so the app knows we're logged out.
 // ============================================================
 
 function AuthBootstrap() {
@@ -117,9 +119,9 @@ function App() {
               ================================ */}
 
           {/* ── Individual dashboard ─────────────────────
-              Nested layout. Child paths are RELATIVE (no
-              leading slash) so they render inside
-              IndividualLayout's <Outlet />. */}
+              Detail pages are fixed routes — no :id in
+              the URL. The listing / business ID comes
+              from the viewStore (Zustand + localStorage). */}
           <Route
             path="/account/individual"
             element={
@@ -139,13 +141,19 @@ function App() {
             <Route path="security" element={<Security />} />
             <Route path="help" element={<HelpSupport />} />
             <Route path="search" element={<Search />} />
+
+            {/* Detail pages — fixed paths, no :id */}
+            <Route
+              path="listing"
+              element={<ListingDetail />}
+            />
+            <Route
+              path="business"
+              element={<BusinessPublicProfile />}
+            />
           </Route>
 
-          {/* ── Business dashboard ───────────────────────
-              Per-business context. Sidebar/header come from
-              BusinessLayout; every tab reads `business`
-              from <Outlet context>. Three tabs only:
-              Listings · Settings · Profile. */}
+          {/* ── Business dashboard ─────────────────────── */}
           <Route
             path="/account/business/:businessId"
             element={
@@ -159,8 +167,7 @@ function App() {
             <Route path="profile" element={<BusinessProfile />} />
           </Route>
 
-          {/* ── Admin dashboard ──────────────────────────
-              admin OR superadmin can view */}
+          {/* ── Admin dashboard ────────────────────────── */}
           <Route
             path="/account/admin"
             element={
@@ -170,8 +177,7 @@ function App() {
             }
           />
 
-          {/* ── Superadmin dashboard ─────────────────────
-              superadmin only */}
+          {/* ── Superadmin dashboard ───────────────────── */}
           <Route
             path="/account/superadmin"
             element={
