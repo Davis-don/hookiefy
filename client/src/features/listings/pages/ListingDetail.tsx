@@ -3,10 +3,86 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import Spinner from "../../../components/Spinner/Spinner";
 import { usePublicListing } from "../../shared/hooks/usePublic";
 import { useViewStore } from "../../../store/viewStore";
 import "./ListingDetail.css";
+
+/* ── Loading skeleton ─────────────────────────────────────── */
+function ListingDetailSkeleton() {
+  return (
+    <div className="ld-page" aria-hidden="true">
+      <div className="ld-shell">
+
+        {/* back arrow */}
+        <div className="ld-skel ld-skel--back" />
+
+        {/* seller line */}
+        <div className="ld-skel ld-skel--seller" />
+
+        {/* title */}
+        <div className="ld-skel ld-skel--title" />
+        <div className="ld-skel ld-skel--title ld-skel--title-short" />
+
+        {/* quick facts */}
+        <div className="ld-quickfacts">
+          <div className="ld-skel ld-skel--chip" />
+          <div className="ld-skel ld-skel--chip" />
+          <div className="ld-skel ld-skel--chip" />
+        </div>
+
+        {/* price row */}
+        <div className="ld-price-row">
+          <div className="ld-skel ld-skel--price" />
+          <div className="ld-skel ld-skel--type" />
+        </div>
+
+        {/* gallery — main image skeleton */}
+        <div className="ld-gallery">
+          <div className="ld-media">
+            <div className="ld-skel ld-skel--media" />
+          </div>
+
+          {/* thumbs */}
+          <div className="ld-thumbs">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className="ld-skel ld-skel--thumb" />
+            ))}
+          </div>
+
+          <div className="ld-skel ld-skel--caption" />
+        </div>
+
+        {/* description */}
+        <div className="ld-section">
+          <div className="ld-skel ld-skel--section-title" />
+          <div className="ld-skel ld-skel--line" />
+          <div className="ld-skel ld-skel--line" />
+          <div className="ld-skel ld-skel--line ld-skel--line-short" />
+        </div>
+
+        {/* specs */}
+        <div className="ld-section">
+          <div className="ld-skel ld-skel--section-title" />
+          <div className="ld-properties">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="ld-property">
+                <div className="ld-skel ld-skel--prop-name" />
+                <div className="ld-skel ld-skel--prop-value" />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* meta footer */}
+        <div className="ld-meta-footer">
+          <div className="ld-skel ld-skel--meta-date" />
+          <div className="ld-skel ld-skel--meta-status" />
+        </div>
+
+      </div>
+    </div>
+  );
+}
 
 function ListingDetail() {
   const navigate = useNavigate();
@@ -36,15 +112,9 @@ function ListingDetail() {
     );
   }
 
-  // ── Loading ────────────────────────────────────────────────
+  // ── Loading — skeleton ─────────────────────────────────────
   if (isLoading) {
-    return (
-      <div className="ld-page">
-        <div className="ld-state">
-          <Spinner />
-        </div>
-      </div>
-    );
+    return <ListingDetailSkeleton />;
   }
 
   // ── Error ──────────────────────────────────────────────────
