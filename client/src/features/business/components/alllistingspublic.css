@@ -233,6 +233,7 @@
     padding: 4px 0 16px;
   }
 }
+
 /* ── Pagination ─────────────────────────────────────────── */
 
 .alp-pagination {
@@ -280,17 +281,52 @@
     font-size: 1.3rem;
   }
 }
-/* ── Infinite scroll sentinel / loader / end ────────────── */
+
+/* ============================================================
+   INFINITE SCROLL — sentinel / loader / end
+   Theme-aware: dark mode = black loader strip + light spinner;
+   light mode = light strip + dark spinner (matches dashboard).
+   ============================================================ */
 
 .alp-sentinel {
-  height: 1px;
   width: 100%;
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* dark mode default; overridden below for light */
+  background: var(--dash-bg, #ffffff);
+  color: var(--dash-text, #0b0b0c);
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .alp-loader {
   display: flex;
+  align-items: center;
   justify-content: center;
+  width: 100%;
   padding: 24px 0;
+  /* Spinner's `auto` variant picks up these colors via
+     .dash-shell.is-dark / .is-light; these are the fallbacks
+     when rendered outside the shell. */
+  color: var(--dash-text, #0b0b0c);
+}
+
+/* Dark theme → black loading strip, spinner ring turns white
+   (the spinner's .yp-spinner-auto rules handle the ring color
+   when inside .dash-shell.is-dark; these ensure the strip and
+   fallback text match) */
+.dash-shell.is-dark .alp-sentinel,
+.dash-shell.is-dark .alp-loader {
+  background: #000000;
+  color: #f5f5f5;
+}
+
+/* Light theme → light loading strip, dark spinner */
+.dash-shell.is-light .alp-sentinel,
+.dash-shell.is-light .alp-loader {
+  background: var(--dash-bg, #ffffff);
+  color: var(--dash-text, #0b0b0c);
 }
 
 .alp-end {
@@ -299,4 +335,13 @@
   padding: 24px 0;
   font-size: 1.3rem;
   color: var(--dash-muted, #8e8e8e);
+}
+
+@media (max-width: 640px) {
+  .alp-sentinel {
+    min-height: 48px;
+  }
+  .alp-loader {
+    padding: 18px 0;
+  }
 }
