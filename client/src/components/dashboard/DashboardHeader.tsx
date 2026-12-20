@@ -17,6 +17,7 @@ const TITLES: Record<string, string> = {
   notifications: 'Notifications', businesses: 'My Businesses',
   new: 'Create Business', settings: 'Settings', security: 'Security',
   help: 'Help & Support', search: 'Search', discover: 'Discover',
+  listing: 'Discover', business: 'Discover',
 }
 
 /* Account menu — shown in the mobile 3-lines popover */
@@ -54,7 +55,7 @@ function DashboardHeader({ theme, onToggleTheme }: HeaderProps) {
     .replace('/account/individual', '')
     .split('/')
     .filter(Boolean)[0]
-  const title = segment ? TITLES[segment] ?? 'Dashboard' : 'Discover'
+  const title = segment ? TITLES[segment] ?? 'Discover' : 'Discover'
 
   const handleSignOut = () => {
     setMenuOpen(false)
