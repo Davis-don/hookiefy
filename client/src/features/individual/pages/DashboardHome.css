@@ -171,6 +171,7 @@
     border-right: 0;
   }
 }
+
 /* ============================================================
    SKELETON LOADING CARDS
    ============================================================ */
@@ -327,21 +328,19 @@
     height: 30px;
   }
 }
+
 /* ============================================================
    INFINITE SCROLL — sentinel + end-of-feed
-   ============================================================ */
+   ============================================================
+ * The sentinel is a zero-height anchor for the
+ * IntersectionObserver. When `isFetchingNextPage` is true,
+ * the sentinel's child `.feed-grid` renders 4 skeleton cards
+ * — same shape as the real cards — for a smooth, continuous
+ * loading flow (no spinner, no gap).
+ * ============================================================ */
 
 .feed-sentinel {
-  height: 80px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.feed-loader {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
 }
 
 .feed-end {
@@ -351,10 +350,4 @@
   color: var(--dash-muted, #6b6b72);
   border-top: 1px solid var(--dash-border, #e5e5e8);
   margin-top: 8px;
-}
-
-@media (max-width: 640px) {
-  .feed-sentinel {
-    height: 72px;
-  }
 }

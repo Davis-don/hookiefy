@@ -68,6 +68,14 @@ function HomefeedcardInner({
   const [expanded, setExpanded] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
+  // ── Image load state ─────────────────────────────────
+  // 'loading' → show skeleton
+  // 'loaded'  → show image
+  // 'error'   → show "No image" placeholder
+  const [imageState, setImageState] = useState<
+    "loading" | "loaded" | "error"
+  >(item.thumbnail ? "loading" : "error");
+
   const menuRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -252,7 +260,7 @@ function HomefeedcardInner({
         </div>
       </header>
 
-      {/* ── Media ───────────────────────────────────────── */}
+      {/* ── Media — with skeleton while loading ─────────── */}
       <div
         className="ig-card__media"
         onClick={handleListingClick}
@@ -262,15 +270,31 @@ function HomefeedcardInner({
           if (e.key === "Enter" || e.key === " ") handleListingClick();
         }}
       >
-        {item.thumbnail ? (
+        {/* Skeleton — visible while image loads */}
+        {imageState === "loading" && (
+          <div className="ig-card__image-skeleton" aria-hidden="true" />
+        )}
+
+        {/* Actual image — fades in when loaded */}
+        {item.thumbnail && imageState !== "error" && (
           <img
             src={item.thumbnail}
             alt={item.title}
             loading="lazy"
-            className="ig-card__image"
+            className={
+              "ig-card__image" +
+              (imageState === "loaded" ? " is-loaded" : "")
+            }
+            onLoad={() => setImageState("loaded")}
+            onError={() => setImageState("error")}
           />
-        ) : (
-          <div className="ig-card__placeholder">No image</div>
+        )}
+
+        {/* Error / no thumbnail placeholder */}
+        {imageState === "error" && (
+          <div className="ig-card__placeholder">
+            {item.thumbnail ? "Image failed to load" : "No image"}
+          </div>
         )}
 
         {item.image_count > 1 && (

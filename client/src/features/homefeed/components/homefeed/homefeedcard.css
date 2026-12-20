@@ -479,3 +479,51 @@
     padding: 9px 11px;
   }
 }
+
+/* ============================================================
+   IMAGE SKELETON + FADE-IN
+   ============================================================ */
+
+/* Skeleton — shown while the image is loading */
+.ig-card__image-skeleton {
+  position: absolute;
+  inset: 0;
+  background: var(--dash-search-bg, #f3f3f5);
+  overflow: hidden;
+  z-index: 1;
+}
+
+.ig-card__image-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--dash-rail-hover, rgba(255, 255, 255, 0.35)) 50%,
+    transparent 100%
+  );
+  transform: translateX(-100%);
+  animation: ig-card-img-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes ig-card-img-shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+/* Image — hidden until loaded, then fades in */
+.ig-card__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  position: relative;
+  z-index: 2;
+}
+
+.ig-card__image.is-loaded {
+  opacity: 1;
+}
