@@ -4,9 +4,7 @@ import { type ReactNode } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import {
   FiHome,
-  FiActivity,
   FiGrid,
-  FiBookmark,
   FiBell,
   FiUser,
   FiSettings,
@@ -30,9 +28,7 @@ const ACCOUNT_ICON_SIZE = 22
 
 const PRIMARY: NavItem[] = [
   { label: 'Discover',      to: '/account/individual',               icon: <FiHome size={ICON_SIZE} />,     end: true },
-  { label: 'Activity',      to: '/account/individual/activity',      icon: <FiActivity size={ICON_SIZE} /> },
   { label: 'Businesses',    to: '/account/individual/businesses',    icon: <FiGrid size={ICON_SIZE} /> },
-  { label: 'Saved',         to: '/account/individual/saved',         icon: <FiBookmark size={ICON_SIZE} /> },
   { label: 'Notifications', to: '/account/individual/notifications', icon: <FiBell size={ICON_SIZE} /> },
 ]
 
@@ -120,7 +116,7 @@ function DashboardSidebar() {
 
       {/* ════════ MOBILE BOTTOM BAR ════════ */}
       <nav className="dash-bottom-bar">
-        {PRIMARY.slice(0, 4).map((item) => (
+        {PRIMARY.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}

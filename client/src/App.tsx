@@ -23,14 +23,11 @@ import BusinessLayout from './layouts/BusinessLayout'
 // ── Individual dashboard pages ──────────────────────────
 import DashboardHome from './features/individual/pages/DashboardHome'
 import Profile from './features/individual/pages/Profile'
-import Activity from './features/individual/pages/Activity'
-import SavedItems from './features/individual/pages/SavedItems'
+
 import Notifications from './features/individual/pages/Notifications'
 import MyBusinesses from './features/individual/pages/MyBusinesses'
 import CreateBusiness from './features/individual/pages/CreateBusiness'
-import Settings from './features/individual/pages/Settings'
-import Security from './features/individual/pages/Security'
-import HelpSupport from './features/individual/pages/HelpSupport'
+
 import Search from './features/individual/pages/Search'
 
 // ── Detail pages (fixed routes, ID from store) ──────────
@@ -132,14 +129,9 @@ function App() {
           >
             <Route index element={<DashboardHome />} />
             <Route path="profile" element={<Profile />} />
-            <Route path="activity" element={<Activity />} />
-            <Route path="saved" element={<SavedItems />} />
             <Route path="notifications" element={<Notifications />} />
             <Route path="businesses" element={<MyBusinesses />} />
             <Route path="businesses/new" element={<CreateBusiness />} />
-            <Route path="settings" element={<Settings />} />
-            <Route path="security" element={<Security />} />
-            <Route path="help" element={<HelpSupport />} />
             <Route path="search" element={<Search />} />
 
             {/* Detail pages — fixed paths, no :id */}

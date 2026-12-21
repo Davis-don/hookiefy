@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import {
   FiSun, FiMoon, FiSearch, FiMenu,
-  FiUser, FiSettings, FiShield, FiHelpCircle, FiPower,
+  FiUser, FiPower,
 } from 'react-icons/fi'
 
 import ProfileAvatar from '../ProfileAvatar/ProfileAvatar'
@@ -13,19 +13,18 @@ type Theme = 'light' | 'dark'
 type HeaderProps = { theme: Theme; onToggleTheme: () => void }
 
 const TITLES: Record<string, string> = {
-  profile: 'My Profile', activity: 'My Activity', saved: 'Saved Items',
-  notifications: 'Notifications', businesses: 'My Businesses',
-  new: 'Create Business', settings: 'Settings', security: 'Security',
-  help: 'Help & Support', search: 'Search', discover: 'Discover',
-  listing: 'Discover', business: 'Discover',
+  profile: 'Profile',
+  notifications: 'Notifications',
+  create: 'Create',
+  businesses: 'My Businesses',
+  search: 'Search',
+  listing: 'Discover',
+  business: 'Discover',
 }
 
 /* Account menu — shown in the mobile 3-lines popover */
 const ACCOUNT = [
-  { label: 'My Profile',     to: '/account/individual/profile',  icon: <FiUser size={18} /> },
-  { label: 'Settings',       to: '/account/individual/settings', icon: <FiSettings size={18} /> },
-  { label: 'Security',       to: '/account/individual/security', icon: <FiShield size={18} /> },
-  { label: 'Help & Support', to: '/account/individual/help',     icon: <FiHelpCircle size={18} /> },
+  { label: 'Profile', to: '/account/individual/profile', icon: <FiUser size={18} /> },
 ]
 
 function DashboardHeader({ theme, onToggleTheme }: HeaderProps) {
@@ -88,7 +87,7 @@ function DashboardHeader({ theme, onToggleTheme }: HeaderProps) {
           {theme === 'light' ? <FiMoon size={20} /> : <FiSun size={20} />}
         </button>
 
-        {/* 3-lines menu — mobile only. Opens a small popover. */}
+        {/* 3-lines menu — mobile only */}
         <div className="dash-menu" ref={menuRef}>
           <button
             type="button"
@@ -132,8 +131,7 @@ function DashboardHeader({ theme, onToggleTheme }: HeaderProps) {
           )}
         </div>
 
-        {/* Avatar — desktop only (hidden via CSS on mobile).
-            Navigates straight to profile — no popover. */}
+        {/* Avatar — desktop only */}
         <ProfileAvatar
           size={44}
           className="dash-header-avatar"
