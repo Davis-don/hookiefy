@@ -1,4 +1,4 @@
-# search/views.py
+# search/views.py — full file, filter-free
 
 from rest_framework.decorators import (
     api_view,
@@ -16,27 +16,7 @@ from listings.models import Listing
 from .controllers.fuzzy import rank_by_fuzzy
 
 
-# ============================================================
-# SEARCH — GET /search/?q=<text>&limit=<n>
-#
-# Fuzzy ranking across Listings, Businesses, Categories.
-#
-# Strategy:
-#   1. Pull up to CANDIDATE_POOL rows per model (active only).
-#   2. Score every candidate with fuzzy_score(query, text).
-#   3. Keep the top `limit` per model — anything below
-#      FUZZY_THRESHOLD is dropped.
-#   4. Flatten into one result list, grouped by type.
-#
-# No DB substring pre-filter → typos like "jva", "cwo", "toyta"
-# are scored and can match "java", "cow", "toyota".
-# ============================================================
-
-# How many DB rows to pull before ranking in Python.
-# Bigger pool = better recall at the cost of more Python work.
 CANDIDATE_POOL = 200
-
-# Minimum fuzzy_score for a candidate to survive.
 FUZZY_THRESHOLD = 0.20
 
 
@@ -62,7 +42,7 @@ def search(request):
 
     limit = _limit_from(request)
 
-    # ── 1. Listings — all active, fuzzy ranks ───────────────
+    # ── 1. Listings ─────────────────────────────────────────
     listing_candidates = list(
         Listing.objects
         .filter(status="active")
@@ -78,7 +58,7 @@ def search(request):
         limit=limit,
     )
 
-    # ── 2. Businesses — all active ──────────────────────────
+    # ── 2. Businesses ───────────────────────────────────────
     business_candidates = list(
         Businesses.objects
         .filter(status="active")
@@ -94,7 +74,7 @@ def search(request):
         limit=limit,
     )
 
-    # ── 3. Categories — all active ──────────────────────────
+    # ── 3. Categories ───────────────────────────────────────
     category_candidates = list(
         Category.objects
         .filter(is_active=True)

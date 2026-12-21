@@ -3,10 +3,7 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 
-import {
-  searchApi,
-  type SearchResponse,
-} from "../api/search";
+import { searchApi, type SearchResponse } from "../api/search";
 
 // ════════════════════════════════════════════════════════
 // DEBOUNCE HELPER
@@ -25,9 +22,6 @@ function useDebounced<T>(value: T, delay = 300): T {
 
 // ════════════════════════════════════════════════════════
 // QUERY — auto-search as the user types (debounced)
-//
-// Caches each debounced query under ["search", q].
-// Fire-and-forget: no manual call, just pass the live input value.
 // ════════════════════════════════════════════════════════
 
 export function useSearch(rawQuery: string, delay = 300) {
@@ -44,11 +38,7 @@ export function useSearch(rawQuery: string, delay = 300) {
 }
 
 // ════════════════════════════════════════════════════════
-// MUTATION — manual search (Enter key / button click)
-//
-// Call `mutate(q)` whenever the user submits. Results are on
-// `mutation.data`, in-flight state on `mutation.isPending`.
-// No cache — every submit fires a fresh request.
+// MUTATION — manual search (Enter key / submit button)
 // ════════════════════════════════════════════════════════
 
 export type SearchMutationVars = {

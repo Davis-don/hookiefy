@@ -15,7 +15,6 @@ export type SearchResult = {
   title: string;
   subtitle: string;
   url: string;
-  /** Optional — backend may add later, card will use as avatar when present. */
   image_url?: string | null;
 };
 
@@ -58,10 +57,13 @@ async function handleJson<T>(res: Response): Promise<T> {
 }
 
 // ════════════════════════════════════════════════════════
-// ENDPOINT (available if you later switch to a hook)
+// ENDPOINT
 // ════════════════════════════════════════════════════════
 
-export async function searchApi(q: string, limit?: number): Promise<SearchResponse> {
+export async function searchApi(
+  q: string,
+  limit?: number,
+): Promise<SearchResponse> {
   const params = new URLSearchParams();
   params.append("q", q);
   if (limit !== undefined) params.append("limit", String(limit));

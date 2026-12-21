@@ -21,8 +21,7 @@ function Search() {
     inputRef.current?.focus()
   }, [])
 
-  // ── Debounced live search — fires as the user types ──────
-  // Cancels any pending request when the query changes again.
+  // Debounced live search — fires as the user types
   useEffect(() => {
     const q = query.trim()
 
@@ -69,7 +68,7 @@ function Search() {
     }
   }, [query])
 
-  // Enter still runs an immediate search (skips the debounce wait)
+  // Enter → immediate search (skips debounce)
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     const q = query.trim()
