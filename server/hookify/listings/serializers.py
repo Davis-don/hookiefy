@@ -2,8 +2,32 @@
 
 from rest_framework import serializers
 
+from categories.models import Category, Subcategory
+
 from .models import Listing, ListingImage, ListingProperty
 
+
+# ============================================================
+# NESTED — CATEGORY + SUBCATEGORY (read-only)
+# ============================================================
+
+class ListingCategorySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Category
+        fields = ("id", "name", "slug")
+        read_only_fields = fields
+
+
+class ListingSubcategorySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Subcategory
+        fields = ("id", "category", "name", "slug")
+        read_only_fields = fields
+
+
+# ============================================================
+# IMAGE / PROPERTY
+# ============================================================
 
 class ListingImageSerializer(serializers.ModelSerializer):
     class Meta:
@@ -19,11 +43,17 @@ class ListingPropertySerializer(serializers.ModelSerializer):
         read_only_fields = ("id",)
 
 
+# ============================================================
+# LISTING — READ (owner/auth)
+# ============================================================
+
 class ListingSerializer(serializers.ModelSerializer):
     images = ListingImageSerializer(many=True, read_only=True)
     properties = ListingPropertySerializer(many=True, read_only=True)
     price_display = serializers.CharField(read_only=True)
     business_name = serializers.CharField(source="business.name", read_only=True)
+    category = ListingCategorySerializer(read_only=True)
+    subcategory = ListingSubcategorySerializer(read_only=True)
 
     class Meta:
         model = Listing
@@ -31,6 +61,8 @@ class ListingSerializer(serializers.ModelSerializer):
             "id",
             "business",
             "business_name",
+            "category",
+            "subcategory",
             "title",
             "description",
             "listing_type",
@@ -46,15 +78,31 @@ class ListingSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+# ============================================================
+# LISTING — WRITE (create / update)
+# ============================================================
+
 class ListingWriteSerializer(serializers.ModelSerializer):
     """
     Create / update serializer.
-    `business` is not writable — the view sets it from the URL.
+
+    `business` is not writable — the view sets it.
+    `category` is not writable — inherited from `business.category`.
+    `subcategory_id` is optional; if provided it must belong to the
+    listing's category (i.e. the business's category).
 
     `properties` accepts an arbitrary-length list of {name, value}
     objects. On write it REPLACES all existing properties for the
     listing (full-replace semantics).
     """
+
+    subcategory_id = serializers.PrimaryKeyRelatedField(
+        queryset=Subcategory.objects.filter(is_active=True),
+        source="subcategory",
+        write_only=True,
+        required=False,
+        allow_null=True,
+    )
 
     properties = ListingPropertySerializer(many=True, required=False)
 
@@ -63,6 +111,7 @@ class ListingWriteSerializer(serializers.ModelSerializer):
         fields = (
             "title",
             "description",
+            "subcategory_id",
             "listing_type",
             "price",
             "currency",
@@ -101,6 +150,26 @@ class ListingWriteSerializer(serializers.ModelSerializer):
             cleaned.append({"name": name or None, "value": val or None})
         return cleaned
 
+    def validate(self, attrs):
+        # Subcategory must belong to the business's category.
+        # `business` is injected into the serializer by the view
+        # (either via `context["business"]` or directly on the
+        # instance during update).
+        business = self.context.get("business")
+        if business is None and self.instance is not None:
+            business = self.instance.business
+
+        sub = attrs.get("subcategory")
+        if sub is not None and business is not None:
+            if sub.category_id != business.category_id:
+                raise serializers.ValidationError({
+                    "subcategory_id": (
+                        "Subcategory must belong to the business's category."
+                    )
+                })
+
+        return attrs
+
     def _sync_properties(self, listing, properties_data):
         listing.properties.all().delete()
         ListingProperty.objects.bulk_create(
@@ -117,20 +186,37 @@ class ListingWriteSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         properties_data = validated_data.pop("properties", [])
-        listing = super().create(validated_data)
+
+        # `category` is inherited from the business, never sent by client.
+        business = self.context["business"]
+        validated_data["business"] = business
+        validated_data["category"] = business.category
+
+        listing = Listing.objects.create(**validated_data)
+
         if properties_data:
             self._sync_properties(listing, properties_data)
+
         return listing
 
     def update(self, instance, validated_data):
         has_properties = "properties" in validated_data
         properties_data = validated_data.pop("properties", None)
 
+        # Keep `category` locked to business.category — client can't move it.
+        validated_data["category"] = instance.business.category
+
         listing = super().update(instance, validated_data)
+
         if has_properties:
             self._sync_properties(listing, properties_data or [])
+
         return listing
 
+
+# ============================================================
+# IMAGE UPLOAD
+# ============================================================
 
 class ListingImageUploadSerializer(serializers.Serializer):
     """
@@ -183,6 +269,8 @@ class PublicListingSerializer(serializers.ModelSerializer):
     )
     images = PublicListingImageSerializer(many=True, read_only=True)
     properties = PublicListingPropertySerializer(many=True, read_only=True)
+    category = ListingCategorySerializer(read_only=True)
+    subcategory = ListingSubcategorySerializer(read_only=True)
 
     class Meta:
         model = Listing
@@ -190,6 +278,8 @@ class PublicListingSerializer(serializers.ModelSerializer):
             "id",
             "business",
             "business_name",
+            "category",
+            "subcategory",
             "title",
             "description",
             "listing_type",

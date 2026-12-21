@@ -8,46 +8,22 @@ from account.controllers.cloudinary_utils import (
     upload_image_to_cloudinary,
 )
 
-from .models import BusinessCategory, Businesses
+from categories.models import Category
+
+from .models import Businesses
 
 
 # ============================================================
-# CATEGORY SERIALIZERS
+# CATEGORY — nested inside BusinessSerializer
 # ============================================================
 
-class BusinessCategorySerializer(serializers.ModelSerializer):
-    businesses_count = serializers.IntegerField(read_only=True)
+class BusinessCategoryInlineSerializer(serializers.ModelSerializer):
+    """Read-only category summary embedded in business responses."""
 
     class Meta:
-        model = BusinessCategory
-        fields = (
-            "id", "name", "slug", "description",
-            "is_active", "businesses_count", "created_at",
-        )
-        read_only_fields = ("id", "created_at")
-
-
-class BusinessCategoryWriteSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = BusinessCategory
+        model = Category
         fields = ("id", "name", "slug", "description", "is_active")
-        read_only_fields = ("id",)
-
-    def validate_name(self, value):
-        qs = BusinessCategory.objects.filter(name__iexact=value)
-        if self.instance:
-            qs = qs.exclude(pk=self.instance.pk)
-        if qs.exists():
-            raise serializers.ValidationError("Category name already exists.")
-        return value
-
-    def validate_slug(self, value):
-        qs = BusinessCategory.objects.filter(slug=value)
-        if self.instance:
-            qs = qs.exclude(pk=self.instance.pk)
-        if qs.exists():
-            raise serializers.ValidationError("Category slug already exists.")
-        return value
+        read_only_fields = fields
 
 
 # ============================================================
@@ -55,12 +31,13 @@ class BusinessCategoryWriteSerializer(serializers.ModelSerializer):
 # ============================================================
 
 class BusinessSerializer(serializers.ModelSerializer):
-    category = BusinessCategorySerializer(read_only=True)
+    category = BusinessCategoryInlineSerializer(read_only=True)
 
     class Meta:
         model = Businesses
         fields = (
-            "id", "owner", "name", "description", "category",
+            "id", "owner", "name", "description",
+            "category",
             "location", "address", "phone_number", "email", "website",
             "logo_url",
             "verification_status", "status",
@@ -76,10 +53,11 @@ class BusinessSerializer(serializers.ModelSerializer):
 
 class BusinessCreateSerializer(serializers.ModelSerializer):
     category = serializers.PrimaryKeyRelatedField(
-        queryset=BusinessCategory.objects.all(),
+        queryset=Category.objects.filter(is_active=True),
         error_messages={
             "does_not_exist": "Category not found.",
             "incorrect_type": "Category must be a valid UUID.",
+            "required": "Category is required.",
         },
     )
     logo = serializers.ImageField(write_only=True, required=False)
@@ -87,7 +65,8 @@ class BusinessCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Businesses
         fields = (
-            "name", "description", "category",
+            "name", "description",
+            "category",
             "location", "address", "phone_number", "email", "website",
             "logo",
         )
@@ -132,7 +111,7 @@ class BusinessCreateSerializer(serializers.ModelSerializer):
 
 class BusinessUpdateSerializer(serializers.ModelSerializer):
     category = serializers.PrimaryKeyRelatedField(
-        queryset=BusinessCategory.objects.all(),
+        queryset=Category.objects.filter(is_active=True),
         required=False,
     )
     logo = serializers.ImageField(write_only=True, required=False)
@@ -140,7 +119,8 @@ class BusinessUpdateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Businesses
         fields = (
-            "name", "description", "category",
+            "name", "description",
+            "category",
             "location", "address", "phone_number", "email", "website",
             "logo",
         )
@@ -205,15 +185,8 @@ class BusinessDetailSerializer(BusinessSerializer):
 # PUBLIC — BUSINESS DETAIL (no auth)
 # ============================================================
 
-class PublicBusinessCategorySerializer(serializers.ModelSerializer):
-    class Meta:
-        model = BusinessCategory
-        fields = ("id", "name", "slug")
-        read_only_fields = fields
-
-
 class PublicBusinessSerializer(serializers.ModelSerializer):
-    category = PublicBusinessCategorySerializer(read_only=True)
+    category = BusinessCategoryInlineSerializer(read_only=True)
 
     class Meta:
         model = Businesses

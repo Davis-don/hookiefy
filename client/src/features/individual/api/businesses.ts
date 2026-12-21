@@ -9,19 +9,39 @@ import { useAuthStore } from "../../../store/authStore";
 // Types — mirror the Django serializers
 // ════════════════════════════════════════════════════════
 
+/** What `Business.category` carries (nested inside a business row). */
 export type BusinessCategory = {
   id: string;
   name: string;
   slug: string;
   description: string | null;
   is_active: boolean;
-  businesses_count?: number;
-  created_at: string;
+};
+
+/** What `/categories/all/` returns — the full tree node. */
+export type CategoryFull = BusinessCategory & {
+  subcategories: Subcategory[];
+  subcategories_count: number;
+};
+
+export type Subcategory = {
+  id: string;
+  category: string;
+  name: string;
+  slug: string;
+  description: string;
+  is_active: boolean;
 };
 
 export type CategoryListResponse = {
   count: number;
-  results: BusinessCategory[];
+  results: CategoryFull[];
+};
+
+export type SubcategoryListResponse = {
+  count: number;
+  category: { id: string; name: string; slug: string };
+  results: Subcategory[];
 };
 
 export type Business = {
@@ -62,6 +82,18 @@ export type CreateBusinessPayload = {
   name: string;
   description?: string;
   category: string;              // category UUID
+  location?: string;
+  address?: string;
+  phone_number?: string;
+  email?: string;
+  website?: string;
+  logo?: File | null;
+};
+
+export type UpdateBusinessPayload = {
+  name?: string;
+  description?: string;
+  category?: string;             // category UUID  (NOT category_id)
   location?: string;
   address?: string;
   phone_number?: string;
@@ -125,19 +157,6 @@ export class ApiError extends Error {
   }
 }
 
-/**
- * Flatten DRF error payloads into a predictable shape.
- *
- * Handles:
- *  - { detail: "..." }
- *  - { message: "..." }
- *  - { code: "...", message: "..." }
- *  - { field: ["err1", "err2"] }
- *  - { field: "err" }
- *  - { non_field_errors: ["..."] }
- *  - { field: { nested: ["..."] } }     (nested serializers)
- *  - ["err1", "err2"]                    (top-level list)
- */
 export function extractErrorMessages(data: unknown): {
   messages: string[];
   fieldErrors: Record<string, string[]>;
@@ -158,7 +177,6 @@ export function extractErrorMessages(data: unknown): {
       if (list.length) {
         fieldErrors[key] = list;
         if (key !== "non_field_errors") {
-          // Prefix with a friendly label unless it's a "detail"/"message"
           const label = key.replace(/_/g, " ");
           list.forEach((m) => push(`${label}: ${m}`));
         } else {
@@ -169,7 +187,6 @@ export function extractErrorMessages(data: unknown): {
     }
 
     if (typeof value === "object") {
-      // Nested serializer errors
       for (const [childKey, childVal] of Object.entries(
         value as Record<string, unknown>,
       )) {
@@ -217,7 +234,6 @@ async function handleJson<T>(res: Response): Promise<T> {
     try {
       json = JSON.parse(text);
     } catch {
-      // Non-JSON body — could be an HTML error page or a bare string.
       if (!res.ok) {
         throw new ApiError(res.status, {
           message: `Server returned non-JSON (${res.status}).`,
@@ -233,9 +249,6 @@ async function handleJson<T>(res: Response): Promise<T> {
 
 // ════════════════════════════════════════════════════════
 // Client-side pre-flight checks
-//
-// Fail fast with the same ApiError shape the server uses,
-// so the UI only needs to catch ApiError once.
 // ════════════════════════════════════════════════════════
 
 function preflightLogo(logo?: File | null) {
@@ -287,21 +300,47 @@ function preflightBusiness(payload: CreateBusinessPayload) {
 }
 
 // ════════════════════════════════════════════════════════
-// Endpoints
-//
-// NOTE: urls.py mounts businesses.urls under "businesses/",
-// so the real paths are /businesses/categories/, etc.
+// Categories — public, from the `categories` app
 // ════════════════════════════════════════════════════════
 
-export async function fetchCategories(): Promise<BusinessCategory[]> {
-  const res = await fetch(`${API_BASE}/businesses/categories/`, {
+/**
+ * GET /categories/all/
+ * Public — no auth required.
+ * Returns the full category tree (subcategories nested).
+ */
+export async function fetchCategories(): Promise<CategoryFull[]> {
+  const res = await fetch(`${API_BASE}/categories/all/`, {
     method: "GET",
-    headers: authHeaders(),
+    headers: { Accept: "application/json" },
     cache: "no-store",
   });
   const data = await handleJson<CategoryListResponse>(res);
   return data.results ?? [];
 }
+
+/**
+ * GET /categories/<category_id>/subcategories/
+ * Public — no auth required.
+ * Useful if you want to refresh one category's subcategories in isolation.
+ */
+export async function fetchSubcategories(
+  categoryId: string,
+): Promise<Subcategory[]> {
+  const res = await fetch(
+    `${API_BASE}/categories/${categoryId}/subcategories/`,
+    {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      cache: "no-store",
+    },
+  );
+  const data = await handleJson<SubcategoryListResponse>(res);
+  return data.results ?? [];
+}
+
+// ════════════════════════════════════════════════════════
+// Business usage
+// ════════════════════════════════════════════════════════
 
 export async function fetchBusinessUsage(): Promise<BusinessUsage> {
   const res = await fetch(`${API_BASE}/businesses/businesses/usage/`, {
@@ -312,10 +351,13 @@ export async function fetchBusinessUsage(): Promise<BusinessUsage> {
   return handleJson<BusinessUsage>(res);
 }
 
+// ════════════════════════════════════════════════════════
+// Businesses — create / read / update / delete
+// ════════════════════════════════════════════════════════
+
 export async function createBusiness(
   payload: CreateBusinessPayload,
 ): Promise<CreateBusinessResponse> {
-  // ── Client-side guards (same ApiError shape as server) ──
   preflightBusiness(payload);
   preflightLogo(payload.logo);
 
@@ -348,12 +390,6 @@ export async function createBusiness(
   return handleJson<CreateBusinessResponse>(res);
 }
 
-// ────────────────────────────────────────────────────────
-// My businesses
-// GET /businesses/businesses/mine/
-// Response: { count, results: Business[] }  or  Business[]
-// ────────────────────────────────────────────────────────
-
 type MyBusinessesResponse =
   | { count: number; results: Business[] }
   | Business[];
@@ -366,13 +402,9 @@ export async function fetchMyBusinesses(): Promise<Business[]> {
   });
 
   const data = await handleJson<MyBusinessesResponse>(res);
-
-  // The view returns `{ count, results }`. Handle the raw array
-  // shape too in case the backend ever simplifies it.
   if (Array.isArray(data)) return data;
   return data.results ?? [];
 }
-// src/api/businesses.ts — add after createBusiness
 
 export async function deleteBusiness(id: string): Promise<void> {
   const res = await fetch(`${API_BASE}/businesses/businesses/${id}/delete/`, {
@@ -381,7 +413,6 @@ export async function deleteBusiness(id: string): Promise<void> {
     cache: "no-store",
   });
 
-  // DELETE endpoints often return 204 with no body.
   if (res.status === 204 || res.status === 200) return;
 
   let json: unknown = null;
@@ -395,9 +426,6 @@ export async function deleteBusiness(id: string): Promise<void> {
   }
   if (!res.ok) throw new ApiError(res.status, json);
 }
-// ────────────────────────────────────────────────────────
-// Single business — GET /businesses/businesses/:id/
-// ────────────────────────────────────────────────────────
 
 export async function fetchBusiness(id: string): Promise<Business> {
   const res = await fetch(`${API_BASE}/businesses/businesses/${id}/`, {
@@ -408,28 +436,10 @@ export async function fetchBusiness(id: string): Promise<Business> {
   return handleJson<Business>(res);
 }
 
-// ────────────────────────────────────────────────────────
-// Update business — PATCH /businesses/businesses/:id/update/
-// Accepts multipart so we can send BOTH fields and a logo File.
-// ────────────────────────────────────────────────────────
-
-export type UpdateBusinessPayload = {
-  name?: string;
-  description?: string;
-  category?: string;          // category UUID  (NOT category_id)
-  location?: string;
-  address?: string;
-  phone_number?: string;
-  email?: string;
-  website?: string;
-  logo?: File | null;         // new logo image
-};
-
 export async function updateBusiness(
   id: string,
   payload: UpdateBusinessPayload,
 ): Promise<{ message: string; business: Business }> {
-  // Only send fields that were actually provided (PATCH semantics).
   const fd = new FormData();
 
   const push = (key: string, value: string | undefined) => {

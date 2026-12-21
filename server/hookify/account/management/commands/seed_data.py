@@ -8,16 +8,17 @@ import cloudinary.api
 
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management.base import BaseCommand, CommandError
-from django.db.models import Count
 from django.utils import timezone
 
 from account.models import Accounts, UserProfile
-from businesses.models import BusinessCategory, Businesses
-from listings.models import Listing, ListingImage, ListingProperty
 from account.controllers.cloudinary_utils import (
     ImageValidationError,
     upload_image_to_cloudinary,
 )
+
+from businesses.models import Businesses
+from categories.models import Category, Subcategory
+from listings.models import Listing, ListingImage, ListingProperty
 
 
 # ============================================================
@@ -31,23 +32,8 @@ IMAGE_EXTENSIONS = (".jpg", ".jpeg", ".png", ".webp")
 
 
 # ============================================================
-# STATIC POOLS
+# STATIC POOLS (people + brand words)
 # ============================================================
-
-CATEGORIES = [
-    ("Automotive", "automotive", "Cars, bikes, and auto services"),
-    ("Real Estate", "real-estate", "Property for sale and rent"),
-    ("Electronics", "electronics", "Phones, laptops, gadgets"),
-    ("Fashion & Beauty", "fashion-beauty", "Clothing, shoes, beauty"),
-    ("Food & Beverage", "food-beverage", "Restaurants, catering, food"),
-    ("Services", "services", "Professional and home services"),
-    ("Home & Garden", "home-garden", "Furniture, decor, gardening"),
-    ("Jobs", "jobs", "Employment opportunities"),
-    ("Sports & Fitness", "sports-fitness", "Gym equipment and sports gear"),
-    ("Books & Stationery", "books-stationery", "Books, pens, office supplies"),
-    ("Health & Wellness", "health-wellness", "Supplements, therapy, wellness"),
-    ("Travel & Tourism", "travel-tourism", "Tours, hotels, travel services"),
-]
 
 FIRST_NAMES = [
     "John", "Mary", "Peter", "Grace", "David", "Sarah", "James", "Lucy",
@@ -86,8 +72,16 @@ CITIES = [
     "Thika", "Nyeri", "Machakos", "Meru", "Kakamega",
 ]
 
+
+# ============================================================
+# LISTING TEMPLATES — keyed by CATEGORY SLUG
+#
+# Only used if a matching category exists in the DB. If a business's
+# category slug isn't in here, a generic template is used instead.
+# ============================================================
+
 LISTING_TEMPLATES = {
-    "automotive": [
+    "automotive-transport": [
         {"title": "Toyota Axio", "type": "product",
          "price_range": (1200000, 1800000),
          "properties": [("Mileage", "109,000 km"), ("Engine", "1500cc"),
@@ -98,11 +92,6 @@ LISTING_TEMPLATES = {
          "properties": [("Mileage", "85,000 km"), ("Engine", "1800cc"),
                         ("Fuel", "Petrol"), ("Transmission", "Auto"),
                         ("Condition", "Foreign Used")]},
-        {"title": "Nissan Note", "type": "product",
-         "price_range": (800000, 1200000),
-         "properties": [("Mileage", "95,000 km"), ("Engine", "1200cc"),
-                        ("Fuel", "Petrol"), ("Transmission", "Auto"),
-                        ("Condition", "Kenyan Used")]},
         {"title": "Full Car Service", "type": "service",
          "price_range": (5000, 15000),
          "properties": [("Duration", "3-4 hours"),
@@ -114,7 +103,7 @@ LISTING_TEMPLATES = {
                         ("Coverage", "All 4 tires"),
                         ("Warranty", "6 months")]},
     ],
-    "real-estate": [
+    "real-estate-property": [
         {"title": "3 Bedroom Apartment", "type": "property",
          "price_range": (6000000, 12000000),
          "properties": [("Bedrooms", "3"), ("Bathrooms", "2"),
@@ -129,7 +118,7 @@ LISTING_TEMPLATES = {
          "properties": [("Area", "5 acres"), ("Title", "Freehold"),
                         ("Soil", "Red volcanic")]},
     ],
-    "electronics": [
+    "technology-digital": [
         {"title": "Samsung Galaxy A15", "type": "product",
          "price_range": (15000, 25000),
          "properties": [("Storage", "128GB"), ("RAM", "6GB"),
@@ -144,7 +133,7 @@ LISTING_TEMPLATES = {
          "properties": [("RAM", "8GB"), ("Storage", "512GB SSD"),
                         ("Processor", "Intel i5"), ("Screen", "15.6 inch")]},
     ],
-    "fashion-beauty": [
+    "fashion-tailoring": [
         {"title": "Ankara Print Dress", "type": "product",
          "price_range": (2500, 5500),
          "properties": [("Size", "M"), ("Color", "Multi"),
@@ -153,6 +142,8 @@ LISTING_TEMPLATES = {
          "price_range": (3000, 8000),
          "properties": [("Color", "Brown"), ("Material", "Leather"),
                         ("Condition", "New")]},
+    ],
+    "beauty-personal-care": [
         {"title": "Hair Styling", "type": "service",
          "price_range": (1000, 4000),
          "properties": [("Duration", "1-2 hours"),
@@ -169,46 +160,35 @@ LISTING_TEMPLATES = {
                         ("Delivery", "Available"),
                         ("Cuisine", "Kenyan")]},
     ],
-    "services": [
+    "professional-services": [
         {"title": "Photography Session", "type": "service",
          "price_range": (5000, 15000),
          "properties": [("Duration", "2 hours"), ("Photos", "50 edited"),
                         ("Deliverable", "High-res digital")]},
-        {"title": "Plumbing Repair", "type": "service",
-         "price_range": (2000, 8000),
-         "properties": [("Coverage", "Nairobi"),
-                        ("Availability", "Weekdays & weekends"),
-                        ("Warranty", "30 days")]},
         {"title": "Website Development", "type": "service",
          "price_range": (30000, 150000),
          "properties": [("Deliverable", "Responsive website"),
                         ("Stack", "React, Django"),
                         ("Duration", "2-4 weeks")]},
     ],
-    "home-garden": [
-        {"title": "Garden Design", "type": "service",
-         "price_range": (15000, 80000),
-         "properties": [("Includes", "Design, plants, labour"),
-                        ("Duration", "1-2 weeks"),
-                        ("Warranty", "6 months")]},
+    "home-services-repairs": [
+        {"title": "Plumbing Repair", "type": "service",
+         "price_range": (2000, 8000),
+         "properties": [("Coverage", "Nairobi"),
+                        ("Availability", "Weekdays & weekends"),
+                        ("Warranty", "30 days")]},
+    ],
+    "arts-crafts-design": [
         {"title": "Wooden Dining Table", "type": "product",
          "price_range": (25000, 60000),
          "properties": [("Material", "Mahogany"), ("Seats", "6"),
                         ("Condition", "New")]},
+        {"title": "Handmade Beaded Necklace", "type": "product",
+         "price_range": (1500, 6000),
+         "properties": [("Material", "Beads & Leather"),
+                        ("Condition", "New")]},
     ],
-    "jobs": [
-        {"title": "Sales Representative", "type": "job",
-         "price_range": (30000, 50000),
-         "properties": [("Employment", "Full-time"),
-                        ("Location", "Nairobi"),
-                        ("Experience", "1-2 years")]},
-        {"title": "Software Engineer", "type": "job",
-         "price_range": (100000, 250000),
-         "properties": [("Employment", "Full-time"),
-                        ("Location", "Remote"),
-                        ("Experience", "3+ years")]},
-    ],
-    "sports-fitness": [
+    "sports-fitness-recreation": [
         {"title": "Yoga Classes", "type": "service",
          "price_range": (1000, 5000),
          "properties": [("Duration", "1 hour"),
@@ -219,17 +199,18 @@ LISTING_TEMPLATES = {
          "properties": [("Brand", "Merax"), ("Max speed", "12 km/h"),
                         ("Condition", "New")]},
     ],
-    "books-stationery": [
-        {"title": "Fountain Pen Set", "type": "product",
-         "price_range": (500, 2500),
-         "properties": [("Material", "Metal"), ("Ink", "Black"),
-                        ("Condition", "New")]},
+    "education-training": [
         {"title": "Programming Books Bundle", "type": "product",
          "price_range": (1500, 5000),
          "properties": [("Books", "5"), ("Topics", "Python, JS, SQL"),
                         ("Condition", "Used")]},
+        {"title": "Private Tutoring", "type": "service",
+         "price_range": (1500, 6000),
+         "properties": [("Duration", "1 hour"),
+                        ("Subjects", "Math, Science"),
+                        ("Level", "High School")]},
     ],
-    "health-wellness": [
+    "health-medical": [
         {"title": "Vitamin D Supplements", "type": "product",
          "price_range": (800, 3000),
          "properties": [("Brand", "Nature's Way"), ("Count", "100 tablets"),
@@ -240,7 +221,7 @@ LISTING_TEMPLATES = {
                         ("Type", "Deep tissue"),
                         ("Location", "Nairobi")]},
     ],
-    "travel-tourism": [
+    "hospitality-tourism": [
         {"title": "Maasai Mara Safari", "type": "service",
          "price_range": (30000, 80000),
          "properties": [("Duration", "3 days"),
@@ -252,6 +233,18 @@ LISTING_TEMPLATES = {
                         ("Includes", "Flight, hotel, meals"),
                         ("Season", "Year-round")]},
     ],
+}
+
+
+# ============================================================
+# DEFAULT FALLBACK TEMPLATE
+# ============================================================
+
+FALLBACK_TEMPLATE = {
+    "title": "Quality Item",
+    "type": "other",
+    "price_range": (1000, 10000),
+    "properties": [("Condition", "New")],
 }
 
 
@@ -278,7 +271,6 @@ def ensure_image_pool(self):
         )
 
     self.stdout.write(f"Found {len(files)} image files in {IMAGE_FOLDER}")
-
     self.stdout.write(
         f"Checking Cloudinary for existing assets in '{CLOUDINARY_FOLDER}'..."
     )
@@ -384,6 +376,89 @@ def ensure_image_pool(self):
 
 
 # ============================================================
+# HELPERS
+# ============================================================
+
+def _pick_template(category_slug: str | None):
+    if category_slug and category_slug in LISTING_TEMPLATES:
+        return random.choice(LISTING_TEMPLATES[category_slug])
+    return FALLBACK_TEMPLATE
+
+
+def _pick_subcategory(category):
+    """Pick a random active subcategory for `category`, or None."""
+    if category is None:
+        return None
+    subs = list(category.subcategories.filter(is_active=True))
+    if not subs:
+        return None
+    return random.choice(subs)
+
+
+def _create_listing(idx, offset, business, image_pool):
+    """
+    Create a single Listing for `business` with properties + images.
+    Returns (listing, prop_count, image_count).
+    """
+    category = business.category
+    cat_slug = category.slug if category else None
+
+    template = _pick_template(cat_slug)
+    title = f"{template['title']} #{offset + idx + 1}"
+    price = random.randint(*template["price_range"])
+    days_ago = random.randint(0, 90)
+
+    subcategory = _pick_subcategory(category)
+
+    listing = Listing.objects.create(
+        business=business,
+        category=category,
+        subcategory=subcategory,
+        title=title,
+        description=(
+            f"{title} available at {business.name}. "
+            f"Great condition and ready for immediate pickup. "
+            f"Contact us for more details or to arrange a viewing."
+        ),
+        listing_type=template["type"],
+        price=price,
+        currency="KES",
+        status=random.choices(
+            ["active", "active", "active", "paused"],
+            weights=[8, 2, 1, 0.5],
+        )[0],
+    )
+
+    Listing.objects.filter(id=listing.id).update(
+        created_at=timezone.now() - timedelta(days=days_ago),
+    )
+
+    prop_count = 0
+    for position, (name, value) in enumerate(template["properties"]):
+        ListingProperty.objects.create(
+            listing=listing,
+            name=name,
+            value=value,
+            position=position,
+        )
+        prop_count += 1
+
+    img_count = 0
+    num_images = random.randint(1, 3)
+    chosen = random.sample(image_pool, min(num_images, len(image_pool)))
+    for img_idx, img in enumerate(chosen):
+        row_public_id = f"{img['public_id']}__{listing.id.hex[:8]}_{img_idx}"
+        ListingImage.objects.create(
+            listing=listing,
+            image_url=img["url"],
+            public_id=row_public_id,
+        )
+        img_count += 1
+
+    return listing, prop_count, img_count
+
+
+# ============================================================
 # COMMAND
 # ============================================================
 
@@ -399,8 +474,7 @@ class Command(BaseCommand):
         parser.add_argument(
             "--add-listings", type=int, default=0,
             help="Add N new listings using existing businesses. "
-                 "Skips users/businesses/reset. Use this to grow "
-                 "the listing count without touching other data.",
+                 "Skips users/businesses/reset.",
         )
 
     def handle(self, *args, **options):
@@ -423,33 +497,27 @@ class Command(BaseCommand):
             businesses_deleted, _ = Businesses.objects.filter(
                 name__startswith="Seed "
             ).delete()
-            unused_category_ids = (
-                BusinessCategory.objects
-                .annotate(businesses_count=Count("businesses"))
-                .filter(businesses_count=0)
-                .values_list("id", flat=True)
-            )
-            BusinessCategory.objects.filter(id__in=unused_category_ids).delete()
             self.stdout.write(
                 f"  OK {users_deleted} users, {businesses_deleted} businesses deleted"
             )
 
-        # -- 1. CATEGORIES --
-        self.stdout.write("Creating categories...")
-        category_map = {}
-        for name, slug, description in CATEGORIES:
-            cat = BusinessCategory.objects.filter(name=name).first()
-            if cat is None:
-                cat = BusinessCategory.objects.filter(slug=slug).first()
-            if cat is None:
-                cat = BusinessCategory.objects.create(
-                    name=name,
-                    slug=slug,
-                    description=description,
-                    is_active=True,
-                )
-            category_map[slug] = cat
-        self.stdout.write(f"  OK {len(category_map)} categories")
+        # -- 1. CATEGORIES (from the categories app) --
+        self.stdout.write("Loading categories from the categories app...")
+        categories = list(
+            Category.objects
+            .filter(is_active=True)
+            .prefetch_related("subcategories")
+        )
+        if not categories:
+            raise CommandError(
+                "No active Category rows found. "
+                "Run the categories seed migration first "
+                "(categories/dummy_data.py or the data migration)."
+            )
+        self.stdout.write(
+            f"  OK {len(categories)} categories with "
+            f"{sum(c.subcategories.count() for c in categories)} subcategories"
+        )
 
         # -- 2. IMAGE POOL --
         if options["skip_images"]:
@@ -505,18 +573,18 @@ class Command(BaseCommand):
         self.stdout.write(f"Creating {num_businesses} businesses...")
         businesses = []
         for i in range(num_businesses):
-            cat_name, cat_slug, _ = random.choice(CATEGORIES)
+            category = random.choice(categories)
             owner = random.choice(users)
             prefix = random.choice(BUSINESS_PREFIXES)
             suffix = random.choice(BUSINESS_SUFFIXES)
-            cat_word = cat_name.split(" ")[0]
+            cat_word = category.name.split(" ")[0]
             name = f"Seed {prefix} {cat_word} {suffix} {i}"
             business = Businesses.objects.create(
                 owner=owner,
                 name=name,
-                category=category_map[cat_slug],
+                category=category,
                 location=random.choice(CITIES),
-                description=f"{name} - your trusted {cat_name.lower()} provider.",
+                description=f"{name} - your trusted {category.name.lower()} provider.",
                 status=random.choices(
                     ["active", "active", "active", "paused", "draft"],
                     weights=[7, 2, 1, 0.5, 0.5],
@@ -530,7 +598,7 @@ class Command(BaseCommand):
                 likes_count=random.randint(0, 100),
                 follows_count=0,
             )
-            businesses.append((business, cat_slug))
+            businesses.append(business)
 
             if (i + 1) % 10 == 0 or (i + 1) == num_businesses:
                 self.stdout.write(f"    businesses: {i + 1}/{num_businesses}")
@@ -544,65 +612,11 @@ class Command(BaseCommand):
         property_count = 0
 
         for i in range(num_listings):
-            business, cat_slug = random.choice(businesses)
-            templates = LISTING_TEMPLATES.get(cat_slug, [])
-            if templates:
-                template = random.choice(templates)
-                title_base = template["title"]
-                listing_type = template["type"]
-                low, high = template["price_range"]
-                properties = template["properties"]
-            else:
-                title_base = "Quality Item"
-                listing_type = "other"
-                low, high = 1000, 10000
-                properties = [("Condition", "New")]
-
-            title = f"{title_base} #{i + 1}"
-            price = random.randint(low, high)
-            days_ago = random.randint(0, 90)
-
-            listing = Listing.objects.create(
-                business=business,
-                title=title,
-                description=(
-                    f"{title} available at {business.name}. "
-                    f"Great condition and ready for immediate pickup. "
-                    f"Contact us for more details or to arrange a viewing."
-                ),
-                listing_type=listing_type,
-                price=price,
-                currency="KES",
-                status=random.choices(
-                    ["active", "active", "active", "paused"],
-                    weights=[8, 2, 1, 0.5],
-                )[0],
-            )
-
-            Listing.objects.filter(id=listing.id).update(
-                created_at=timezone.now() - timedelta(days=days_ago),
-            )
+            business = random.choice(businesses)
+            _, p, im = _create_listing(i, 0, business, image_pool)
             listing_count += 1
-
-            for position, (name, value) in enumerate(properties):
-                ListingProperty.objects.create(
-                    listing=listing,
-                    name=name,
-                    value=value,
-                    position=position,
-                )
-                property_count += 1
-
-            num_images = random.randint(1, 3)
-            chosen = random.sample(image_pool, min(num_images, len(image_pool)))
-            for img_idx, img in enumerate(chosen):
-                row_public_id = f"{img['public_id']}__{listing.id.hex[:8]}_{img_idx}"
-                ListingImage.objects.create(
-                    listing=listing,
-                    image_url=img["url"],
-                    public_id=row_public_id,
-                )
-                image_count += 1
+            property_count += p
+            image_count += im
 
             if (i + 1) % 10 == 0 or (i + 1) == num_listings:
                 self.stdout.write(f"    listings: {i + 1}/{num_listings}")
@@ -628,10 +642,6 @@ class Command(BaseCommand):
     # ========================================================
 
     def _add_listings_only(self, num_listings, options):
-        """
-        Create N new listings using existing businesses + the image
-        pool. Does NOT touch users, businesses, or categories.
-        """
         self.stdout.write(
             f"Add-listings mode: creating {num_listings} new listings"
         )
@@ -676,73 +686,14 @@ class Command(BaseCommand):
         listing_count = 0
         image_count = 0
         property_count = 0
-
-        # Offset the title numbering so new listings don't collide
-        # with existing ones
         base_offset = Listing.objects.count()
 
         for i in range(num_listings):
             business = random.choice(businesses)
-            cat_slug = business.category.slug if business.category else ""
-
-            templates = LISTING_TEMPLATES.get(cat_slug, [])
-            if templates:
-                template = random.choice(templates)
-                title_base = template["title"]
-                listing_type = template["type"]
-                low, high = template["price_range"]
-                properties = template["properties"]
-            else:
-                title_base = "Quality Item"
-                listing_type = "other"
-                low, high = 1000, 10000
-                properties = [("Condition", "New")]
-
-            title = f"{title_base} #{base_offset + i + 1}"
-            price = random.randint(low, high)
-            days_ago = random.randint(0, 90)
-
-            listing = Listing.objects.create(
-                business=business,
-                title=title,
-                description=(
-                    f"{title} available at {business.name}. "
-                    f"Great condition and ready for immediate pickup. "
-                    f"Contact us for more details or to arrange a viewing."
-                ),
-                listing_type=listing_type,
-                price=price,
-                currency="KES",
-                status=random.choices(
-                    ["active", "active", "active", "paused"],
-                    weights=[8, 2, 1, 0.5],
-                )[0],
-            )
-
-            Listing.objects.filter(id=listing.id).update(
-                created_at=timezone.now() - timedelta(days=days_ago),
-            )
+            _, p, im = _create_listing(i, base_offset, business, image_pool)
             listing_count += 1
-
-            for position, (name, value) in enumerate(properties):
-                ListingProperty.objects.create(
-                    listing=listing,
-                    name=name,
-                    value=value,
-                    position=position,
-                )
-                property_count += 1
-
-            num_images = random.randint(1, 3)
-            chosen = random.sample(image_pool, min(num_images, len(image_pool)))
-            for img_idx, img in enumerate(chosen):
-                row_public_id = f"{img['public_id']}__{listing.id.hex[:8]}_{img_idx}"
-                ListingImage.objects.create(
-                    listing=listing,
-                    image_url=img["url"],
-                    public_id=row_public_id,
-                )
-                image_count += 1
+            property_count += p
+            image_count += im
 
             if (i + 1) % 10 == 0 or (i + 1) == num_listings:
                 self.stdout.write(f"    listings: {i + 1}/{num_listings}")

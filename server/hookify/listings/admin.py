@@ -6,6 +6,10 @@ from django.utils.html import format_html
 from .models import Listing, ListingImage, ListingProperty
 
 
+# ============================================================
+# INLINES
+# ============================================================
+
 class ListingImageInline(admin.TabularInline):
     model = ListingImage
     extra = 1
@@ -30,21 +34,89 @@ class ListingPropertyInline(admin.TabularInline):
     ordering = ("position", "created_at")
 
 
+# ============================================================
+# LISTING ADMIN
+# ============================================================
+
 @admin.register(Listing)
 class ListingAdmin(admin.ModelAdmin):
     list_display = (
-        "title", "business", "listing_type", "price_display_short",
-        "status", "image_count", "property_count", "created_at",
+        "title",
+        "business",
+        "category",
+        "subcategory",
+        "listing_type",
+        "price_display_short",
+        "status",
+        "image_count",
+        "property_count",
+        "created_at",
     )
-    list_filter = ("status", "listing_type", "currency", "created_at")
-    search_fields = ("title", "description", "business__name",
-                     "business__owner__email")
+    list_filter = (
+        "status",
+        "listing_type",
+        "category",
+        "subcategory",
+        "currency",
+        "created_at",
+    )
+    search_fields = (
+        "title",
+        "description",
+        "business__name",
+        "business__owner__email",
+        "category__name",
+        "subcategory__name",
+    )
     readonly_fields = ("id", "created_at", "updated_at")
-    autocomplete_fields = ("business",)
+    autocomplete_fields = ("business", "category", "subcategory")
     ordering = ("-created_at",)
     date_hierarchy = "created_at"
     inlines = (ListingImageInline, ListingPropertyInline)
-    list_per_page = 100                     # ← 100 per page
+    list_per_page = 100
+
+    fieldsets = (
+        ("Listing", {
+            "fields": (
+                "id",
+                "business",
+                "title",
+                "description",
+                "listing_type",
+            ),
+        }),
+        ("Classification", {
+            "fields": (
+                "category",
+                "subcategory",
+            ),
+        }),
+        ("Pricing", {
+            "fields": (
+                "price",
+                "currency",
+            ),
+        }),
+        ("Status", {
+            "fields": ("status",),
+        }),
+        ("Timestamps", {
+            "fields": (
+                "created_at",
+                "updated_at",
+            ),
+            "classes": ("collapse",),
+        }),
+    )
+
+    def get_queryset(self, request):
+        return (
+            super().get_queryset(request)
+            .select_related("business", "category", "subcategory")
+            .prefetch_related("images", "properties")
+        )
+
+    # ── List column helpers ───────────────────────────────────
 
     @admin.display(description="Price", ordering="price")
     def price_display_short(self, obj):
@@ -60,13 +132,10 @@ class ListingAdmin(admin.ModelAdmin):
     def property_count(self, obj):
         return obj.properties.count()
 
-    def get_queryset(self, request):
-        return (
-            super().get_queryset(request)
-            .select_related("business")
-            .prefetch_related("images", "properties")
-        )
 
+# ============================================================
+# LISTING IMAGE ADMIN
+# ============================================================
 
 @admin.register(ListingImage)
 class ListingImageAdmin(admin.ModelAdmin):
@@ -92,6 +161,10 @@ class ListingImageAdmin(admin.ModelAdmin):
     def listing_title(self, obj):
         return obj.listing.title
 
+
+# ============================================================
+# LISTING PROPERTY ADMIN
+# ============================================================
 
 @admin.register(ListingProperty)
 class ListingPropertyAdmin(admin.ModelAdmin):

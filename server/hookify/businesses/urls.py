@@ -4,14 +4,6 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
-    # Categories
-    path("categories/", views.list_categories, name="list-categories"),
-    path("categories/create/", views.create_category, name="create-category"),
-    path("categories/<uuid:category_id>/update/", views.update_category,
-         name="update-category"),
-    path("categories/<uuid:category_id>/delete/", views.delete_category,
-         name="delete-category"),
-
     # Businesses — public (no auth)
     path(
         "public/businesses/<uuid:business_id>/",

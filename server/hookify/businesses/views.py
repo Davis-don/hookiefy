@@ -1,6 +1,5 @@
 # businesses/views.py
 
-from django.utils import timezone
 from django.db.models import Count
 
 from rest_framework.decorators import (
@@ -16,10 +15,8 @@ from account.controllers.cloudinary_utils import (
     delete_image_from_cloudinary,
 )
 
-from .models import BusinessCategory, Businesses
+from .models import Businesses
 from .serializers import (
-    BusinessCategorySerializer,
-    BusinessCategoryWriteSerializer,
     BusinessSerializer,
     BusinessCreateSerializer,
     BusinessUpdateSerializer,
@@ -91,94 +88,6 @@ def _delete_business_images(business):
 
 
 # ============================================================
-# CATEGORIES
-# ============================================================
-
-@api_view(["GET"])
-@authentication_classes([])
-@permission_classes([AllowAny])
-def list_categories(request):
-    qs = (
-        BusinessCategory.objects
-        .filter(is_active=True)
-        .annotate(businesses_count=Count("businesses"))
-        .order_by("name")
-    )
-    return Response(
-        {"count": qs.count(),
-         "results": BusinessCategorySerializer(qs, many=True).data},
-        status=status.HTTP_200_OK,
-    )
-
-
-@api_view(["POST"])
-@permission_classes([IsAuthenticated])
-def create_category(request):
-    if not _is_superadmin(request.user):
-        return Response(
-            {"message": "Only superadmins can create categories."},
-            status=status.HTTP_403_FORBIDDEN,
-        )
-    ser = BusinessCategoryWriteSerializer(data=request.data)
-    if not ser.is_valid():
-        return Response(ser.errors, status=status.HTTP_400_BAD_REQUEST)
-    cat = ser.save()
-    return Response(
-        BusinessCategorySerializer(cat).data,
-        status=status.HTTP_201_CREATED,
-    )
-
-
-@api_view(["PATCH", "PUT"])
-@permission_classes([IsAuthenticated])
-def update_category(request, category_id):
-    if not _is_superadmin(request.user):
-        return Response(
-            {"message": "Only superadmins can update categories."},
-            status=status.HTTP_403_FORBIDDEN,
-        )
-    cat = BusinessCategory.objects.filter(id=category_id).first()
-    if cat is None:
-        return Response({"message": "Category not found."},
-                        status=status.HTTP_404_NOT_FOUND)
-    ser = BusinessCategoryWriteSerializer(
-        cat, data=request.data,
-        partial=(request.method == "PATCH"),
-    )
-    if not ser.is_valid():
-        return Response(ser.errors, status=status.HTTP_400_BAD_REQUEST)
-    ser.save()
-    return Response(
-        BusinessCategorySerializer(cat).data,
-        status=status.HTTP_200_OK,
-    )
-
-
-@api_view(["DELETE"])
-@permission_classes([IsAuthenticated])
-def delete_category(request, category_id):
-    if not _is_superadmin(request.user):
-        return Response(
-            {"message": "Only superadmins can delete categories."},
-            status=status.HTTP_403_FORBIDDEN,
-        )
-    cat = BusinessCategory.objects.filter(id=category_id).first()
-    if cat is None:
-        return Response({"message": "Category not found."},
-                        status=status.HTTP_404_NOT_FOUND)
-    if cat.businesses.exists():
-        return Response(
-            {"message": "Cannot delete a category that still has businesses. "
-                        "Reassign or delete those businesses first.",
-             "code": "category_in_use"},
-            status=status.HTTP_409_CONFLICT,
-        )
-    cat.delete()
-    return Response({"message": "Category deleted."},
-                    status=status.HTTP_200_OK)
-
-
-# ============================================================
 # BUSINESS — CREATE
 # ============================================================
 
@@ -208,7 +117,7 @@ def create_business(request):
 def list_my_businesses(request):
     qs = (Businesses.objects
           .filter(owner=request.user)
-          .select_related("owner", "category")
+          .select_related("owner")
           .order_by("-created_at"))
 
     status_filter = request.query_params.get("status")
@@ -226,19 +135,16 @@ def list_my_businesses(request):
 def list_all_businesses(request):
     qs = (Businesses.objects
           .all()
-          .select_related("owner", "category")
+          .select_related("owner")
           .order_by("-created_at"))
 
     status_filter = request.query_params.get("status", "active")
     if status_filter and status_filter != "all":
         qs = qs.filter(status=status_filter)
 
-    category = request.query_params.get("category")
     county = request.query_params.get("county")
     region = request.query_params.get("region")
 
-    if category:
-        qs = qs.filter(category__slug=category)
     if county:
         qs = qs.filter(location__icontains=county)
     if region:
@@ -258,7 +164,7 @@ def list_all_businesses(request):
 @permission_classes([IsAuthenticated])
 def retrieve_business(request, business_id):
     business = (Businesses.objects
-                .select_related("owner", "category")
+                .select_related("owner")
                 .filter(id=business_id, owner=request.user)
                 .first())
     if business is None:
@@ -273,7 +179,7 @@ def retrieve_business(request, business_id):
 def retrieve_business_details(request, business_id):
     business = (Businesses.objects
                 .filter(id=business_id)
-                .select_related("owner", "category")
+                .select_related("owner")
                 .prefetch_related(
                     "posts", "products",
                     "products__images", "products__property_items",
@@ -393,7 +299,6 @@ def public_business_detail(request, business_id):
     """
     business = (
         Businesses.objects
-        .select_related("category")
         .filter(id=business_id, status="active")
         .first()
     )

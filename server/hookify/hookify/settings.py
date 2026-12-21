@@ -97,6 +97,7 @@ INSTALLED_APPS = [
 
     "account",
     "businesses",
+    "categories",
     "listings",
     "businessConnections",
     "homefeed",

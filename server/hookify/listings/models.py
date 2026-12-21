@@ -2,6 +2,7 @@
 
 import uuid
 
+from django.core.exceptions import ValidationError
 from django.db import models
 
 
@@ -14,6 +15,10 @@ class Listing(models.Model):
     A product or service offered by a business.
 
     One business can have many listings.
+
+    A listing carries a top-level `category` (same as its business's
+    category) and an optional `subcategory` that must belong to that
+    category — enforced in `clean()`.
     """
 
     id = models.UUIDField(
@@ -30,6 +35,29 @@ class Listing(models.Model):
         blank=False,
         help_text="The business that owns this listing.",
     )
+
+    # ── Classification ────────────────────────────────────────
+
+    category = models.ForeignKey(
+        "categories.Category",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="listings",
+        help_text="Category this listing belongs to. "
+                  "Must match the owning business's category.",
+    )
+
+    subcategory = models.ForeignKey(
+        "categories.Subcategory",
+        on_delete=models.PROTECT,
+        related_name="listings",
+        null=True,
+        blank=True,
+        help_text="Optional subcategory under `category`.",
+    )
+
+    # ── Listing payload ───────────────────────────────────────
 
     title = models.CharField(max_length=200)
 
@@ -85,12 +113,46 @@ class Listing(models.Model):
         ordering = ("-created_at",)
         indexes = (
             models.Index(fields=("business",)),
+            models.Index(fields=("category",)),
+            models.Index(fields=("subcategory",)),
             models.Index(fields=("listing_type",)),
             models.Index(fields=("status",)),
         )
 
     def __str__(self):
         return self.title
+
+    # ── Validation ────────────────────────────────────────────
+
+    def clean(self):
+        # 1. Subcategory must belong to the listing's category.
+        if self.subcategory_id and self.category_id:
+            if self.subcategory.category_id != self.category_id:
+                raise ValidationError({
+                    "subcategory": (
+                        "This subcategory does not belong to the "
+                        "selected category."
+                    )
+                })
+
+        # 2. Listing's category must match its business's category.
+        if self.business_id and self.category_id:
+            if self.business.category_id != self.category_id:
+                raise ValidationError({
+                    "category": (
+                        "Listing category must match the business category."
+                    )
+                })
+
+    def save(self, *args, **kwargs):
+        # Auto-inherit category from the business if not set.
+        if self.business_id and not self.category_id:
+            self.category_id = self.business.category_id
+
+        self.full_clean()
+        super().save(*args, **kwargs)
+
+    # ── Properties ────────────────────────────────────────────
 
     @property
     def is_active(self):

@@ -2,46 +2,7 @@
 
 from django.contrib import admin
 
-from .models import BusinessCategory, Businesses
-
-
-# ============================================================
-# BUSINESS CATEGORY ADMIN
-# ============================================================
-
-@admin.register(BusinessCategory)
-class BusinessCategoryAdmin(admin.ModelAdmin):
-
-    list_display = (
-        "name",
-        "businesses_count",
-        "created_at",
-    )
-
-    list_display_links = ("name",)
-
-    search_fields = ("name", "description")
-
-    ordering = ("name",)
-    readonly_fields = ("created_at",)
-    list_per_page = 50
-
-    fieldsets = (
-        ("Category", {
-            "fields": (
-                "name",
-                "description",
-            ),
-        }),
-        ("Timestamps", {
-            "fields": ("created_at",),
-            "classes": ("collapse",),
-        }),
-    )
-
-    @admin.display(description="Businesses")
-    def businesses_count(self, obj):
-        return obj.businesses.count()
+from .models import Businesses
 
 
 # ============================================================
@@ -59,8 +20,8 @@ class BusinessesAdmin(admin.ModelAdmin):
         "status",
         "verification_status",
         "location",
-        "follows_count",           # ← the follower count
-        "followers_actual",        # ← the actual computed count (for verification)
+        "follows_count",
+        "followers_actual",
         "created_at",
     )
 
@@ -86,12 +47,14 @@ class BusinessesAdmin(admin.ModelAdmin):
         "owner__email",
         "owner__first_name",
         "owner__last_name",
+        "category__name",        # nice-to-have: search by category name
     )
 
     # ── Ordering & performance ────────────────────────────
     ordering = ("-created_at",)
     list_select_related = ("owner", "category")
     raw_id_fields = ("owner",)
+    autocomplete_fields = ("category",)
     readonly_fields = ("created_at", "updated_at")
     list_per_page = 25
 
@@ -209,24 +172,14 @@ class BusinessesAdmin(admin.ModelAdmin):
     # ── Followers count helpers ───────────────────────────
     @admin.display(description="Followers (stored)")
     def follows_count(self, obj):
-        """
-        The denormalized column on the Business row.
-        Updated by engagements.services on every follow/unfollow.
-        """
         return obj.follows_count
 
     @admin.display(description="Followers (actual)")
     def followers_actual(self, obj):
-        """
-        The real count — computed from UserFollow rows.
-        Useful for spotting drift between the stored column and
-        the actual number of follows.
-        """
         actual = obj.followers.count()
         stored = obj.follows_count
 
         if actual == stored:
             return actual
 
-        # Show the discrepancy so admins can spot drift
         return f"{actual} ⚠ (stored: {stored})"

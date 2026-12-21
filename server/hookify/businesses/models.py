@@ -9,65 +9,6 @@ from django.db.models.functions import Upper
 
 
 # ============================================================
-# BUSINESS CATEGORY
-# ============================================================
-
-class BusinessCategory(models.Model):
-    """
-    Top-level category for a business (e.g. "Food & Beverage",
-    "Retail", "Services", ...).
-
-    One category can have many businesses.
-    Managed by superadmins only (see businesses/views.py).
-    """
-
-    id = models.UUIDField(
-        primary_key=True,
-        default=uuid.uuid4,
-        editable=False,
-    )
-
-    name = models.CharField(
-        max_length=100,
-        unique=True,
-        help_text="Short, human-readable category name.",
-    )
-
-    slug = models.SlugField(
-        max_length=120,
-        unique=True,
-        help_text="URL-safe identifier used by the API.",
-    )
-
-    description = models.TextField(
-        blank=True,
-        null=True,
-        help_text="Optional longer description of the category.",
-    )
-
-    is_active = models.BooleanField(
-        default=True,
-        help_text="Inactive categories cannot be assigned to new businesses.",
-    )
-
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        verbose_name = "Business Category"
-        verbose_name_plural = "Business Categories"
-        ordering = ("name",)
-        indexes = (
-            GinIndex(
-                OpClass(Upper("name"), name="gin_trgm_ops"),
-                name="biz_cat_name_trgm_idx",
-            ),
-        )
-
-    def __str__(self):
-        return self.name
-
-
-# ============================================================
 # BUSINESSES MODEL
 # ============================================================
 
@@ -97,8 +38,10 @@ class Businesses(models.Model):
     )
 
     category = models.ForeignKey(
-        BusinessCategory,
+        "categories.Category",
         on_delete=models.PROTECT,
+        null=True,
+        blank=True,
         related_name="businesses",
         help_text="Which category this business belongs to.",
     )
