@@ -23,10 +23,6 @@ class UserFollowAdmin(admin.ModelAdmin):
     date_hierarchy = "created_at"
 
     fieldsets = (
-        ("Follow", {
-            "fields": ("id", "user", "business"),
-        }),
-        ("Timestamps", {
-            "fields": ("created_at",),
-        }),
+        ("Follow", {"fields": ("id", "user", "business")}),
+        ("Timestamps", {"fields": ("created_at",)}),
     )

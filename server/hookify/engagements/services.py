@@ -15,10 +15,7 @@ from .models import UserFollow
 def follow_business(user, business_id):
     """
     Create a UserFollow and increment Businesses.follows_count.
-
-    - Uses select_for_update() so concurrent requests serialize.
-    - Returns (follow, created). `created` is False if the
-      follow already existed (idempotent).
+    Returns (follow, created).
     """
     business = Businesses.objects.select_for_update().get(id=business_id)
 
@@ -36,28 +33,32 @@ def follow_business(user, business_id):
 
 
 # ============================================================
-# UNFOLLOW BUSINESS
+# UNFOLLOW BUSINESS (idempotent)
 # ============================================================
 
 @transaction.atomic
 def unfollow_business(user, business_id):
     """
     Delete a UserFollow and decrement Businesses.follows_count.
-    Idempotent — returns False if the user wasn't following.
+    Idempotent: returns deleted (bool).
     """
     business = Businesses.objects.select_for_update().get(id=business_id)
 
-    deleted, _ = UserFollow.objects.filter(
+    follow = UserFollow.objects.filter(
         user=user,
         business=business,
-    ).delete()
+    ).first()
 
-    if deleted:
-        Businesses.objects.filter(id=business.id).update(
-            follows_count=F("follows_count") - 1,
-        )
+    if follow is None:
+        return False
 
-    return deleted > 0
+    follow.delete()
+
+    Businesses.objects.filter(id=business.id).update(
+        follows_count=F("follows_count") - 1,
+    )
+
+    return True
 
 
 # ============================================================
@@ -65,10 +66,6 @@ def unfollow_business(user, business_id):
 # ============================================================
 
 def get_business_followers_count(business_id):
-    """
-    Return the current follower count for a business.
-    Reads the denormalized column — no COUNT query.
-    """
     business = Businesses.objects.only(
         "id",
         "follows_count",

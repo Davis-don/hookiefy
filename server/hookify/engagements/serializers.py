@@ -11,20 +11,9 @@ from .models import UserFollow
 # ============================================================
 
 class UserFollowSerializer(serializers.ModelSerializer):
-    user_email = serializers.EmailField(
-        source="user.email",
-        read_only=True,
-    )
-
-    user_name = serializers.CharField(
-        source="user.full_name",
-        read_only=True,
-    )
-
-    business_name = serializers.CharField(
-        source="business.name",
-        read_only=True,
-    )
+    user_email = serializers.EmailField(source="user.email", read_only=True)
+    user_name = serializers.CharField(source="user.full_name", read_only=True)
+    business_name = serializers.CharField(source="business.name", read_only=True)
 
     class Meta:
         model = UserFollow
@@ -37,7 +26,6 @@ class UserFollowSerializer(serializers.ModelSerializer):
             "business_name",
             "created_at",
         )
-
         read_only_fields = fields
 
 
@@ -46,13 +34,6 @@ class UserFollowSerializer(serializers.ModelSerializer):
 # ============================================================
 
 class UserFollowCreateSerializer(serializers.Serializer):
-    """
-    Validates follow requests.
-
-    Payload:
-        { "business": "<business_uuid>" }
-    """
-
     business = serializers.PrimaryKeyRelatedField(
         queryset=Businesses.objects.all(),
         error_messages={
@@ -64,10 +45,8 @@ class UserFollowCreateSerializer(serializers.Serializer):
 
     def validate_business(self, business):
         user = self.context["request"].user
-
         if getattr(business, "owner_id", None) == user.id:
             raise serializers.ValidationError(
                 "You cannot follow your own business."
             )
-
         return business

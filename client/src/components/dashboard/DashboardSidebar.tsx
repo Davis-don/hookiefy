@@ -7,9 +7,6 @@ import {
   FiGrid,
   FiBell,
   FiUser,
-  FiSettings,
-  FiShield,
-  FiHelpCircle,
   FiPower,
 } from 'react-icons/fi'
 
@@ -34,9 +31,6 @@ const PRIMARY: NavItem[] = [
 
 const ACCOUNT: NavItem[] = [
   { label: 'My Profile',     to: '/account/individual/profile',  icon: <FiUser size={ACCOUNT_ICON_SIZE} /> },
-  { label: 'Settings',       to: '/account/individual/settings', icon: <FiSettings size={ACCOUNT_ICON_SIZE} /> },
-  { label: 'Security',       to: '/account/individual/security', icon: <FiShield size={ACCOUNT_ICON_SIZE} /> },
-  { label: 'Help & Support', to: '/account/individual/help',     icon: <FiHelpCircle size={ACCOUNT_ICON_SIZE} /> },
 ]
 
 function DashboardSidebar() {
