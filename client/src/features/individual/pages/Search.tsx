@@ -1,7 +1,6 @@
 // src/pages/individual/Search.tsx
 
 import { useEffect, useRef, useState } from 'react'
-import { FiSearch, FiX } from 'react-icons/fi'
 
 import SearchResultCard from '../../search/components/SearchResultCard'
 import type { SearchResult } from '../../../features/search/api/search'
@@ -97,7 +96,6 @@ function Search() {
   return (
     <section className="dash-search-page">
       <form className="dash-search-bar" onSubmit={handleSubmit}>
-        <FiSearch size={18} className="dash-search-bar-icon" aria-hidden="true" />
         <input
           ref={inputRef}
           type="search"
@@ -114,18 +112,9 @@ function Search() {
             onClick={clear}
             aria-label="Clear search"
           >
-            <FiX size={16} />
+            ×
           </button>
         )}
-        <button
-          type="submit"
-          className="dash-search-submit"
-          aria-label="Run search"
-          title="Run search"
-          disabled={isSearching || !query.trim()}
-        >
-          <FiSearch size={18} />
-        </button>
       </form>
 
       <div className="dash-search-results">

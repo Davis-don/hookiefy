@@ -1,0 +1,54 @@
+/* src/components/dashboard/DashboardSearchButton.css
+ *
+ * Standalone. One search icon — header only.
+ * Always visible (desktop + mobile). Never rendered in the bottom bar.
+ */
+
+.dash-search-btn {
+  --dsb-size: 40px;
+  --dsb-radius: 10px;
+  --dsb-bg: #f3f3f5;
+  --dsb-bg-hover: #efeff1;
+  --dsb-border: #e5e5e8;
+  --dsb-border-hover: #0b0b0c;
+  --dsb-fg: #0b0b0c;
+
+  width: var(--dsb-size);
+  height: var(--dsb-size);
+  border-radius: var(--dsb-radius);
+  border: 1px solid var(--dsb-border);
+  background: var(--dsb-bg);
+  color: var(--dsb-fg);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.dash-search-btn:hover {
+  background: var(--dsb-bg-hover);
+  border-color: var(--dsb-border-hover);
+}
+
+.dash-search-btn:focus-visible {
+  outline: 2px solid var(--dsb-fg);
+  outline-offset: 2px;
+}
+
+/* Dark theme */
+.is-dark .dash-search-btn {
+  --dsb-bg: #1a1a1c;
+  --dsb-bg-hover: #26262a;
+  --dsb-border: #2a2a2e;
+  --dsb-border-hover: #f5f5f5;
+  --dsb-fg: #f5f5f5;
+}
+
+/* Mobile size — still visible */
+@media (max-width: 900px) {
+  .dash-search-btn {
+    --dsb-size: 38px;
+  }
+}
