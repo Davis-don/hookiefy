@@ -541,3 +541,60 @@
     pointer-events: none;
   }
 }
+
+/* ════════════════════════════════════════════════════════
+   SEARCH — submit button inside the bar
+   ════════════════════════════════════════════════════════ */
+
+.dash-shell .dash-search-submit {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--dash-border);
+  background: var(--dash-search-bg);
+  color: var(--dash-text);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.dash-shell .dash-search-submit:hover:not(:disabled) {
+  background: var(--dash-rail-hover);
+  border-color: var(--dash-text);
+}
+
+.dash-shell .dash-search-submit:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ════════════════════════════════════════════════════════
+   SEARCH — result type modifiers
+   ════════════════════════════════════════════════════════ */
+
+.dash-shell .dash-search-result--listing {
+  border-left: 3px solid var(--dash-text);
+}
+
+.dash-shell .dash-search-result--business {
+  border-left: 3px solid var(--dash-avatar-bg, #e7e7ea);
+}
+
+.dash-shell .dash-search-result--category {
+  border-left: 3px solid var(--dash-border);
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.dash-shell .dash-search-result--category .dash-search-result-title {
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--dash-muted);
+}
+
+.dash-shell .dash-search-result--category .dash-search-result-subtitle {
+  display: none;
+}

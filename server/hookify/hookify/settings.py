@@ -102,6 +102,7 @@ INSTALLED_APPS = [
     "businessConnections",
     "homefeed",
     "engagements",
+    "search",
 
     "rest_framework_simplejwt",
     "rest_framework_simplejwt.token_blacklist",
@@ -217,7 +218,7 @@ REST_FRAMEWORK = {
 DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024   # 10 MB
 FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024    # 5 MB
 DATA_UPLOAD_MAX_NUMBER_FILES = 100
-DATA_UPLOAD_MAX_NUMBER_FIELDS = 1000
+DATA_UPLOAD_MAX_NUMBER_FIELDS = 20000
 
 
 # ============================================================

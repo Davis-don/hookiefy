@@ -2,11 +2,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import {
-  FiSun, FiMoon, FiSearch, FiMenu,
+  FiSun, FiMoon, FiMenu,
   FiUser, FiPower,
 } from 'react-icons/fi'
 
 import ProfileAvatar from '../ProfileAvatar/ProfileAvatar'
+import DashboardSearchButton from './DashboardSearchButton'
 import { useAuthStore } from '../../store/authStore'
 
 type Theme = 'light' | 'dark'
@@ -67,15 +68,7 @@ function DashboardHeader({ theme, onToggleTheme }: HeaderProps) {
       <h1 className="dash-header-title">{title}</h1>
 
       <div className="dash-header-actions">
-        <button
-          type="button"
-          className="dash-icon-btn"
-          onClick={() => navigate('/account/individual/search')}
-          aria-label="Search"
-          title="Search"
-        >
-          <FiSearch size={20} />
-        </button>
+        <DashboardSearchButton />
 
         <button
           type="button"
