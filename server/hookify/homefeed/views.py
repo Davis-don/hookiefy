@@ -21,13 +21,8 @@ def _int(value, default, minimum=1, maximum=100):
 @permission_classes([AllowAny])
 def home_feed(request):
     """
-    GET /homefeed/?page=1&page_size=10
-        &listing_type=product
-        &category_slug=food-beverage
-        &subcategory_slug=cafes-coffee-shops
-        &business_id=<uuid>
-        &search=shoe
-        &strategy=rule|ai
+    GET /homefeed/?page=1&page_size=10&listing_type=product&search=shoe
+    Optional: &strategy=rule|ai
     """
     params = FeedParams(
         page=_int(request.query_params.get("page"), 1),
@@ -35,10 +30,6 @@ def home_feed(request):
         listing_type=request.query_params.get("listing_type") or None,
         status=request.query_params.get("status", "active") or "active",
         business_id=request.query_params.get("business_id") or None,
-        category_id=request.query_params.get("category_id") or None,
-        category_slug=request.query_params.get("category_slug") or None,
-        subcategory_id=request.query_params.get("subcategory_id") or None,
-        subcategory_slug=request.query_params.get("subcategory_slug") or None,
         search=request.query_params.get("search") or None,
         strategy=request.query_params.get("strategy", "rule"),
     )

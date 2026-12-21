@@ -2,31 +2,8 @@
 
 from rest_framework import serializers
 
-from categories.models import Category, Subcategory
 from listings.models import Listing
 
-
-# ============================================================
-# NESTED — CATEGORY / SUBCATEGORY (read-only summaries)
-# ============================================================
-
-class FeedCategorySerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Category
-        fields = ("id", "name", "slug")
-        read_only_fields = fields
-
-
-class FeedSubcategorySerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Subcategory
-        fields = ("id", "name", "slug")
-        read_only_fields = fields
-
-
-# ============================================================
-# FEED CARD
-# ============================================================
 
 class FeedCardSerializer(serializers.ModelSerializer):
     """
@@ -45,9 +22,6 @@ class FeedCardSerializer(serializers.ModelSerializer):
         read_only=True,
     )
 
-    category = FeedCategorySerializer(read_only=True)
-    subcategory = FeedSubcategorySerializer(read_only=True)
-
     thumbnail = serializers.SerializerMethodField()
     image_count = serializers.SerializerMethodField()
     price_display = serializers.CharField(read_only=True)  # property on model
@@ -63,8 +37,6 @@ class FeedCardSerializer(serializers.ModelSerializer):
             "currency",
             "price_display",
             "status",
-            "category",
-            "subcategory",
             "thumbnail",
             "image_count",
             "business_id",
@@ -75,8 +47,10 @@ class FeedCardSerializer(serializers.ModelSerializer):
         )
 
     def get_thumbnail(self, obj):
+        # `images` is prefetched; ordering is by created_at.
         first = next(iter(obj.images.all()), None)
         return first.image_url if first else None
 
     def get_image_count(self, obj):
+        # Uses the prefetched cache — no extra query.
         return len(obj.images.all())
