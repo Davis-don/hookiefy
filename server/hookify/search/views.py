@@ -1,9 +1,7 @@
-# search/views.py — full file, filter-free
+# search/views.py
 
 from rest_framework.decorators import (
-    api_view,
-    permission_classes,
-    authentication_classes,
+    api_view, permission_classes, authentication_classes,
 )
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -13,7 +11,12 @@ from businesses.models import Businesses
 from categories.models import Category
 from listings.models import Listing
 
-from .controllers.fuzzy import rank_by_fuzzy
+from .controllers.fuzzy import (
+    rank_by_fuzzy,
+    STOPWORDS,
+    _norm,
+    damerau_levenshtein,
+)
 
 
 CANDIDATE_POOL = 200
@@ -26,6 +29,64 @@ def _limit_from(request, default: int = 20, maximum: int = 50) -> int:
     except (TypeError, ValueError):
         return default
     return max(1, min(maximum, n))
+
+
+def _listing_search_text(listing) -> str:
+    """Combine title + description + all property name/value pairs."""
+    parts = [listing.title or "", listing.description or ""]
+    for p in listing.properties.all():
+        if p.name:
+            parts.append(p.name)
+        if p.value:
+            parts.append(str(p.value))
+    return " ".join(p for p in parts if p)
+
+
+def _business_search_text(business) -> str:
+    """Combine name + description + location + address."""
+    parts = [
+        business.name or "",
+        business.description or "",
+        business.location or "",
+        getattr(business, "address", "") or "",
+    ]
+    return " ".join(p for p in parts if p)
+
+
+def _category_search_text(category) -> str:
+    """Combine name + description."""
+    return " ".join(filter(None, [
+        category.name or "",
+        category.description or "",
+    ]))
+
+
+def _all_terms_match(query: str, text: str) -> bool:
+    """
+    True only when EVERY meaningful query token has an edit-distance
+    match inside the target text.
+    """
+    q_tokens = [t for t in _norm(query).split() if t not in STOPWORDS]
+    t_tokens = [t for t in _norm(text).split() if t not in STOPWORDS]
+    if not q_tokens:
+        return True
+    if not t_tokens:
+        return False
+
+    for q in q_tokens:
+        budget = 1 if len(q) <= 4 else 2
+        if not any(damerau_levenshtein(q, t) <= budget for t in t_tokens):
+            return False
+    return True
+
+
+def _filter_full_coverage(ranked, query, text_fn):
+    """Keep only items where ALL query tokens match."""
+    return [
+        (score, item)
+        for score, item in ranked
+        if _all_terms_match(query, text_fn(item))
+    ]
 
 
 @api_view(["GET"])
@@ -41,22 +102,27 @@ def search(request):
         )
 
     limit = _limit_from(request)
+    fetch_limit = min(limit * 4, 200)
 
     # ── 1. Listings ─────────────────────────────────────────
     listing_candidates = list(
         Listing.objects
         .filter(status="active")
         .select_related("business", "category")
+        .prefetch_related("properties")
         .order_by("-created_at")[:CANDIDATE_POOL]
     )
 
     ranked_listings = rank_by_fuzzy(
         q,
         listing_candidates,
-        key=lambda l: f"{l.title} {l.description or ''}",
+        key=_listing_search_text,
         threshold=FUZZY_THRESHOLD,
-        limit=limit,
+        limit=fetch_limit,
     )
+    ranked_listings = _filter_full_coverage(
+        ranked_listings, q, _listing_search_text,
+    )[:limit]
 
     # ── 2. Businesses ───────────────────────────────────────
     business_candidates = list(
@@ -69,10 +135,13 @@ def search(request):
     ranked_businesses = rank_by_fuzzy(
         q,
         business_candidates,
-        key=lambda b: f"{b.name} {b.description or ''}",
+        key=_business_search_text,
         threshold=FUZZY_THRESHOLD,
-        limit=limit,
+        limit=fetch_limit,
     )
+    ranked_businesses = _filter_full_coverage(
+        ranked_businesses, q, _business_search_text,
+    )[:limit]
 
     # ── 3. Categories ───────────────────────────────────────
     category_candidates = list(
@@ -84,10 +153,13 @@ def search(request):
     ranked_categories = rank_by_fuzzy(
         q,
         category_candidates,
-        key=lambda c: f"{c.name} {c.description or ''}",
+        key=_category_search_text,
         threshold=FUZZY_THRESHOLD,
-        limit=limit,
+        limit=fetch_limit,
     )
+    ranked_categories = _filter_full_coverage(
+        ranked_categories, q, _category_search_text,
+    )[:limit]
 
     # ── Flatten ─────────────────────────────────────────────
     results = []

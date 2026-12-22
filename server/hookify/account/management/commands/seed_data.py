@@ -74,7 +74,6 @@ CITIES = [
     "Kitale", "Garissa", "Lodwar", "Malindi", "Kericho",
 ]
 
-# Extra local colour — seeded per business, just to look like real data
 LOCAL_STREETS = [
     "Kenyatta Ave", "Moi Ave", "Ngong Road", "Kimathi Street",
     "Biashara Street", "Tom Mboya Street", "Koinange Street",
@@ -85,829 +84,1249 @@ LOCAL_STREETS = [
 
 # ============================================================
 # LISTING TEMPLATES — keyed by CATEGORY SLUG
-#
-# Each template carries:
-#   - title        : human title (suffix "#N" is added at creation)
-#   - type         : product | service | rental | property | job | other
-#   - price_range  : (min_kes, max_kes)
-#   - subcategory  : preferred subcategory SLUG (falls back to any of the
-#                    category's subcategories if that slug doesn't exist)
-#   - properties   : list of (name, value) pairs
-#   - listing_status_bias: optional override for `status` field
+# Each template carries MORE properties now (colour, size, specs)
 # ============================================================
 
 LISTING_TEMPLATES = {
 
-    # ────────────────────────────────────────────────────────
-    # Food & Beverage
-    # ────────────────────────────────────────────────────────
+    # ── Food & Beverage ──────────────────────────────────────
     "food-beverage": [
         {"title": "Catering Package", "type": "service",
          "price_range": (20000, 100000),
          "subcategory": "catering-services",
-         "properties": [("Min guests", "50"), ("Per head", "KES 500"),
-                        ("Includes", "Buffet, servers, decor")]},
+         "properties": [
+             ("Min guests", "50"), ("Per head", "KES 500"),
+             ("Menu", "Kenyan & continental"),
+             ("Includes", "Buffet, servers, decor"),
+             ("Service type", "On-site"),
+             ("Duration", "4-8 hours"),
+         ]},
         {"title": "Lunch Delivery", "type": "service",
          "price_range": (500, 1500),
          "subcategory": "restaurants-eateries",
-         "properties": [("Per meal", "KES 500"), ("Delivery", "Available"),
-                        ("Cuisine", "Kenyan")]},
+         "properties": [
+             ("Per meal", "KES 500"), ("Delivery", "Available"),
+             ("Cuisine", "Kenyan"),
+             ("Order window", "11 AM - 2 PM"),
+             ("Packaging", "Eco-friendly"),
+         ]},
         {"title": "Ugali & Sukuma Combo", "type": "product",
          "price_range": (250, 600),
          "subcategory": "restaurants-eateries",
-         "properties": [("Portion", "Regular"), ("Includes", "Meat, greens"),
-                        ("Prep time", "10 min")]},
+         "properties": [
+             ("Portion", "Regular"), ("Includes", "Meat, greens"),
+             ("Prep time", "10 min"), ("Serving", "Hot"),
+             ("Takeaway", "Yes"),
+         ]},
         {"title": "Chapati (5 pcs)", "type": "product",
          "price_range": (150, 400),
          "subcategory": "bakeries-cakes",
-         "properties": [("Pack", "5 pieces"), ("Fresh", "Baked daily"),
-                        ("Weight", "450 g")]},
+         "properties": [
+             ("Pack", "5 pieces"), ("Fresh", "Baked daily"),
+             ("Weight", "450 g"), ("Flour", "Wheat"),
+             ("Shelf life", "2 days"),
+         ]},
         {"title": "Nyama Choma Platter", "type": "product",
          "price_range": (1200, 3500),
          "subcategory": "restaurants-eateries",
-         "properties": [("Portion", "Family size"), ("Meat", "Goat"),
-                        ("Sides", "Kachumbari, ugali")]},
+         "properties": [
+             ("Portion", "Family size"), ("Meat", "Goat"),
+             ("Sides", "Kachumbari, ugali"),
+             ("Weight", "1.5 kg"), ("Prep time", "25 min"),
+         ]},
         {"title": "Fresh Passion Juice", "type": "product",
          "price_range": (200, 500),
          "subcategory": "juice-smoothie-bars",
-         "properties": [("Size", "500 ml"), ("Sugar", "No added sugar")]},
+         "properties": [
+             ("Size", "500 ml"), ("Sugar", "No added sugar"),
+             ("Fruit", "Passion"), ("Freshness", "Daily"),
+             ("Chilled", "Yes"),
+         ]},
         {"title": "Samosa (10 pcs)", "type": "product",
          "price_range": (300, 700),
          "subcategory": "confectionery-snacks",
-         "properties": [("Pack", "10 pieces"), ("Filling", "Beef or veg"),
-                        ("Crispy", "Fried to order")]},
+         "properties": [
+             ("Pack", "10 pieces"), ("Filling", "Beef or veg"),
+             ("Crispy", "Fried to order"),
+             ("Weight", "300 g"),
+         ]},
         {"title": "Cocktail & Mocktail Night", "type": "service",
          "price_range": (300, 1200),
          "subcategory": "bars-clubs-lounges",
-         "properties": [("Duration", "Evening"), ("Venue", "On-site"),
-                        ("Music", "DJ included")]},
+         "properties": [
+             ("Duration", "Evening"), ("Venue", "On-site"),
+             ("Music", "DJ included"),
+             ("Age restriction", "18+"),
+         ]},
         {"title": "Butchery Meat Pack", "type": "product",
          "price_range": (800, 3500),
          "subcategory": "butcheries-meat",
-         "properties": [("Weight", "1 kg"), ("Cut", "Goat or beef"),
-                        ("Fresh", "Daily")]},
+         "properties": [
+             ("Weight", "1 kg"), ("Cut", "Goat or beef"),
+             ("Fresh", "Daily"), ("Chilled", "Yes"),
+         ]},
         {"title": "Morning Coffee & Chapati", "type": "product",
          "price_range": (120, 350),
          "subcategory": "cafes-coffee-shops",
-         "properties": [("Portion", "1 person"),
-                        ("Drink", "Kenyan AA coffee"),
-                        ("Food", "Chapati + ndengu")]},
+         "properties": [
+             ("Portion", "1 person"),
+             ("Drink", "Kenyan AA coffee"),
+             ("Food", "Chapati + ndengu"),
+             ("Serving time", "7 AM - 11 AM"),
+         ]},
     ],
 
-    # ────────────────────────────────────────────────────────
-    # Retail & Shopping
-    # ────────────────────────────────────────────────────────
+    # ── Retail & Shopping ─────────────────────────────────────
     "retail-shopping": [
         {"title": "Ankara Fabric (2m)", "type": "product",
          "price_range": (800, 2500),
          "subcategory": "clothing-fashion-stores",
-         "properties": [("Length", "2 metres"), ("Color", "Assorted"),
-                        ("Material", "Cotton")]},
+         "properties": [
+             ("Length", "2 metres"), ("Color", "Assorted"),
+             ("Material", "Cotton"), ("Width", "1.15 m"),
+             ("Pattern", "African print"),
+         ]},
         {"title": "Leather School Shoes", "type": "product",
          "price_range": (1500, 4000),
          "subcategory": "shoe-stores",
-         "properties": [("Size", "Assorted"), ("Material", "Genuine leather"),
-                        ("Condition", "New")]},
+         "properties": [
+             ("Size", "Assorted (36-44)"),
+             ("Material", "Genuine leather"),
+             ("Color", "Black / Brown"),
+             ("Condition", "New"),
+             ("Sole", "Rubber"),
+         ]},
         {"title": "Samsung TV 43\"", "type": "product",
          "price_range": (30000, 55000),
          "subcategory": "electronics-gadgets",
-         "properties": [("Screen", "43 inch"), ("Type", "Smart TV"),
-                        ("Warranty", "1 year")]},
+         "properties": [
+             ("Brand", "Samsung"),
+             ("Screen", "43 inch"),
+             ("Type", "Smart TV"),
+             ("Resolution", "Full HD"),
+             ("Warranty", "1 year"),
+             ("Condition", "Brand New"),
+         ]},
         {"title": "3-Seater Sofa", "type": "product",
          "price_range": (25000, 80000),
          "subcategory": "home-furniture",
-         "properties": [("Seats", "3"), ("Material", "Fabric"),
-                        ("Color", "Assorted")]},
+         "properties": [
+             ("Seats", "3"), ("Material", "Fabric"),
+             ("Color", "Assorted"),
+             ("Dimensions", "210 x 90 cm"),
+             ("Condition", "New"),
+         ]},
         {"title": "Cement (50 kg)", "type": "product",
          "price_range": (750, 1100),
          "subcategory": "hardware-building-supplies",
-         "properties": [("Bag", "50 kg"), ("Grade", "32.5"),
-                        ("Brand", "Bamburi / Simba")]},
+         "properties": [
+             ("Bag", "50 kg"), ("Grade", "32.5"),
+             ("Brand", "Bamburi / Simba"),
+             ("Usage", "General construction"),
+         ]},
         {"title": "Painkillers (Blister)", "type": "product",
          "price_range": (80, 300),
          "subcategory": "pharmaceuticals-chemists",
-         "properties": [("Pack", "10 tablets"),
-                        ("Type", "Paracetamol / Ibuprofen")]},
+         "properties": [
+             ("Pack", "10 tablets"),
+             ("Type", "Paracetamol / Ibuprofen"),
+             ("Dosage", "500 mg"),
+             ("Prescription", "Not required"),
+         ]},
         {"title": "Shea Butter (250 g)", "type": "product",
          "price_range": (400, 1200),
          "subcategory": "cosmetics-beauty-supplies",
-         "properties": [("Weight", "250 g"), ("Origin", "West Africa"),
-                        ("Grade", "Raw")]},
+         "properties": [
+             ("Weight", "250 g"),
+             ("Origin", "West Africa"),
+             ("Grade", "Raw / unrefined"),
+             ("Skin type", "All types"),
+         ]},
         {"title": "A4 Exercise Books (10)", "type": "product",
          "price_range": (300, 700),
          "subcategory": "books-stationery",
-         "properties": [("Pack", "10 books"), ("Pages", "48"),
-                        ("Size", "A4")]},
+         "properties": [
+             ("Pack", "10 books"), ("Pages", "48"),
+             ("Size", "A4"), ("Paper", "Ruled"),
+         ]},
         {"title": "Football (Size 5)", "type": "product",
          "price_range": (1200, 2800),
          "subcategory": "sports-outdoor-gear",
-         "properties": [("Size", "5"), ("Material", "Synthetic leather"),
-                        ("Condition", "New")]},
+         "properties": [
+             ("Size", "5"),
+             ("Material", "Synthetic leather"),
+             ("Condition", "New"),
+             ("Inflation", "Pre-inflated"),
+         ]},
         {"title": "Baby Diapers (Pack)", "type": "product",
          "price_range": (1200, 2500),
          "subcategory": "baby-kids-stores",
-         "properties": [("Size", "Medium"), ("Count", "36 pieces")]},
+         "properties": [
+             ("Size", "Medium"), ("Count", "36 pieces"),
+             ("Age", "6-12 months"), ("Brand", "Assorted"),
+         ]},
         {"title": "Maasai Beaded Bracelet", "type": "product",
          "price_range": (500, 2000),
          "subcategory": "jewellery-accessories",
-         "properties": [("Material", "Beads & leather"),
-                        ("Handmade", "Yes"),
-                        ("Origin", "Kenya")]},
+         "properties": [
+             ("Material", "Beads & leather"),
+             ("Color", "Red, blue, white"),
+             ("Handmade", "Yes"), ("Origin", "Kenya"),
+         ]},
     ],
 
-    # ────────────────────────────────────────────────────────
-    # Beauty & Personal Care
-    # ────────────────────────────────────────────────────────
+    # ── Beauty & Personal Care ────────────────────────────────
     "beauty-personal-care": [
         {"title": "Box Braids Installation", "type": "service",
          "price_range": (1500, 5000),
          "subcategory": "braiding-dreadlocks",
-         "properties": [("Duration", "3-4 hours"),
-                        ("Includes", "Hair, wash, style"),
-                        ("Style", "Assorted")]},
+         "properties": [
+             ("Duration", "3-4 hours"),
+             ("Includes", "Hair, wash, style"),
+             ("Style", "Assorted"),
+             ("Hair length", "Shoulder / mid-back"),
+         ]},
         {"title": "Hair Wash & Blow Dry", "type": "service",
          "price_range": (800, 2500),
          "subcategory": "hair-salons",
-         "properties": [("Duration", "1 hour"),
-                        ("Products", "Organic"),
-                        ("Extras", "Treatment available")]},
+         "properties": [
+             ("Duration", "1 hour"),
+             ("Products", "Organic"),
+             ("Extras", "Treatment available"),
+             ("Hair type", "All types"),
+         ]},
         {"title": "Men's Fade & Beard Trim", "type": "service",
          "price_range": (300, 1000),
          "subcategory": "barbershops",
-         "properties": [("Duration", "30 min"),
-                        ("Includes", "Line-up, hot towel"),
-                        ("Style", "Fade, kids cuts")]},
+         "properties": [
+             ("Duration", "30 min"),
+             ("Includes", "Line-up, hot towel"),
+             ("Style", "Fade, kids cuts"),
+             ("Walk-in", "Yes"),
+         ]},
         {"title": "Manicure & Pedicure", "type": "service",
          "price_range": (800, 2500),
          "subcategory": "nail-salons-manicure",
-         "properties": [("Duration", "1.5 hours"),
-                        ("Includes", "Gel polish"),
-                        ("Extras", "Nail art")]},
+         "properties": [
+             ("Duration", "1.5 hours"),
+             ("Includes", "Gel polish"),
+             ("Extras", "Nail art"),
+             ("Polish brand", "Assorted"),
+         ]},
         {"title": "Full Body Massage", "type": "service",
          "price_range": (2500, 8000),
          "subcategory": "spas-massage",
-         "properties": [("Duration", "90 minutes"),
-                        ("Type", "Deep tissue / Swedish"),
-                        ("Includes", "Oils")]},
+         "properties": [
+             ("Duration", "90 minutes"),
+             ("Type", "Deep tissue / Swedish"),
+             ("Includes", "Oils"),
+             ("Gender", "Male / female therapist"),
+         ]},
         {"title": "Bridal Makeup", "type": "service",
          "price_range": (5000, 20000),
          "subcategory": "makeup-artists",
-         "properties": [("Includes", "Trial + day-of application"),
-                        ("Coverage", "Full face")]},
+         "properties": [
+             ("Includes", "Trial + day-of application"),
+             ("Coverage", "Full face"),
+             ("Products", "High-end brands"),
+             ("Location", "On-site"),
+         ]},
         {"title": "Facial + Skincare Consult", "type": "service",
          "price_range": (1500, 5000),
          "subcategory": "skincare-aesthetics",
-         "properties": [("Duration", "45 minutes"),
-                        ("Includes", "Deep cleanse, mask"),
-                        ("Products", "Assorted brands")]},
+         "properties": [
+             ("Duration", "45 minutes"),
+             ("Includes", "Deep cleanse, mask"),
+             ("Products", "Assorted brands"),
+             ("Skin type", "All types"),
+         ]},
     ],
 
-    # ────────────────────────────────────────────────────────
-    # Health & Medical
-    # ────────────────────────────────────────────────────────
+    # ── Health & Medical ──────────────────────────────────────
     "health-medical": [
         {"title": "General Check-up", "type": "service",
          "price_range": (2000, 5000),
          "subcategory": "clinics-hospitals",
-         "properties": [("Duration", "30 min"),
-                        ("Includes", "BP, blood sugar, consultation")]},
+         "properties": [
+             ("Duration", "30 min"),
+             ("Includes", "BP, blood sugar, consultation"),
+             ("Doctor", "General practitioner"),
+             ("Report", "Same day"),
+         ]},
         {"title": "Dental Cleaning", "type": "service",
          "price_range": (2000, 6000),
          "subcategory": "dental-clinics",
-         "properties": [("Duration", "45 min"),
-                        ("Includes", "Scaling & polishing")]},
+         "properties": [
+             ("Duration", "45 min"),
+             ("Includes", "Scaling & polishing"),
+             ("Dentist", "Registered"),
+             ("X-ray", "Available"),
+         ]},
         {"title": "Eye Test", "type": "service",
          "price_range": (500, 2000),
          "subcategory": "opticians-eye-care",
-         "properties": [("Duration", "20 min"),
-                        ("Includes", "Vision chart, pressure test")]},
+         "properties": [
+             ("Duration", "20 min"),
+             ("Includes", "Vision chart, pressure test"),
+             ("Optician", "Licensed"),
+             ("Frames", "Available for sale"),
+         ]},
         {"title": "Full Lab Panel", "type": "service",
          "price_range": (3000, 8000),
          "subcategory": "diagnostic-labs",
-         "properties": [("Includes", "FBC, urinalysis, glucose"),
-                        ("Results", "Same day")]},
+         "properties": [
+             ("Includes", "FBC, urinalysis, glucose"),
+             ("Results", "Same day"),
+             ("Sample", "Blood, urine"),
+             ("Home visit", "Optional"),
+         ]},
         {"title": "Physiotherapy Session", "type": "service",
          "price_range": (1500, 5000),
          "subcategory": "physiotherapy",
-         "properties": [("Duration", "45 min"),
-                        ("Focus", "Back, neck, sports")]},
+         "properties": [
+             ("Duration", "45 min"),
+             ("Focus", "Back, neck, sports"),
+             ("Therapist", "Licensed"),
+             ("Location", "Clinic or home"),
+         ]},
         {"title": "Counselling Session", "type": "service",
          "price_range": (1000, 4000),
          "subcategory": "mental-health-counselling",
-         "properties": [("Duration", "50 min"),
-                        ("Mode", "In-person or online")]},
+         "properties": [
+             ("Duration", "50 min"),
+             ("Mode", "In-person or online"),
+             ("Therapist", "Licensed psychologist"),
+             ("Confidential", "Yes"),
+         ]},
         {"title": "Veterinary Visit", "type": "service",
          "price_range": (1500, 4000),
          "subcategory": "veterinary-services",
-         "properties": [("Duration", "30 min"),
-                        ("Covers", "Cats, dogs, small pets")]},
+         "properties": [
+             ("Duration", "30 min"),
+             ("Covers", "Cats, dogs, small pets"),
+             ("Vaccination", "Available"),
+             ("Location", "Clinic or farm visit"),
+         ]},
     ],
 
-    # ────────────────────────────────────────────────────────
-    # Automotive & Transport
-    # ────────────────────────────────────────────────────────
+    # ── Automotive & Transport ────────────────────────────────
     "automotive-transport": [
         {"title": "Toyota Axio", "type": "product",
          "price_range": (1200000, 1800000),
          "subcategory": "car-dealerships",
-         "properties": [("Mileage", "109,000 km"), ("Engine", "1500cc"),
-                        ("Fuel", "Petrol"), ("Transmission", "Auto"),
-                        ("Condition", "Kenyan Used")]},
+         "properties": [
+             ("Make", "Toyota"), ("Model", "Axio"),
+             ("Year", "2017"), ("Mileage", "109,000 km"),
+             ("Engine", "1500cc"), ("Fuel", "Petrol"),
+             ("Transmission", "Automatic"), ("Color", "Silver"),
+             ("Condition", "Kenyan Used"),
+         ]},
         {"title": "Honda Civic", "type": "product",
          "price_range": (900000, 1400000),
          "subcategory": "car-dealerships",
-         "properties": [("Mileage", "85,000 km"), ("Engine", "1800cc"),
-                        ("Fuel", "Petrol"), ("Transmission", "Auto"),
-                        ("Condition", "Foreign Used")]},
+         "properties": [
+             ("Make", "Honda"), ("Model", "Civic"),
+             ("Year", "2016"), ("Mileage", "85,000 km"),
+             ("Engine", "1800cc"), ("Fuel", "Petrol"),
+             ("Transmission", "Automatic"), ("Color", "White"),
+             ("Condition", "Foreign Used"),
+         ]},
         {"title": "Full Car Service", "type": "service",
          "price_range": (5000, 15000),
          "subcategory": "car-repairs-garages",
-         "properties": [("Duration", "3-4 hours"),
-                        ("Includes", "Oil, filters, brake check"),
-                        ("Warranty", "30 days")]},
+         "properties": [
+             ("Duration", "3-4 hours"),
+             ("Includes", "Oil, filters, brake check"),
+             ("Warranty", "30 days"),
+             ("Car type", "Saloon / Hatchback"),
+         ]},
         {"title": "Tire Replacement (4x)", "type": "service",
          "price_range": (12000, 30000),
          "subcategory": "tyre-shops",
-         "properties": [("Coverage", "4 tyres"),
-                        ("Brands", "Assorted"),
-                        ("Warranty", "6 months")]},
+         "properties": [
+             ("Coverage", "4 tyres"),
+             ("Brands", "Assorted"),
+             ("Size", "14-18 inch"),
+             ("Warranty", "6 months"),
+         ]},
         {"title": "Car Wash & Detailing", "type": "service",
          "price_range": (500, 3000),
          "subcategory": "car-wash-detailing",
-         "properties": [("Duration", "1 hour"),
-                        ("Includes", "Exterior wash, vacuum"),
-                        ("Extras", "Wax, polish")]},
+         "properties": [
+             ("Duration", "1 hour"),
+             ("Includes", "Exterior wash, vacuum"),
+             ("Extras", "Wax, polish"),
+             ("Water", "Recycled"),
+         ]},
         {"title": "Brake Pads", "type": "product",
          "price_range": (1500, 6000),
          "subcategory": "spare-parts-accessories",
-         "properties": [("Position", "Front / rear"),
-                        ("Fit", "Assorted vehicles"),
-                        ("Condition", "New")]},
+         "properties": [
+             ("Position", "Front / rear"),
+             ("Fit", "Assorted vehicles"),
+             ("Condition", "New"),
+             ("Warranty", "6 months"),
+         ]},
         {"title": "Boda Boda Delivery", "type": "service",
          "price_range": (100, 800),
          "subcategory": "taxi-ride-hailing",
-         "properties": [("Range", "Within Nairobi"),
-                        ("Speed", "Same-day")]},
+         "properties": [
+             ("Range", "Within Nairobi"),
+             ("Speed", "Same-day"),
+             ("Package size", "Up to 20 kg"),
+             ("Payment", "Cash or M-Pesa"),
+         ]},
         {"title": "Car Hire (Per Day)", "type": "rental",
          "price_range": (2500, 8000),
          "subcategory": "car-hire-rentals",
-         "properties": [("Duration", "24 hours"),
-                        ("Includes", "Insurance, driver optional")]},
+         "properties": [
+             ("Duration", "24 hours"),
+             ("Includes", "Insurance, driver optional"),
+             ("Car type", "Saloon / SUV"),
+             ("Mileage cap", "200 km/day"),
+         ]},
         {"title": "Driving School (10 lessons)", "type": "service",
          "price_range": (8000, 18000),
          "subcategory": "driving-schools",
-         "properties": [("Lessons", "10"),
-                        ("Type", "Automatic or manual")]},
+         "properties": [
+             ("Lessons", "10"),
+             ("Type", "Automatic or manual"),
+             ("Instructor", "NTSA certified"),
+             ("Car", "Provided"),
+         ]},
         {"title": "Motorcycle Servicing", "type": "service",
          "price_range": (500, 2000),
          "subcategory": "motorcycle-dealers-repairs",
-         "properties": [("Duration", "1 hour"),
-                        ("Includes", "Oil, chain, brakes")]},
+         "properties": [
+             ("Duration", "1 hour"),
+             ("Includes", "Oil, chain, brakes"),
+             ("Engine size", "100-250cc"),
+             ("Warranty", "30 days"),
+         ]},
     ],
 
-    # ────────────────────────────────────────────────────────
-    # Real Estate & Property
-    # ────────────────────────────────────────────────────────
+    # ── Real Estate & Property ────────────────────────────────
     "real-estate-property": [
         {"title": "3 Bedroom Apartment", "type": "property",
          "price_range": (6000000, 12000000),
          "subcategory": "property-sales",
-         "properties": [("Bedrooms", "3"), ("Bathrooms", "2"),
-                        ("Area", "120 sqm"), ("Parking", "2 spaces"),
-                        ("Condition", "New")]},
+         "properties": [
+             ("Bedrooms", "3"), ("Bathrooms", "2"),
+             ("Area", "120 sqm"), ("Parking", "2 spaces"),
+             ("Condition", "New"), ("Tenure", "Freehold"),
+             ("Floor", "3rd"),
+         ]},
         {"title": "2 Bedroom Rental", "type": "rental",
          "price_range": (30000, 60000),
          "subcategory": "property-rentals",
-         "properties": [("Bedrooms", "2"), ("Bathrooms", "1"),
-                        ("Area", "90 sqm"), ("Term", "Monthly")]},
+         "properties": [
+             ("Bedrooms", "2"), ("Bathrooms", "1"),
+             ("Area", "90 sqm"), ("Term", "Monthly"),
+             ("Deposit", "2 months"),
+             ("Furnished", "Semi-furnished"),
+         ]},
         {"title": "5 Acre Land", "type": "property",
          "price_range": (3000000, 8000000),
          "subcategory": "land-plots",
-         "properties": [("Area", "5 acres"), ("Title", "Freehold"),
-                        ("Soil", "Red volcanic")]},
+         "properties": [
+             ("Area", "5 acres"), ("Title", "Freehold"),
+             ("Soil", "Red volcanic"),
+             ("Water", "Borehole available"),
+         ]},
         {"title": "Plot in Kitengela", "type": "property",
          "price_range": (1500000, 4000000),
          "subcategory": "land-plots",
-         "properties": [("Size", "50 x 100 ft"), ("Title", "Ready"),
-                        ("Road access", "Yes")]},
+         "properties": [
+             ("Size", "50 x 100 ft"), ("Title", "Ready"),
+             ("Road access", "Yes"),
+             ("Water", "Available"),
+         ]},
         {"title": "Property Management", "type": "service",
          "price_range": (3000, 15000),
          "subcategory": "property-management",
-         "properties": [("Term", "Monthly"),
-                        ("Includes", "Rent collection, maintenance")]},
+         "properties": [
+             ("Term", "Monthly"),
+             ("Includes", "Rent collection, maintenance"),
+             ("Coverage", "Nairobi"),
+         ]},
         {"title": "Valuation Report", "type": "service",
          "price_range": (5000, 20000),
          "subcategory": "surveying-valuation",
-         "properties": [("Duration", "3 days"),
-                        ("Deliverable", "Written report")]},
+         "properties": [
+             ("Duration", "3 days"),
+             ("Deliverable", "Written report"),
+             ("Certified", "ISK registered"),
+         ]},
     ],
 
-    # ────────────────────────────────────────────────────────
-    # Technology & Digital
-    # ────────────────────────────────────────────────────────
+    # ── Technology & Digital ──────────────────────────────────
     "technology-digital": [
         {"title": "Samsung Galaxy A15", "type": "product",
          "price_range": (15000, 25000),
          "subcategory": "computer-repair-sales",
-         "properties": [("Storage", "128GB"), ("RAM", "6GB"),
-                        ("Battery", "5000mAh"), ("Condition", "Brand New")]},
+         "properties": [
+             ("Brand", "Samsung"),
+             ("Storage", "128GB"), ("RAM", "6GB"),
+             ("Battery", "5000mAh"), ("Screen", "6.5 inch"),
+             ("Color", "Blue / Black"),
+             ("Condition", "Brand New"),
+         ]},
         {"title": "iPhone 13 Pro", "type": "product",
          "price_range": (80000, 120000),
          "subcategory": "computer-repair-sales",
-         "properties": [("Storage", "256GB"), ("RAM", "6GB"),
-                        ("Screen", "6.1 inch"), ("Condition", "Refurbished")]},
+         "properties": [
+             ("Brand", "Apple"),
+             ("Storage", "256GB"), ("RAM", "6GB"),
+             ("Screen", "6.1 inch"), ("Color", "Graphite"),
+             ("Condition", "Refurbished"),
+             ("Battery health", "90%+"),
+         ]},
         {"title": "HP Pavilion Laptop", "type": "product",
          "price_range": (55000, 85000),
          "subcategory": "computer-repair-sales",
-         "properties": [("RAM", "8GB"), ("Storage", "512GB SSD"),
-                        ("Processor", "Intel i5"), ("Screen", "15.6 inch")]},
+         "properties": [
+             ("Brand", "HP"), ("Model", "Pavilion 15"),
+             ("RAM", "8GB"), ("Storage", "512GB SSD"),
+             ("Processor", "Intel Core i5"),
+             ("Screen", "15.6 inch"),
+             ("OS", "Windows 11"),
+             ("Condition", "New"),
+         ]},
+        {"title": "Dell Inspiron Laptop", "type": "product",
+         "price_range": (60000, 95000),
+         "subcategory": "computer-repair-sales",
+         "properties": [
+             ("Brand", "Dell"), ("Model", "Inspiron 15"),
+             ("RAM", "16GB"), ("Storage", "1TB HDD + 256GB SSD"),
+             ("Processor", "Intel Core i7"),
+             ("Screen", "15.6 inch"),
+             ("OS", "Windows 11"),
+             ("Condition", "New"),
+         ]},
+        {"title": "MacBook Air M2", "type": "product",
+         "price_range": (120000, 180000),
+         "subcategory": "computer-repair-sales",
+         "properties": [
+             ("Brand", "Apple"),
+             ("Model", "MacBook Air M2"),
+             ("RAM", "8GB"), ("Storage", "256GB SSD"),
+             ("Processor", "Apple M2"),
+             ("Screen", "13.6 inch"),
+             ("Condition", "Refurbished"),
+         ]},
         {"title": "Website Development", "type": "service",
          "price_range": (30000, 150000),
          "subcategory": "web-design-hosting",
-         "properties": [("Deliverable", "Responsive website"),
-                        ("Stack", "React, Django"),
-                        ("Duration", "2-4 weeks")]},
+         "properties": [
+             ("Deliverable", "Responsive website"),
+             ("Stack", "React, Django"),
+             ("Duration", "2-4 weeks"),
+             ("Support", "3 months"),
+         ]},
         {"title": "Mobile App (MVP)", "type": "service",
          "price_range": (80000, 400000),
          "subcategory": "mobile-app-development",
-         "properties": [("Deliverable", "iOS + Android MVP"),
-                        ("Duration", "4-8 weeks")]},
+         "properties": [
+             ("Deliverable", "iOS + Android MVP"),
+             ("Duration", "4-8 weeks"),
+             ("Stack", "React Native / Flutter"),
+         ]},
         {"title": "Digital Marketing Package", "type": "service",
          "price_range": (15000, 80000),
          "subcategory": "digital-marketing-seo",
-         "properties": [("Term", "Monthly"),
-                        ("Channels", "Meta, Google, TikTok")]},
+         "properties": [
+             ("Term", "Monthly"),
+             ("Channels", "Meta, Google, TikTok"),
+             ("Reports", "Weekly"),
+         ]},
         {"title": "Logo & Brand Kit", "type": "service",
          "price_range": (8000, 40000),
          "subcategory": "graphic-design-branding",
-         "properties": [("Deliverable", "Logo, fonts, palette"),
-                        ("Files", "AI, PNG, SVG")]},
+         "properties": [
+             ("Deliverable", "Logo, fonts, palette"),
+             ("Files", "AI, PNG, SVG"),
+             ("Revisions", "3 rounds"),
+         ]},
         {"title": "Phone Screen Repair", "type": "service",
          "price_range": (1500, 8000),
          "subcategory": "electronics-repair",
-         "properties": [("Duration", "1-2 hours"),
-                        ("Warranty", "30 days")]},
+         "properties": [
+             ("Duration", "1-2 hours"),
+             ("Warranty", "30 days"),
+             ("Covers", "iPhone, Samsung, Tecno"),
+         ]},
     ],
 
-    # ────────────────────────────────────────────────────────
-    # Professional Services
-    # ────────────────────────────────────────────────────────
+    # ── Professional Services ─────────────────────────────────
     "professional-services": [
         {"title": "Company Registration", "type": "service",
          "price_range": (5000, 15000),
          "subcategory": "business-consultancy",
-         "properties": [("Duration", "5-10 working days"),
-                        ("Deliverable", "Certificate + KRA PIN")]},
+         "properties": [
+             ("Duration", "5-10 working days"),
+             ("Deliverable", "Certificate + KRA PIN"),
+             ("Includes", "CR12, articles"),
+         ]},
         {"title": "Annual Tax Filing", "type": "service",
          "price_range": (5000, 25000),
          "subcategory": "tax-audit-services",
-         "properties": [("Includes", "Returns + advisory"),
-                        ("Duration", "3-5 days")]},
+         "properties": [
+             ("Includes", "Returns + advisory"),
+             ("Duration", "3-5 days"),
+             ("Filing", "KRA iTax"),
+         ]},
         {"title": "Bookkeeping (Monthly)", "type": "service",
          "price_range": (8000, 40000),
          "subcategory": "accounting-bookkeeping",
-         "properties": [("Term", "Monthly"),
-                        ("Includes", "Ledger, bank recon")]},
+         "properties": [
+             ("Term", "Monthly"),
+             ("Includes", "Ledger, bank recon"),
+             ("Software", "QuickBooks / Zoho"),
+         ]},
         {"title": "Legal Consultation", "type": "service",
          "price_range": (3000, 12000),
          "subcategory": "legal-advocate-services",
-         "properties": [("Duration", "1 hour"),
-                        ("Mode", "In-person or video")]},
+         "properties": [
+             ("Duration", "1 hour"),
+             ("Mode", "In-person or video"),
+             ("Advocate", "LSK registered"),
+         ]},
         {"title": "Recruitment Package", "type": "service",
          "price_range": (20000, 80000),
          "subcategory": "hr-recruitment",
-         "properties": [("Deliverable", "Shortlist + interviews"),
-                        ("Duration", "2-4 weeks")]},
+         "properties": [
+             ("Deliverable", "Shortlist + interviews"),
+             ("Duration", "2-4 weeks"),
+             ("Roles", "Entry to mid-level"),
+         ]},
         {"title": "Insurance Quote", "type": "service",
          "price_range": (500, 5000),
          "subcategory": "insurance-services",
-         "properties": [("Type", "Motor, medical, life"),
-                        ("Deliverable", "Custom quote")]},
+         "properties": [
+             ("Type", "Motor, medical, life"),
+             ("Deliverable", "Custom quote"),
+             ("Providers", "Multiple"),
+         ]},
         {"title": "PR & Media Campaign", "type": "service",
          "price_range": (25000, 150000),
          "subcategory": "marketing-pr-agencies",
-         "properties": [("Term", "Monthly"),
-                        ("Deliverable", "Press, social, content")]},
+         "properties": [
+             ("Term", "Monthly"),
+             ("Deliverable", "Press, social, content"),
+             ("Reach", "Targeted"),
+         ]},
     ],
 
-    # ────────────────────────────────────────────────────────
-    # Education & Training
-    # ────────────────────────────────────────────────────────
+    # ── Education & Training ──────────────────────────────────
     "education-training": [
         {"title": "Programming Books Bundle", "type": "product",
          "price_range": (1500, 5000),
          "subcategory": "online-courses-elearning",
-         "properties": [("Books", "5"), ("Topics", "Python, JS, SQL"),
-                        ("Condition", "Used")]},
+         "properties": [
+             ("Books", "5"), ("Topics", "Python, JS, SQL"),
+             ("Condition", "Used"),
+             ("Language", "English"),
+         ]},
         {"title": "Private Tutoring", "type": "service",
          "price_range": (1500, 6000),
          "subcategory": "tutoring-coaching",
-         "properties": [("Duration", "1 hour"),
-                        ("Subjects", "Math, Science"),
-                        ("Level", "High School")]},
+         "properties": [
+             ("Duration", "1 hour"),
+             ("Subjects", "Math, Science"),
+             ("Level", "High School"),
+             ("Mode", "In-person or online"),
+         ]},
         {"title": "Swahili Lessons", "type": "service",
          "price_range": (2000, 8000),
          "subcategory": "language-schools",
-         "properties": [("Duration", "1 hour"),
-                        ("Level", "Beginner to intermediate")]},
+         "properties": [
+             ("Duration", "1 hour"),
+             ("Level", "Beginner to intermediate"),
+             ("Format", "Group or private"),
+         ]},
         {"title": "KCSE Revision Course", "type": "service",
          "price_range": (5000, 20000),
          "subcategory": "exam-preparation",
-         "properties": [("Duration", "4 weeks"),
-                        ("Subjects", "Math, English, Sciences")]},
+         "properties": [
+             ("Duration", "4 weeks"),
+             ("Subjects", "Math, English, Sciences"),
+             ("Mock exams", "Included"),
+         ]},
         {"title": "Guitar Lessons", "type": "service",
          "price_range": (2000, 6000),
          "subcategory": "music-arts-schools",
-         "properties": [("Duration", "1 hour"),
-                        ("Level", "Beginner")]},
+         "properties": [
+             ("Duration", "1 hour"),
+             ("Level", "Beginner"),
+             ("Instrument", "Acoustic or electric"),
+         ]},
     ],
 
-    # ────────────────────────────────────────────────────────
-    # Events & Entertainment
-    # ────────────────────────────────────────────────────────
+    # ── Events & Entertainment ────────────────────────────────
     "events-entertainment": [
         {"title": "Wedding Photography", "type": "service",
          "price_range": (40000, 150000),
          "subcategory": "wedding-services",
-         "properties": [("Duration", "Full day"),
-                        ("Deliverable", "500+ edited photos")]},
+         "properties": [
+             ("Duration", "Full day"),
+             ("Deliverable", "500+ edited photos"),
+             ("Album", "Hardcover included"),
+         ]},
         {"title": "Event Photography", "type": "service",
          "price_range": (5000, 15000),
          "subcategory": "photography-videography",
-         "properties": [("Duration", "2 hours"), ("Photos", "50 edited"),
-                        ("Deliverable", "High-res digital")]},
+         "properties": [
+             ("Duration", "2 hours"),
+             ("Photos", "50 edited"),
+             ("Deliverable", "High-res digital"),
+         ]},
         {"title": "DJ & Sound System", "type": "service",
          "price_range": (15000, 50000),
          "subcategory": "djs-sound-systems",
-         "properties": [("Duration", "4-8 hours"),
-                        ("Includes", "Lighting, MC")]},
+         "properties": [
+             ("Duration", "4-8 hours"),
+             ("Includes", "Lighting, MC"),
+             ("Equipment", "Professional grade"),
+         ]},
         {"title": "Tent & Chair Hire", "type": "service",
          "price_range": (15000, 80000),
          "subcategory": "tents-chairs-decor",
-         "properties": [("Guests", "100-500"),
-                        ("Includes", "Tables, decor")]},
+         "properties": [
+             ("Guests", "100-500"),
+             ("Includes", "Tables, decor"),
+             ("Setup", "Included"),
+         ]},
         {"title": "Full Event Planning", "type": "service",
          "price_range": (30000, 200000),
          "subcategory": "event-planning-management",
-         "properties": [("Type", "Wedding, birthday, corporate"),
-                        ("Deliverable", "End-to-end")]},
+         "properties": [
+             ("Type", "Wedding, birthday, corporate"),
+             ("Deliverable", "End-to-end"),
+             ("Team", "Coordinator + assistants"),
+         ]},
     ],
 
-    # ────────────────────────────────────────────────────────
-    # Arts, Crafts & Design
-    # ────────────────────────────────────────────────────────
+    # ── Arts, Crafts & Design ─────────────────────────────────
     "arts-crafts-design": [
         {"title": "Wooden Dining Table", "type": "product",
          "price_range": (25000, 60000),
          "subcategory": "furniture-making-carpentry",
-         "properties": [("Material", "Mahogany"), ("Seats", "6"),
-                        ("Condition", "New")]},
+         "properties": [
+             ("Material", "Mahogany"), ("Seats", "6"),
+             ("Condition", "New"),
+             ("Finish", "Varnish"),
+             ("Dimensions", "180 x 90 cm"),
+         ]},
         {"title": "Handmade Beaded Necklace", "type": "product",
          "price_range": (1500, 6000),
          "subcategory": "beadwork-jewellery-making",
-         "properties": [("Material", "Beads & Leather"),
-                        ("Condition", "New")]},
+         "properties": [
+             ("Material", "Beads & Leather"),
+             ("Color", "Multi"),
+             ("Condition", "New"),
+             ("Handmade", "Yes"),
+         ]},
         {"title": "Acrylic on Canvas", "type": "product",
          "price_range": (8000, 40000),
          "subcategory": "art-galleries-paintings",
-         "properties": [("Size", "60 x 90 cm"), ("Framed", "No"),
-                        ("Style", "Abstract")]},
+         "properties": [
+             ("Size", "60 x 90 cm"),
+             ("Framed", "No"),
+             ("Style", "Abstract"),
+             ("Medium", "Acrylic"),
+         ]},
         {"title": "Handmade Soap (Pack)", "type": "product",
          "price_range": (500, 2000),
          "subcategory": "handmade-crafts",
-         "properties": [("Pack", "3 bars"),
-                        ("Ingredients", "Natural oils")]},
+         "properties": [
+             ("Pack", "3 bars"),
+             ("Ingredients", "Natural oils"),
+             ("Scent", "Lavender / lemongrass"),
+         ]},
         {"title": "Wooden Salad Bowl Set", "type": "product",
          "price_range": (1500, 6000),
          "subcategory": "sculpture-wood-carving",
-         "properties": [("Pieces", "3"), ("Material", "Mahogany")]},
+         "properties": [
+             ("Pieces", "3"),
+             ("Material", "Mahogany"),
+             ("Finish", "Food-safe oil"),
+         ]},
     ],
 
-    # ────────────────────────────────────────────────────────
-    # Agriculture & Farming
-    # ────────────────────────────────────────────────────────
+    # ── Agriculture & Farming ─────────────────────────────────
     "agriculture-farming": [
         {"title": "DAP Fertilizer (50 kg)", "type": "product",
          "price_range": (3000, 5500),
          "subcategory": "seeds-fertilizers",
-         "properties": [("Bag", "50 kg"), ("Type", "DAP"),
-                        ("Brand", "Assorted")]},
+         "properties": [
+             ("Bag", "50 kg"), ("Type", "DAP"),
+             ("Brand", "Assorted"),
+             ("Usage", "Planting"),
+         ]},
         {"title": "Poultry Feed (50 kg)", "type": "product",
          "price_range": (2200, 3500),
          "subcategory": "animal-feeds",
-         "properties": [("Bag", "50 kg"), ("Type", "Growers mash")]},
+         "properties": [
+             ("Bag", "50 kg"), ("Type", "Growers mash"),
+             ("Stage", "Chicks to layers"),
+         ]},
         {"title": "Day-Old Chicks (50)", "type": "product",
          "price_range": (5000, 15000),
          "subcategory": "livestock-poultry",
-         "properties": [("Count", "50 chicks"),
-                        ("Breed", "Kuroiler / broiler")]},
+         "properties": [
+             ("Count", "50 chicks"),
+             ("Breed", "Kuroiler / broiler"),
+             ("Vaccinated", "Yes"),
+         ]},
         {"title": "Fresh Avocados (10 kg)", "type": "product",
          "price_range": (800, 2500),
          "subcategory": "fresh-farm-produce-wholesale",
-         "properties": [("Weight", "10 kg"), ("Grade", "Export")]},
+         "properties": [
+             ("Weight", "10 kg"),
+             ("Grade", "Export"),
+             ("Variety", "Hass"),
+         ]},
         {"title": "Dairy Cow (Friesian)", "type": "product",
          "price_range": (60000, 150000),
          "subcategory": "livestock-poultry",
-         "properties": [("Age", "2-3 years"), ("Milk/day", "15-20 litres")]},
+         "properties": [
+             ("Age", "2-3 years"),
+             ("Milk/day", "15-20 litres"),
+             ("Breed", "Friesian"),
+             ("Vaccinated", "Yes"),
+         ]},
         {"title": "Agricultural Consultancy", "type": "service",
          "price_range": (3000, 10000),
          "subcategory": "agri-consulting-extension",
-         "properties": [("Duration", "Half-day farm visit"),
-                        ("Deliverable", "Written report")]},
+         "properties": [
+             ("Duration", "Half-day farm visit"),
+             ("Deliverable", "Written report"),
+             ("Coverage", "Crops & livestock"),
+         ]},
     ],
 
-    # ────────────────────────────────────────────────────────
-    # Home Services & Repairs
-    # ────────────────────────────────────────────────────────
+    # ── Home Services & Repairs ───────────────────────────────
     "home-services-repairs": [
         {"title": "Plumbing Repair", "type": "service",
          "price_range": (2000, 8000),
          "subcategory": "plumbing-services",
-         "properties": [("Coverage", "Nairobi"),
-                        ("Availability", "Weekdays & weekends"),
-                        ("Warranty", "30 days")]},
+         "properties": [
+             ("Coverage", "Nairobi"),
+             ("Availability", "Weekdays & weekends"),
+             ("Warranty", "30 days"),
+         ]},
         {"title": "Electrical Wiring Job", "type": "service",
          "price_range": (3000, 15000),
          "subcategory": "electrical-services",
-         "properties": [("Duration", "Half-day"),
-                        ("Coverage", "Domestic & commercial")]},
+         "properties": [
+             ("Duration", "Half-day"),
+             ("Coverage", "Domestic & commercial"),
+             ("Certified", "Yes"),
+         ]},
         {"title": "Deep Cleaning (3BR)", "type": "service",
          "price_range": (3000, 10000),
          "subcategory": "cleaning-services",
-         "properties": [("Duration", "4-6 hours"),
-                        ("Includes", "Kitchen, bathrooms, floors")]},
+         "properties": [
+             ("Duration", "4-6 hours"),
+             ("Includes", "Kitchen, bathrooms, floors"),
+             ("Staff", "2 cleaners"),
+         ]},
         {"title": "Pest Control Service", "type": "service",
          "price_range": (3000, 12000),
          "subcategory": "pest-control-fumigation",
-         "properties": [("Duration", "1 hour"),
-                        ("Includes", "Cockroaches, termites, rodents"),
-                        ("Warranty", "60 days")]},
+         "properties": [
+             ("Duration", "1 hour"),
+             ("Includes", "Cockroaches, termites, rodents"),
+             ("Warranty", "60 days"),
+         ]},
         {"title": "House Painting", "type": "service",
          "price_range": (5000, 30000),
          "subcategory": "painting-decorating",
-         "properties": [("Coverage", "Interior / exterior"),
-                        ("Includes", "Primer, 2 coats, labour")]},
+         "properties": [
+             ("Coverage", "Interior / exterior"),
+             ("Includes", "Primer, 2 coats, labour"),
+             ("Colors", "Custom"),
+         ]},
         {"title": "Custom Carpentry", "type": "service",
          "price_range": (8000, 50000),
          "subcategory": "carpentry-woodwork",
-         "properties": [("Deliverable", "Custom furniture"),
-                        ("Duration", "1-2 weeks")]},
+         "properties": [
+             ("Deliverable", "Custom furniture"),
+             ("Duration", "1-2 weeks"),
+             ("Material", "Mahogany / cypress"),
+         ]},
         {"title": "Aircon Installation", "type": "service",
          "price_range": (4000, 15000),
          "subcategory": "hvac-air-conditioning",
-         "properties": [("Duration", "3-4 hours"),
-                        ("Includes", "Mounting, gas, test")]},
+         "properties": [
+             ("Duration", "3-4 hours"),
+             ("Includes", "Mounting, gas, test"),
+             ("Unit size", "1-2 HP"),
+         ]},
         {"title": "Laundry & Ironing", "type": "service",
          "price_range": (300, 2000),
          "subcategory": "laundry-dry-cleaning",
-         "properties": [("Turnaround", "24-48 hours"),
-                        ("Pickup", "Available")]},
+         "properties": [
+             ("Turnaround", "24-48 hours"),
+             ("Pickup", "Available"),
+             ("Pieces", "Up to 20"),
+         ]},
     ],
 
-    # ────────────────────────────────────────────────────────
-    # Hospitality & Tourism
-    # ────────────────────────────────────────────────────────
+    # ── Hospitality & Tourism ─────────────────────────────────
     "hospitality-tourism": [
         {"title": "Maasai Mara Safari", "type": "service",
          "price_range": (30000, 80000),
          "subcategory": "safari-operators",
-         "properties": [("Duration", "3 days"),
-                        ("Includes", "Transport, meals, lodge"),
-                        ("Group size", "6")]},
+         "properties": [
+             ("Duration", "3 days"),
+             ("Includes", "Transport, meals, lodge"),
+             ("Group size", "6"),
+             ("Park fees", "Included"),
+         ]},
         {"title": "Diani Beach Package", "type": "service",
          "price_range": (20000, 50000),
          "subcategory": "travel-agencies-tours",
-         "properties": [("Nights", "3"),
-                        ("Includes", "Flight, hotel, meals"),
-                        ("Season", "Year-round")]},
+         "properties": [
+             ("Nights", "3"),
+             ("Includes", "Flight, hotel, meals"),
+             ("Season", "Year-round"),
+         ]},
         {"title": "Weekend Getaway", "type": "rental",
          "price_range": (8000, 30000),
          "subcategory": "airbnb-short-stay-rentals",
-         "properties": [("Nights", "2"), ("Guests", "4"),
-                        ("Amenities", "Wi-Fi, kitchen")]},
+         "properties": [
+             ("Nights", "2"), ("Guests", "4"),
+             ("Amenities", "Wi-Fi, kitchen"),
+             ("Location", "Naivasha / Nanyuki"),
+         ]},
         {"title": "Hotel Room (Standard)", "type": "rental",
          "price_range": (3500, 12000),
          "subcategory": "hotels-lodges",
-         "properties": [("Guests", "2"), ("Breakfast", "Included"),
-                        ("Location", "City centre")]},
+         "properties": [
+             ("Guests", "2"),
+             ("Breakfast", "Included"),
+             ("Location", "City centre"),
+             ("Rating", "3-4 star"),
+         ]},
         {"title": "Conference Venue", "type": "rental",
          "price_range": (15000, 80000),
          "subcategory": "conference-event-venues",
-         "properties": [("Capacity", "50-200"),
-                        ("Includes", "Projector, sound, Wi-Fi")]},
+         "properties": [
+             ("Capacity", "50-200"),
+             ("Includes", "Projector, sound, Wi-Fi"),
+             ("Catering", "Optional"),
+         ]},
     ],
 
-    # ────────────────────────────────────────────────────────
-    # Media & Publishing
-    # ────────────────────────────────────────────────────────
+    # ── Media & Publishing ────────────────────────────────────
     "media-publishing": [
         {"title": "Business Cards (100)", "type": "product",
          "price_range": (1500, 5000),
          "subcategory": "printing-photocopying",
-         "properties": [("Count", "100"), ("Finish", "Matte / gloss"),
-                        ("Turnaround", "2-3 days")]},
+         "properties": [
+             ("Count", "100"),
+             ("Finish", "Matte / gloss"),
+             ("Turnaround", "2-3 days"),
+             ("Paper", "300 gsm"),
+         ]},
         {"title": "Vinyl Banner (2m x 1m)", "type": "product",
          "price_range": (2500, 8000),
          "subcategory": "signage-banners",
-         "properties": [("Size", "2m x 1m"),
-                        ("Material", "Vinyl"),
-                        ("Eyelets", "Yes")]},
+         "properties": [
+             ("Size", "2m x 1m"),
+             ("Material", "Vinyl"),
+             ("Eyelets", "Yes"),
+         ]},
         {"title": "Company Video (2 min)", "type": "service",
          "price_range": (40000, 150000),
          "subcategory": "video-production",
-         "properties": [("Duration", "2-3 minutes"),
-                        ("Includes", "Script, shoot, edit")]},
+         "properties": [
+             ("Duration", "2-3 minutes"),
+             ("Includes", "Script, shoot, edit"),
+             ("Delivery", "2-3 weeks"),
+         ]},
         {"title": "Podcast Recording", "type": "service",
          "price_range": (3000, 12000),
          "subcategory": "podcasting-audio-production",
-         "properties": [("Duration", "1 hour"),
-                        ("Includes", "Studio, editing")]},
+         "properties": [
+             ("Duration", "1 hour"),
+             ("Includes", "Studio, editing"),
+             ("Episodes", "1"),
+         ]},
         {"title": "Studio Headshots", "type": "service",
          "price_range": (2000, 8000),
          "subcategory": "photography-studios",
-         "properties": [("Duration", "30 min"),
-                        ("Deliverable", "10 edited photos")]},
+         "properties": [
+             ("Duration", "30 min"),
+             ("Deliverable", "10 edited photos"),
+             ("Backgrounds", "White / grey"),
+         ]},
     ],
 
-    # ────────────────────────────────────────────────────────
-    # Fashion & Tailoring
-    # ────────────────────────────────────────────────────────
+    # ── Fashion & Tailoring ───────────────────────────────────
     "fashion-tailoring": [
         {"title": "Ankara Print Dress", "type": "product",
          "price_range": (2500, 5500),
          "subcategory": "kitenge-african-prints",
-         "properties": [("Size", "M"), ("Color", "Multi"),
-                        ("Material", "Cotton"), ("Condition", "New")]},
+         "properties": [
+             ("Size", "M"), ("Color", "Multi"),
+             ("Material", "Cotton"), ("Condition", "New"),
+             ("Pattern", "Ankara"),
+         ]},
         {"title": "Leather Handbag", "type": "product",
          "price_range": (3000, 8000),
          "subcategory": "bag-luggage-making",
-         "properties": [("Color", "Brown"), ("Material", "Leather"),
-                        ("Condition", "New")]},
+         "properties": [
+             ("Color", "Brown"), ("Material", "Leather"),
+             ("Condition", "New"),
+             ("Size", "Medium"),
+         ]},
         {"title": "Custom Suit", "type": "service",
          "price_range": (15000, 45000),
          "subcategory": "custom-fashion-design",
-         "properties": [("Material", "Italian wool blend"),
-                        ("Turnaround", "2-3 weeks")]},
+         "properties": [
+             ("Material", "Italian wool blend"),
+             ("Turnaround", "2-3 weeks"),
+             ("Includes", "Jacket, trousers, waistcoat"),
+             ("Fit", "Custom"),
+         ]},
         {"title": "Bridal Gown", "type": "product",
          "price_range": (30000, 120000),
          "subcategory": "bridal-wedding-wear",
-         "properties": [("Size", "Custom fit"),
-                        ("Material", "Lace + satin")]},
+         "properties": [
+             ("Size", "Custom fit"),
+             ("Material", "Lace + satin"),
+             ("Color", "White / ivory"),
+         ]},
         {"title": "Shoe Repair", "type": "service",
          "price_range": (300, 1500),
          "subcategory": "shoe-making-repair",
-         "properties": [("Turnaround", "Same day"),
-                        ("Coverage", "All leather shoes")]},
+         "properties": [
+             ("Turnaround", "Same day"),
+             ("Coverage", "All leather shoes"),
+             ("Pickup", "Available"),
+         ]},
     ],
 
-    # ────────────────────────────────────────────────────────
-    # Sports, Fitness & Recreation
-    # ────────────────────────────────────────────────────────
+    # ── Sports, Fitness & Recreation ──────────────────────────
     "sports-fitness-recreation": [
         {"title": "Gym Membership (Monthly)", "type": "service",
          "price_range": (2000, 8000),
          "subcategory": "gyms-fitness-centres",
-         "properties": [("Term", "Monthly"),
-                        ("Includes", "All classes, weights")]},
+         "properties": [
+             ("Term", "Monthly"),
+             ("Includes", "All classes, weights"),
+             ("Hours", "5 AM - 10 PM"),
+         ]},
         {"title": "Yoga Classes", "type": "service",
          "price_range": (1000, 5000),
          "subcategory": "yoga-pilates-studios",
-         "properties": [("Duration", "1 hour"),
-                        ("Level", "All levels"),
-                        ("Frequency", "Weekly")]},
+         "properties": [
+             ("Duration", "1 hour"),
+             ("Level", "All levels"),
+             ("Frequency", "Weekly"),
+         ]},
         {"title": "Treadmill", "type": "product",
          "price_range": (80000, 200000),
          "subcategory": "sports-equipment-kits",
-         "properties": [("Brand", "Merax"), ("Max speed", "12 km/h"),
-                        ("Condition", "New")]},
+         "properties": [
+             ("Brand", "Merax"),
+             ("Max speed", "12 km/h"),
+             ("Condition", "New"),
+             ("Warranty", "1 year"),
+             ("Motor", "2.5 HP"),
+         ]},
         {"title": "Swimming Lessons", "type": "service",
          "price_range": (3000, 12000),
          "subcategory": "swimming-pools-lessons",
-         "properties": [("Package", "8 sessions"),
-                        ("Age", "Kids or adults")]},
+         "properties": [
+             ("Package", "8 sessions"),
+             ("Age", "Kids or adults"),
+             ("Pool", "Heated"),
+         ]},
         {"title": "Football Academy", "type": "service",
          "price_range": (5000, 20000),
          "subcategory": "sports-clubs-academies",
-         "properties": [("Term", "Monthly"),
-                        ("Ages", "8-16")]},
+         "properties": [
+             ("Term", "Monthly"),
+             ("Ages", "8-16"),
+             ("Sessions", "3 per week"),
+         ]},
     ],
 
-    # ────────────────────────────────────────────────────────
-    # Financial Services
-    # ────────────────────────────────────────────────────────
+    # ── Financial Services ────────────────────────────────────
     "financial-services": [
         {"title": "Business Loan Advisory", "type": "service",
          "price_range": (2000, 10000),
          "subcategory": "lending-credit-services",
-         "properties": [("Mode", "Consultation"),
-                        ("Deliverable", "Application pack")]},
+         "properties": [
+             ("Mode", "Consultation"),
+             ("Deliverable", "Application pack"),
+             ("Duration", "1 hour"),
+         ]},
         {"title": "SACCO Membership", "type": "service",
          "price_range": (1000, 5000),
          "subcategory": "saccos",
-         "properties": [("Deposit", "Monthly"), ("Benefits", "Dividends")]},
+         "properties": [
+             ("Deposit", "Monthly"),
+             ("Benefits", "Dividends"),
+             ("Loans", "Available"),
+         ]},
         {"title": "Mobile Money Float", "type": "service",
          "price_range": (100, 500),
          "subcategory": "mobile-money-agents",
-         "properties": [("Service", "Deposit, withdraw, send")]},
+         "properties": [
+             ("Service", "Deposit, withdraw, send"),
+             ("Providers", "M-Pesa, Airtel Money"),
+         ]},
         {"title": "Forex Exchange", "type": "service",
          "price_range": (100, 100000),
          "subcategory": "forex-bureaus",
-         "properties": [("Currency", "USD, GBP, EUR")]},
+         "properties": [
+             ("Currency", "USD, GBP, EUR"),
+             ("Rates", "Market"),
+         ]},
         {"title": "Insurance Quote", "type": "service",
          "price_range": (500, 5000),
          "subcategory": "insurance-brokers",
-         "properties": [("Type", "Motor, medical, life")]},
+         "properties": [
+             ("Type", "Motor, medical, life"),
+             ("Providers", "Multiple"),
+         ]},
     ],
 
-    # ────────────────────────────────────────────────────────
-    # Construction & Building
-    # ────────────────────────────────────────────────────────
+    # ── Construction & Building ───────────────────────────────
     "construction-building": [
         {"title": "House Building (3BR)", "type": "service",
          "price_range": (1500000, 5000000),
          "subcategory": "general-contractors",
-         "properties": [("Duration", "4-6 months"),
-                        ("Size", "3 bedroom, 2 bath")]},
+         "properties": [
+             ("Duration", "4-6 months"),
+             ("Size", "3 bedroom, 2 bath"),
+             ("Includes", "Labour + materials"),
+         ]},
         {"title": "Cement (50 kg)", "type": "product",
          "price_range": (750, 1100),
          "subcategory": "cement-building-materials",
-         "properties": [("Bag", "50 kg"), ("Grade", "32.5"),
-                        ("Brand", "Bamburi / Simba")]},
+         "properties": [
+             ("Bag", "50 kg"), ("Grade", "32.5"),
+             ("Brand", "Bamburi / Simba"),
+             ("Usage", "General construction"),
+         ]},
         {"title": "Timber (per metre)", "type": "product",
          "price_range": (200, 800),
          "subcategory": "timber-wood-suppliers",
-         "properties": [("Length", "Per metre"),
-                        ("Type", "Cypress / pine")]},
+         "properties": [
+             ("Length", "Per metre"),
+             ("Type", "Cypress / pine"),
+             ("Treatment", "Treated"),
+         ]},
         {"title": "Roofing Installation", "type": "service",
          "price_range": (5000, 50000),
          "subcategory": "roofing-materials-services",
-         "properties": [("Roof type", "Iron sheets / tiles"),
-                        ("Includes", "Labour + materials")]},
+         "properties": [
+             ("Roof type", "Iron sheets / tiles"),
+             ("Includes", "Labour + materials"),
+             ("Warranty", "1 year"),
+         ]},
         {"title": "Metal Fabrication", "type": "service",
          "price_range": (3000, 30000),
          "subcategory": "steel-metal-fabricators",
-         "properties": [("Deliverable", "Gates, grilles, frames")]},
+         "properties": [
+             ("Deliverable", "Gates, grilles, frames"),
+             ("Material", "Steel / wrought iron"),
+         ]},
         {"title": "Architect Consultation", "type": "service",
          "price_range": (5000, 30000),
          "subcategory": "architects-quantity-surveyors",
-         "properties": [("Duration", "2 hours"),
-                        ("Deliverable", "Conceptual drawings")]},
+         "properties": [
+             ("Duration", "2 hours"),
+             ("Deliverable", "Conceptual drawings"),
+             ("Certified", "BORAQS registered"),
+         ]},
     ],
 
-    # ────────────────────────────────────────────────────────
-    # Religious & Community
-    # ────────────────────────────────────────────────────────
+    # ── Religious & Community ─────────────────────────────────
     "religious-community": [
         {"title": "Church Service", "type": "service",
          "price_range": (0, 0),
          "subcategory": "churches",
-         "properties": [("Day", "Sunday"), ("Time", "10 AM")]},
+         "properties": [
+             ("Day", "Sunday"), ("Time", "10 AM"),
+             ("Language", "English & Swahili"),
+         ]},
         {"title": "Community Event", "type": "service",
          "price_range": (0, 0),
          "subcategory": "community-organisations",
-         "properties": [("Open to", "All"), ("Fee", "Free")]},
+         "properties": [
+             ("Open to", "All"), ("Fee", "Free"),
+             ("Frequency", "Monthly"),
+         ]},
         {"title": "Youth Mentorship", "type": "service",
          "price_range": (0, 500),
          "subcategory": "youth-groups",
-         "properties": [("Age group", "13-24")]},
+         "properties": [
+             ("Age group", "13-24"),
+             ("Frequency", "Weekly"),
+         ]},
         {"title": "Women's Group Meeting", "type": "service",
          "price_range": (0, 0),
          "subcategory": "womens-groups",
-         "properties": [("Frequency", "Weekly")]},
+         "properties": [
+             ("Frequency", "Weekly"),
+             ("Open to", "Women"),
+         ]},
     ],
 
-    # ────────────────────────────────────────────────────────
-    # Pets & Animal Care
-    # ────────────────────────────────────────────────────────
+    # ── Pets & Animal Care ────────────────────────────────────
     "pets-animal-care": [
         {"title": "Vet Consultation", "type": "service",
          "price_range": (1000, 4000),
          "subcategory": "veterinary-clinics",
-         "properties": [("Duration", "20-30 min"),
-                        ("Covers", "Cats, dogs, small pets")]},
+         "properties": [
+             ("Duration", "20-30 min"),
+             ("Covers", "Cats, dogs, small pets"),
+             ("Vet", "Licensed"),
+         ]},
         {"title": "Dog Grooming", "type": "service",
          "price_range": (1500, 5000),
          "subcategory": "pet-grooming",
-         "properties": [("Duration", "1-2 hours"),
-                        ("Includes", "Bath, trim, nails")]},
+         "properties": [
+             ("Duration", "1-2 hours"),
+             ("Includes", "Bath, trim, nails"),
+             ("Dog size", "Small to medium"),
+         ]},
         {"title": "Dog Food (15 kg)", "type": "product",
          "price_range": (2500, 8000),
          "subcategory": "pet-shops-supplies",
-         "properties": [("Weight", "15 kg"), ("Brand", "Assorted")]},
+         "properties": [
+             ("Weight", "15 kg"),
+             ("Brand", "Assorted"),
+             ("Life stage", "Adult"),
+         ]},
         {"title": "Pet Boarding (per night)", "type": "rental",
          "price_range": (1000, 3000),
          "subcategory": "pet-boarding-sitting",
-         "properties": [("Nights", "1"), ("Includes", "Feeding, walking")]},
+         "properties": [
+             ("Nights", "1"),
+             ("Includes", "Feeding, walking"),
+             ("Pets", "Cats & dogs"),
+         ]},
         {"title": "Dog Training (6 sessions)", "type": "service",
          "price_range": (5000, 15000),
          "subcategory": "dog-training",
-         "properties": [("Sessions", "6"), ("Mode", "At home")]},
+         "properties": [
+             ("Sessions", "6"),
+             ("Mode", "At home"),
+             ("Trainer", "Certified"),
+         ]},
     ],
 }
 
 
 # ============================================================
-# FALLBACK — used only if a category has no matching templates
+# FALLBACK
 # ============================================================
 
 FALLBACK_TEMPLATE = {
@@ -980,10 +1399,8 @@ def ensure_image_pool(self):
     )
 
     mime_map = {
-        "jpg": "image/jpeg",
-        "jpeg": "image/jpeg",
-        "png": "image/png",
-        "webp": "image/webp",
+        "jpg": "image/jpeg", "jpeg": "image/jpeg",
+        "png": "image/png", "webp": "image/webp",
     }
 
     pool = []
@@ -1056,11 +1473,6 @@ def _pick_template(category_slug: str | None):
 
 
 def _pick_subcategory(category, template):
-    """
-    Pick the subcategory the template prefers — if it exists and is
-    active — otherwise fall back to any active subcategory of that
-    category. Returns None if the category has none.
-    """
     if category is None:
         return None
 
@@ -1079,10 +1491,6 @@ def _pick_subcategory(category, template):
 
 
 def _create_listing(idx, offset, business, image_pool):
-    """
-    Create a single Listing for `business` with properties + images.
-    Returns (listing, prop_count, image_count).
-    """
     category = business.category
     cat_slug = category.slug if category else None
 
@@ -1172,7 +1580,6 @@ class Command(BaseCommand):
         num_businesses = max(1, options["businesses"])
         num_listings = max(1, options["listings"])
 
-        # -- 0. RESET --
         if options["reset"]:
             self.stdout.write("Resetting sample data...")
             users_deleted, _ = Accounts.objects.filter(
@@ -1185,7 +1592,6 @@ class Command(BaseCommand):
                 f"  OK {users_deleted} users, {businesses_deleted} businesses deleted"
             )
 
-        # -- 1. CATEGORIES (from the categories app) --
         self.stdout.write("Loading categories from the categories app...")
         categories = list(
             Category.objects
@@ -1195,15 +1601,13 @@ class Command(BaseCommand):
         if not categories:
             raise CommandError(
                 "No active Category rows found. "
-                "Run the categories seed migration first "
-                "(categories/dummy_data.py or the data migration)."
+                "Run the categories seed migration first."
             )
         self.stdout.write(
             f"  OK {len(categories)} categories with "
             f"{sum(c.subcategories.count() for c in categories)} subcategories"
         )
 
-        # -- 2. IMAGE POOL --
         if options["skip_images"]:
             existing = list(
                 ListingImage.objects.filter(
@@ -1225,7 +1629,6 @@ class Command(BaseCommand):
         if not image_pool:
             raise CommandError("Image pool is empty - cannot seed listings.")
 
-        # -- 3. USERS --
         self.stdout.write(f"Creating {num_users} users...")
         users = []
         for i in range(num_users):
@@ -1247,13 +1650,11 @@ class Command(BaseCommand):
                 user=user, defaults={"role": "user"},
             )
             users.append(user)
-
             if (i + 1) % 10 == 0 or (i + 1) == num_users:
                 self.stdout.write(f"    users: {i + 1}/{num_users}")
 
         self.stdout.write(f"  OK {len(users)} users (password: SamplePass123!)")
 
-        # -- 4. BUSINESSES --
         self.stdout.write(f"Creating {num_businesses} businesses...")
         businesses = []
         for i in range(num_businesses):
@@ -1285,13 +1686,11 @@ class Command(BaseCommand):
                 follows_count=0,
             )
             businesses.append(business)
-
             if (i + 1) % 10 == 0 or (i + 1) == num_businesses:
                 self.stdout.write(f"    businesses: {i + 1}/{num_businesses}")
 
         self.stdout.write(f"  OK {len(businesses)} businesses")
 
-        # -- 5. LISTINGS --
         self.stdout.write(f"Creating {num_listings} listings...")
         listing_count = 0
         image_count = 0
@@ -1303,7 +1702,6 @@ class Command(BaseCommand):
             listing_count += 1
             property_count += p
             image_count += im
-
             if (i + 1) % 100 == 0 or (i + 1) == num_listings:
                 self.stdout.write(f"    listings: {i + 1}/{num_listings}")
 
@@ -1311,7 +1709,6 @@ class Command(BaseCommand):
         self.stdout.write(f"  OK {property_count} properties")
         self.stdout.write(f"  OK {image_count} images")
 
-        # -- 6. SUMMARY --
         self.stdout.write(
             self.style.SUCCESS(
                 f"\nSeed complete!\n"
@@ -1322,10 +1719,6 @@ class Command(BaseCommand):
                 f"  {image_count} images (from pool of {len(image_pool)})\n"
             )
         )
-
-    # ========================================================
-    # ADDITIVE MODE — add N new listings only
-    # ========================================================
 
     def _add_listings_only(self, num_listings, options):
         self.stdout.write(
@@ -1380,7 +1773,6 @@ class Command(BaseCommand):
             listing_count += 1
             property_count += p
             image_count += im
-
             if (i + 1) % 100 == 0 or (i + 1) == num_listings:
                 self.stdout.write(f"    listings: {i + 1}/{num_listings}")
 
