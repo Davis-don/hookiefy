@@ -117,6 +117,7 @@ class Listing(models.Model):
             models.Index(fields=("subcategory",)),
             models.Index(fields=("listing_type",)),
             models.Index(fields=("status",)),
+            models.Index(fields=("status", "-created_at")),
         )
 
     def __str__(self):

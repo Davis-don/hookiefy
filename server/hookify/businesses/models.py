@@ -141,6 +141,7 @@ class Businesses(models.Model):
             models.Index(fields=("category",)),
             models.Index(fields=("status",)),
             models.Index(fields=("verification_status",)),
+            models.Index(fields=("status", "-created_at")),
             GinIndex(
                 OpClass(Upper("name"), name="gin_trgm_ops"),
                 name="biz_name_trgm_idx",

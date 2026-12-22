@@ -27,6 +27,7 @@ class Category(models.Model):
         indexes = (
             models.Index(fields=("slug",)),
             models.Index(fields=("is_active",)),
+            models.Index(fields=("is_active", "name")),
         )
 
     def __str__(self):

@@ -32,33 +32,46 @@ def _limit_from(request, default: int = 20, maximum: int = 50) -> int:
 
 
 def _listing_search_text(listing) -> str:
-    """Combine title + description + all property name/value pairs."""
-    parts = [listing.title or "", listing.description or ""]
+    """Combine title + description + properties + FK fields."""
+    parts = [
+        listing.title or "",
+        listing.description or "",
+    ]
     for p in listing.properties.all():
         if p.name:
             parts.append(p.name)
         if p.value:
             parts.append(str(p.value))
+    if listing.business_id:
+        parts.append(listing.business.name or "")
+        parts.append(listing.business.location or "")
+    if listing.category_id:
+        parts.append(listing.category.name or "")
+    if listing.subcategory_id:
+        parts.append(listing.subcategory.name or "")
     return " ".join(p for p in parts if p)
 
 
 def _business_search_text(business) -> str:
-    """Combine name + description + location + address."""
+    """Combine name + description + location + address + category."""
     parts = [
         business.name or "",
         business.description or "",
         business.location or "",
         getattr(business, "address", "") or "",
     ]
+    if business.category_id:
+        parts.append(business.category.name or "")
     return " ".join(p for p in parts if p)
 
 
 def _category_search_text(category) -> str:
-    """Combine name + description."""
-    return " ".join(filter(None, [
-        category.name or "",
-        category.description or "",
-    ]))
+    """Combine name + description + all subcategory names."""
+    parts = [category.name or "", category.description or ""]
+    for sub in category.subcategories.all():
+        if sub.name:
+            parts.append(sub.name)
+    return " ".join(p for p in parts if p)
 
 
 def _all_terms_match(query: str, text: str) -> bool:
@@ -108,7 +121,7 @@ def search(request):
     listing_candidates = list(
         Listing.objects
         .filter(status="active")
-        .select_related("business", "category")
+        .select_related("business", "category", "subcategory")
         .prefetch_related("properties")
         .order_by("-created_at")[:CANDIDATE_POOL]
     )
@@ -147,6 +160,7 @@ def search(request):
     category_candidates = list(
         Category.objects
         .filter(is_active=True)
+        .prefetch_related("subcategories")
         .order_by("name")[:CANDIDATE_POOL]
     )
 
