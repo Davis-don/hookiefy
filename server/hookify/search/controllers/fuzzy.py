@@ -4,6 +4,65 @@ from __future__ import annotations
 
 from typing import Callable, Iterable
 
+# ────────────────────────────────────────────────────────────
+# STOPWORDS — NLTK base + search-query extras
+# ────────────────────────────────────────────────────────────
+# Requires:
+#   pip install nltk
+#   python -c "import nltk; nltk.download('stopwords')"
+#
+# If NLTK isn't installed we fall back to a small inline set so the
+# module still imports and runs.
+
+try:
+    from nltk.corpus import stopwords as _nltk_stopwords
+    _NLTK_BASE = set(_nltk_stopwords.words("english"))
+except Exception:  # nltk missing or corpus not downloaded
+    _NLTK_BASE = {
+        "i", "me", "my", "we", "our", "you", "your", "he", "him", "his",
+        "she", "her", "it", "its", "they", "them", "what", "which", "who",
+        "this", "that", "these", "those", "am", "is", "are", "was", "were",
+        "be", "been", "being", "have", "has", "had", "do", "does", "did",
+        "a", "an", "the", "and", "but", "if", "or", "because", "as", "until",
+        "while", "of", "at", "by", "for", "with", "about", "against",
+        "between", "into", "through", "during", "before", "after", "above",
+        "below", "to", "from", "up", "down", "in", "out", "on", "off",
+        "over", "under", "again", "further", "then", "once", "here", "there",
+        "when", "where", "why", "how", "all", "any", "both", "each", "few",
+        "more", "most", "other", "some", "such", "no", "nor", "not", "only",
+        "own", "same", "so", "than", "too", "very", "can", "will", "just",
+        "should", "now",
+    }
+
+# Words that are meaningful in a listing but NLTK would strip.
+# Remove them from the base list so they stay searchable.
+_KEEP = {
+    "under", "before", "after", "between", "above", "below",
+    "over", "up", "down", "in", "out", "on", "off",
+    "off", "no", "not", "own", "same", "very",
+}
+
+# Search-query filler words that NLTK does NOT include.
+_SEARCH_EXTRAS = {
+    "look", "looking", "want", "wanted", "need", "needed",
+    "find", "finding", "search", "searching", "seek", "seeking",
+    "show", "showing", "give", "giving", "get", "getting",
+    "see", "seeing", "browse", "browsing", "check", "checking",
+    "please", "kindly", "help", "thank", "thanks",
+    "buy", "buying", "purchase", "purchasing",
+    "sell", "selling", "sale", "offer", "offering",
+    "hire", "hiring", "rent", "renting", "book", "booking",
+    "order", "ordering", "reserve", "reserving",
+    "iam", "im", "ive", "id", "ill", "youre", "theyre",
+    "dont", "doesnt", "didnt", "cant", "wont", "isnt", "arent",
+    "thing", "things", "stuff", "something", "anything",
+    "around", "near", "nearby", "close", "closeby",
+}
+
+STOPWORDS: frozenset[str] = frozenset(
+    (_NLTK_BASE - _KEEP) | _SEARCH_EXTRAS
+)
+
 
 # ════════════════════════════════════════════════════════════
 # NORMALISATION
@@ -11,6 +70,18 @@ from typing import Callable, Iterable
 
 def _norm(s: str) -> str:
     return " ".join((s or "").lower().split())
+
+
+def _strip_stopwords(s: str) -> str:
+    """
+    Lowercase, split on whitespace, drop stopwords, rejoin.
+    Returns "" if nothing remains.
+    """
+    tokens = _norm(s).split()
+    if not tokens:
+        return ""
+    kept = [t for t in tokens if t not in STOPWORDS]
+    return " ".join(kept)
 
 
 # ════════════════════════════════════════════════════════════
@@ -31,7 +102,6 @@ def damerau_levenshtein(a: str, b: str) -> int:
     if not lb:
         return la
 
-    # DP matrix (la+1) x (lb+1)
     d = [[0] * (lb + 1) for _ in range(la + 1)]
     for i in range(la + 1):
         d[i][0] = i
@@ -46,7 +116,6 @@ def damerau_levenshtein(a: str, b: str) -> int:
                 d[i][j - 1] + 1,        # insert
                 d[i - 1][j - 1] + cost, # substitute
             )
-            # transposition of adjacent chars
             if (
                 i > 1 and j > 1
                 and a[i - 1] == b[j - 2]
@@ -74,7 +143,7 @@ def levenshtein_similarity(a: str, b: str) -> float:
 
 
 # ════════════════════════════════════════════════════════════
-# BONUS SIGNALS (keep the good parts of the old matcher)
+# BONUS SIGNALS
 # ════════════════════════════════════════════════════════════
 
 def prefix_bonus(query: str, target: str) -> float:
@@ -98,8 +167,8 @@ def token_similarity(query: str, target: str) -> float:
     Per-token best-match via Damerau–Levenshtein. Handles multi-word
     queries like "jva hous" -> "java house".
     """
-    q_tokens = _norm(query).split()
-    t_tokens = _norm(target).split()
+    q_tokens = [t for t in _norm(query).split() if t not in STOPWORDS]
+    t_tokens = [t for t in _norm(target).split() if t not in STOPWORDS]
     if not q_tokens or not t_tokens:
         return 0.0
 
@@ -107,11 +176,9 @@ def token_similarity(query: str, target: str) -> float:
     for q in q_tokens:
         best = 0.0
         for t in t_tokens:
-            # Short tokens: allow 1 edit max, else too permissive
             sim = levenshtein_similarity(q, t)
             if sim > best:
                 best = sim
-        # Require a reasonably close match per token
         if best >= 0.6:
             hits += best
     return hits / len(q_tokens)
@@ -121,16 +188,14 @@ def token_edit_distance_match(query: str, target: str) -> float:
     """
     Fraction of query tokens that have an edit-distance match within
     a small budget inside the target tokens.
-    Handles "cwo" -> "cow" (distance 1), "milkk" -> "milk" (distance 1).
     """
-    q_tokens = _norm(query).split()
-    t_tokens = _norm(target).split()
+    q_tokens = [t for t in _norm(query).split() if t not in STOPWORDS]
+    t_tokens = [t for t in _norm(target).split() if t not in STOPWORDS]
     if not q_tokens or not t_tokens:
         return 0.0
 
     hits = 0
     for q in q_tokens:
-        # budget: 1 edit for tokens <=4 chars, 2 for longer
         budget = 1 if len(q) <= 4 else 2
         if any(damerau_levenshtein(q, t) <= budget for t in t_tokens):
             hits += 1
@@ -145,19 +210,15 @@ def fuzzy_score(query: str, target: str) -> float:
     """
     Edit-distance-first blended score, 0..1. Higher = better match.
 
-    Signals:
-      - levenshtein  : full-string Damerau–Levenshtein similarity
-      - token_edit   : per-token edit-distance budget match
-      - token_sim    : per-token best similarity
-      - prefix       : exact prefix bonus
-      - contains     : exact substring bonus
+    Stopwords are stripped from BOTH query and target before scoring,
+    so noise never dilutes the result.
     """
-    q = _norm(query)
-    t = _norm(target)
+    q = _strip_stopwords(query)
+    t = _strip_stopwords(target)
+
     if not q or not t:
         return 0.0
 
-    # Exact match short-circuit
     if q == t:
         return 1.0
 
@@ -167,8 +228,7 @@ def fuzzy_score(query: str, target: str) -> float:
     pref = prefix_bonus(q, t)
     cont = contains_bonus(q, t)
 
-    # Short queries: edit distance alone is length-biased
-    # (e.g. "cwo" vs "cow" = 0.67; vs "cows" = 0.50)
+    # Short queries: distance alone is length-biased
     if len(q) <= 3:
         return min(1.0, (
             0.55 * lev
