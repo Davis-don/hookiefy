@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import SearchResultCard from '../../search/components/SearchResultCard'
 import type { SearchResult } from '../../../features/search/api/search'
+import './search.css'
 
 const API_BASE = import.meta.env.VITE_API_URL
 const DEBOUNCE_MS = 300
