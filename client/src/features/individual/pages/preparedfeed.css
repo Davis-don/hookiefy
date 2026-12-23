@@ -205,23 +205,36 @@
 }
 
 /* ─────────────────────────────────────────────
-   SCROLLBAR (optional, dark-friendly)
+   SCROLLBAR — dark track, WHITE thumb
+   ─────────────────────────────────────────────
+   The page scrolls the document, so the scrollbar
+   lives on <html>, not on .prepare-feed-page.
+   Style the document scrollbar globally (this page
+   is dark-only), with a white thumb so it's clearly
+   visible against the black background.
    ───────────────────────────────────────────── */
 
-.prepare-feed-page ::-webkit-scrollbar {
+html {
+  scrollbar-color: #ffffff #0b0b0f;   /* Firefox: thumb / track */
+  scrollbar-width: thin;
+}
+
+html::-webkit-scrollbar {
   width: 10px;
   height: 10px;
 }
 
-.prepare-feed-page ::-webkit-scrollbar-track {
-  background: var(--pf-bg);
+html::-webkit-scrollbar-track {
+  background: #0b0b0f;
 }
 
-.prepare-feed-page ::-webkit-scrollbar-thumb {
-  background: var(--pf-border-strong);
+html::-webkit-scrollbar-thumb {
+  background: #ffffff;
   border-radius: 999px;
+  border: 2px solid #0b0b0f;          /* gap between thumb and track */
 }
 
-.prepare-feed-page ::-webkit-scrollbar-thumb:hover {
-  background: var(--pf-brand);
+html::-webkit-scrollbar-thumb:hover {
+  background: #ffffff;
+  box-shadow: 0 0 0 1px #7c5cff;      /* subtle brand glow on hover */
 }

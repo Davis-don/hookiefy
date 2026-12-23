@@ -61,7 +61,7 @@
 .prefeed-categories__search-input {
   flex: 1;
   width: 100%;
-  padding: 14px 44px 14px 18px;
+  padding: 14px 18px;
   border: 0;
   background: transparent;
   color: var(--pf-text, #f5f5f5);
@@ -78,27 +78,6 @@
 .prefeed-categories__search-input::-webkit-search-cancel-button {
   -webkit-appearance: none;
   appearance: none;
-}
-
-.prefeed-categories__search-clear {
-  position: absolute;
-  right: 10px;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 0;
-  background: var(--pf-border, #2a2a2e);
-  color: var(--pf-text, #f5f5f5);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.prefeed-categories__search-clear:hover {
-  background: #7c5cff;
-  color: #ffffff;
 }
 
 /* ── Full-width distributed row ────────────────────────── */
@@ -231,14 +210,8 @@
   }
 
   .prefeed-categories__search-input {
-    padding: 12px 40px 12px 14px;
+    padding: 12px 14px;
     font-size: 14px;
-  }
-
-  .prefeed-categories__search-clear {
-    right: 8px;
-    width: 26px;
-    height: 26px;
   }
 
   .prefeed-categories__list {
