@@ -93,18 +93,6 @@ function isPrivileged(user?: AuthUser): boolean {
   return user?.role === 'admin' || user?.role === 'superadmin'
 }
 
-/**
- * Prepare-feed gate.
- * True when the user still needs to pick interests before reaching
- * the dashboard.
- */
-function needsFeedSetup(data: AuthResponse): boolean {
-  const flag =
-    data.feed_prepared ??
-    (data.user as AuthUser & { feed_prepared?: boolean }).feed_prepared
-  return flag === false
-}
-
 
 // ============================================================
 // FETCH HELPERS
@@ -179,20 +167,10 @@ export function useAuth() {
     queryClient.invalidateQueries({ queryKey: ['currentUser'] })
     success(data.message || 'Login successful.')
 
-    // 1. Feed not prepared → go to the standalone prepare-feed page
-    //    first. It has no IndividualLayout; the user finishes setup
-    //    there and then navigates to the dashboard.
-    //    Privileged roles (admin/superadmin) are exempt — they don't
-    //    use the individual feed.
-    if (!isPrivileged(data.user) && needsFeedSetup(data)) {
-      navigate('/prepare-feed', { replace: true })
-      return
-    }
-
-    // 2. Admins/superadmins always go to their own dashboard.
-    //    Everyone else may return to the protected page they
-    //    originally requested, falling back to their role's
-    //    default dashboard.
+    // Admins/superadmins always go to their own dashboard.
+    // Everyone else may return to the protected page they
+    // originally requested, falling back to their role's
+    // default dashboard.
     const destination = isPrivileged(data.user)
       ? getPostAuthPath(data.user)
       : from ?? getPostAuthPath(data.user)

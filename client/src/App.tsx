@@ -45,6 +45,7 @@ import Adminaccount from './features/admin/pages/Adminaccount'
 import Superadminaccount from './features/superadmin/pages/Superadminaccount'
 
 import ProtectedRoute from './components/ProtectedRoute/ProtectedRoute'
+import RequireInterests from './components/ProtectedRoute/RequireInterests'
 import AppToaster from './components/toaster/Toast'
 
 import { useCurrentUser } from './hooks/useCurrentUser'
@@ -132,12 +133,17 @@ function App() {
           {/* ── Individual dashboard ─────────────────────
               Detail pages are fixed routes — no :id in
               the URL. The listing / business ID comes
-              from the viewStore (Zustand + localStorage). */}
+              from the viewStore (Zustand + localStorage).
+
+              RequireInterests blocks access until the user
+              has saved at least one category in PrepareFeed. */}
           <Route
             path="/account/individual"
             element={
               <ProtectedRoute>
-                <IndividualLayout />
+                <RequireInterests>
+                  <IndividualLayout />
+                </RequireInterests>
               </ProtectedRoute>
             }
           >
