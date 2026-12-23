@@ -1,0 +1,227 @@
+/* src/features/individual/pages/preparedfeed.css
+ *
+ * Standalone Prepare-Feed page (no IndividualLayout).
+ * Dark-only: near-black background, light text, brand-accented card.
+ */
+
+.prepare-feed-page {
+  --pf-bg: #0b0b0f;                  /* page background — near black */
+  --pf-surface: #14141b;             /* card / panel surface */
+  --pf-surface-2: #1a1a23;           /* nested surfaces */
+  --pf-text: #f4f4f8;                /* primary text */
+  --pf-muted: #9a9aa8;               /* secondary text */
+  --pf-border: #2a2a33;              /* card border */
+  --pf-border-strong: #3a3a48;       /* hover border */
+
+  /* Brand accent */
+  --pf-brand: #7c5cff;               /* primary brand colour */
+  --pf-brand-soft: rgba(124, 92, 255, 0.14);
+  --pf-brand-strong: #9b82ff;
+
+  --pf-danger: #ff6b6b;
+  --pf-shadow: rgba(0, 0, 0, 0.55);
+  --pf-radius: 14px;
+
+  min-height: 100vh;
+  width: 100%;
+  background: var(--pf-bg);
+  color: var(--pf-text);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  margin: 0;
+  font-size: 16px;
+}
+
+/* Direct children — full width, capped at 720px */
+.prepare-feed-page > * {
+  width: 100%;
+  max-width: 720px;
+}
+
+/* ─────────────────────────────────────────────
+   CARD WRAPPER — rounded, bordered, brand-accented
+   ───────────────────────────────────────────── */
+
+.prepare-feed-card {
+  width: 100%;
+  max-width: 720px;
+  margin: 24px auto;
+  padding: 24px;
+  background: var(--pf-surface);
+  border: 1px solid var(--pf-border);
+  border-radius: var(--pf-radius);
+  box-shadow:
+    0 10px 30px var(--pf-shadow),
+    0 0 0 1px var(--pf-brand-soft);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.prepare-feed-card:hover {
+  border-color: var(--pf-brand);
+  box-shadow:
+    0 10px 30px var(--pf-shadow),
+    0 0 0 1px var(--pf-brand);
+}
+
+/* ─────────────────────────────────────────────
+   TYPOGRAPHY
+   ───────────────────────────────────────────── */
+
+.prepare-feed-page h1,
+.prepare-feed-page h2,
+.prepare-feed-page h3,
+.prepare-feed-page h4 {
+  color: var(--pf-text);
+  margin: 0 0 12px;
+}
+
+.prepare-feed-page h1 { font-size: 26px; font-weight: 700; }
+.prepare-feed-page h2 { font-size: 20px; font-weight: 600; }
+.prepare-feed-page h3 { font-size: 17px; font-weight: 600; }
+
+.prepare-feed-page p {
+  color: var(--pf-muted);
+  font-size: 15px;
+  line-height: 1.55;
+  margin: 0 0 12px;
+}
+
+.prepare-feed-page a {
+  color: var(--pf-brand-strong);
+  text-decoration: none;
+}
+
+.prepare-feed-page a:hover {
+  text-decoration: underline;
+}
+
+/* ─────────────────────────────────────────────
+   BUTTONS
+   ───────────────────────────────────────────── */
+
+.prepare-feed-page button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: 1px solid var(--pf-border-strong);
+  background: var(--pf-surface-2);
+  color: var(--pf-text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.prepare-feed-page button:hover {
+  background: var(--pf-rail-hover, #1e1e28);
+  border-color: var(--pf-brand);
+}
+
+.prepare-feed-page button:focus-visible {
+  outline: 2px solid var(--pf-brand);
+  outline-offset: 2px;
+}
+
+/* Primary CTA — brand-filled */
+.prepare-feed-page button.is-primary,
+.prepare-feed-page .prepare-feed-primary {
+  background: var(--pf-brand);
+  color: #ffffff;
+  border-color: var(--pf-brand);
+}
+
+.prepare-feed-page button.is-primary:hover {
+  background: var(--pf-brand-strong);
+  border-color: var(--pf-brand-strong);
+}
+
+/* Danger button */
+.prepare-feed-page button.is-danger {
+  color: var(--pf-danger);
+  border-color: var(--pf-danger);
+}
+
+/* ─────────────────────────────────────────────
+   FORM INPUTS
+   ───────────────────────────────────────────── */
+
+.prepare-feed-page input,
+.prepare-feed-page textarea,
+.prepare-feed-page select {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--pf-border);
+  background: var(--pf-surface-2);
+  color: var(--pf-text);
+  font-size: 15px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.prepare-feed-page input::placeholder,
+.prepare-feed-page textarea::placeholder {
+  color: var(--pf-muted);
+}
+
+.prepare-feed-page input:focus,
+.prepare-feed-page textarea:focus,
+.prepare-feed-page select:focus {
+  outline: none;
+  border-color: var(--pf-brand);
+  box-shadow: 0 0 0 3px var(--pf-brand-soft);
+}
+
+/* ─────────────────────────────────────────────
+   CHIPS / TAGS
+   ───────────────────────────────────────────── */
+
+.prepare-feed-page .prepare-feed-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--pf-border);
+  background: transparent;
+  color: var(--pf-text);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.prepare-feed-page .prepare-feed-chip:hover {
+  background: var(--pf-surface-2);
+}
+
+.prepare-feed-page .prepare-feed-chip.is-active {
+  background: var(--pf-brand);
+  color: #ffffff;
+  border-color: var(--pf-brand);
+}
+
+/* ─────────────────────────────────────────────
+   SCROLLBAR (optional, dark-friendly)
+   ───────────────────────────────────────────── */
+
+.prepare-feed-page ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.prepare-feed-page ::-webkit-scrollbar-track {
+  background: var(--pf-bg);
+}
+
+.prepare-feed-page ::-webkit-scrollbar-thumb {
+  background: var(--pf-border-strong);
+  border-radius: 999px;
+}
+
+.prepare-feed-page ::-webkit-scrollbar-thumb:hover {
+  background: var(--pf-brand);
+}

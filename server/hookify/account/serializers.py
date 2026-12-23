@@ -625,3 +625,21 @@ class UpdatePasswordSerializer(serializers.Serializer):
         user.set_password(self.validated_data["new_password"])
         user.save(update_fields=["password"])
         return user
+
+
+# ============================================================
+# LOGIN RESPONSE — includes feed_prepared flag
+# ============================================================
+
+class LoginResponseSerializer(serializers.Serializer):
+    """
+    Shape of the login response.
+
+    `feed_prepared` is True when the user has at least one
+    UserInterest row (i.e. has picked categories for their feed).
+    """
+
+    access = serializers.CharField(read_only=True)
+    refresh = serializers.CharField(read_only=True)
+    user = UserSerializer(read_only=True)
+    feed_prepared = serializers.BooleanField(read_only=True)

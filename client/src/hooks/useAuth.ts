@@ -30,10 +30,6 @@ export type AuthUser = {
    * `individual`, not a separate user role. Kept here temporarily so
    * existing accounts keep working until the backend normalises to
    * `individual`. See ROLE_DASHBOARDS below.
-   *
-   * TODO (architecture): eventually split into
-   *   role: 'user' | 'admin' | 'superadmin'
-   *   businesses: fetched separately from the business API.
    */
   role: 'individual' | 'business' | 'admin' | 'superadmin' | string
   auth_provider: string
@@ -41,12 +37,16 @@ export type AuthUser = {
   profile_image_url: string | null
   is_google_user: boolean
   is_active: boolean
+  /** True once the user has picked interests for their home feed. */
+  feed_prepared: boolean
 }
 
 export type AuthResponse = {
   message: string
   user: AuthUser
   tokens: { access: string; refresh: string }
+  /** From the login/register response — true if UserInterest rows exist. */
+  feed_prepared?: boolean
 }
 
 export type LoginPayload = { email: string; password: string }
@@ -66,10 +66,6 @@ export type RegisterPayload = {
 
 const ROLE_DASHBOARDS: Record<string, string> = {
   individual: '/account/individual',
-  // Temporary backward compatibility — business owners are individuals
-  // who own business entities; they land on the individual dashboard
-  // and reach their businesses via the account switcher.
-  // Remove once the backend consistently issues `individual`.
   business: '/account/individual',
   admin: '/account/admin',
   superadmin: '/account/superadmin',
@@ -95,6 +91,18 @@ export function getPostAuthPath(user?: AuthUser): string {
  */
 function isPrivileged(user?: AuthUser): boolean {
   return user?.role === 'admin' || user?.role === 'superadmin'
+}
+
+/**
+ * Prepare-feed gate.
+ * True when the user still needs to pick interests before reaching
+ * the dashboard.
+ */
+function needsFeedSetup(data: AuthResponse): boolean {
+  const flag =
+    data.feed_prepared ??
+    (data.user as AuthUser & { feed_prepared?: boolean }).feed_prepared
+  return flag === false
 }
 
 
@@ -134,9 +142,6 @@ async function registerUser(payload: RegisterPayload): Promise<AuthResponse> {
   return data
 }
 
-// ── Google: client only ever sends the short-lived `code` ──
-// The backend exchanges it for an ID token using its secret,
-// verifies it, then returns our own JWT pair.
 async function googleAuth(code: string): Promise<AuthResponse> {
   const res = await fetch(`${API_BASE}/account/google/`, {
     method: 'POST',
@@ -161,14 +166,11 @@ export function useAuth() {
   const { success, error } = useToast()
 
   // Only honour a `from` state that points into the protected app.
-  // Prevents a stale /signin or /join value from looping us back.
   const rawFrom = (location.state as { from?: string } | null)?.from
   const from =
     rawFrom && rawFrom.startsWith('/account/') ? rawFrom : undefined
 
   // ── Post-login: store tokens, refetch user, redirect ─────
-  // Shared by email login and Google login so both follow
-  // identical navigation rules.
   const onAuthSuccess = (data: AuthResponse) => {
     setTokens({
       access: data.tokens.access,
@@ -177,10 +179,20 @@ export function useAuth() {
     queryClient.invalidateQueries({ queryKey: ['currentUser'] })
     success(data.message || 'Login successful.')
 
-    // Admins/superadmins always go to their own dashboard — a stale
-    // `from` must never route them into an ordinary user page.
-    // Everyone else may return to the protected page they originally
-    // requested, falling back to their role's default dashboard.
+    // 1. Feed not prepared → go to the standalone prepare-feed page
+    //    first. It has no IndividualLayout; the user finishes setup
+    //    there and then navigates to the dashboard.
+    //    Privileged roles (admin/superadmin) are exempt — they don't
+    //    use the individual feed.
+    if (!isPrivileged(data.user) && needsFeedSetup(data)) {
+      navigate('/prepare-feed', { replace: true })
+      return
+    }
+
+    // 2. Admins/superadmins always go to their own dashboard.
+    //    Everyone else may return to the protected page they
+    //    originally requested, falling back to their role's
+    //    default dashboard.
     const destination = isPrivileged(data.user)
       ? getPostAuthPath(data.user)
       : from ?? getPostAuthPath(data.user)
@@ -214,24 +226,19 @@ export function useAuth() {
 
   // ── Helpers ──────────────────────────────────────────────
   return {
-    // Mutations — inspect `.isPending`, `.error`, `.mutate()` from the component
     loginMutation,
     registerMutation,
     googleMutation,
 
-    // Convenience
     isSubmitting:
       loginMutation.isPending ||
       registerMutation.isPending ||
       googleMutation.isPending,
 
-    // Action wrappers — call these from your forms
     login: (payload: LoginPayload) => loginMutation.mutate(payload),
     register: (payload: RegisterPayload) => registerMutation.mutate(payload),
-    // The argument is the Google auth `code` from useGoogleLogin({ flow: 'auth-code' })
     googleSignIn: (code: string) => googleMutation.mutate(code),
 
-    // Per-action loading flags
     isLoggingIn: loginMutation.isPending,
     isRegistering: registerMutation.isPending,
     isGooglePending: googleMutation.isPending,

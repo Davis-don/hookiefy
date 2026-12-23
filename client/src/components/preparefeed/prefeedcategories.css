@@ -1,0 +1,185 @@
+/* src/components/preparefeed/prefeedcategories.css
+ *
+ * Categories picker — weighted flex layout that distributes
+ * pills edge-to-edge on wide screens.
+ * Inherits --pf-* theme vars from .prepare-feed-page.
+ */
+
+.prefeed-categories {
+  width: 100%;
+  padding: 24px 24px 48px;
+  box-sizing: border-box;
+}
+
+.prefeed-categories__status,
+.prefeed-categories__error {
+  font-size: 15px;
+  color: var(--pf-muted, #9a9aa0);
+  text-align: center;
+  padding: 24px 0;
+  line-height: 1.5;
+}
+
+.prefeed-categories__error {
+  color: #ff8a8a;
+}
+
+.prefeed-categories__link-btn {
+  background: transparent;
+  border: 0;
+  color: var(--pf-text, #f5f5f5);
+  font-size: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 0;
+}
+
+.prefeed-categories__link-btn:hover {
+  color: #ff8a8a;
+}
+
+/* ── Full-width distributed row ────────────────────────── */
+/* NO justify-content:center here — pills stretch across the row. */
+
+.prefeed-categories__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 14px;
+  align-items: stretch;
+  width: 100%;
+}
+
+.prefeed-categories__item {
+  /* Key: fill the row evenly */
+  flex: 1 1 auto;
+
+  /* Minimum so short names don't get crushed */
+  min-width: 140px;
+
+  /* Maximum so a long name doesn't hog the row */
+  max-width: 320px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+
+  padding: 14px 20px;
+  border-radius: 14px;
+  border: 1px solid var(--pf-border, #2a2a2e);
+  background: var(--pf-surface, #14141b);
+  color: var(--pf-text, #f5f5f5);
+
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+
+  cursor: pointer;
+  user-select: none;
+  box-sizing: border-box;
+
+  transition:
+    transform 0.15s ease,
+    background 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+/* ── Chaotic scatter via rotation + tiny Y offsets ─────── */
+
+.prefeed-categories__item:nth-child(5n+1) {
+  transform: rotate(-1.2deg) translateY(0);
+}
+.prefeed-categories__item:nth-child(5n+2) {
+  transform: rotate(1.5deg) translateY(-2px);
+}
+.prefeed-categories__item:nth-child(5n+3) {
+  transform: rotate(-1deg) translateY(2px);
+}
+.prefeed-categories__item:nth-child(5n+4) {
+  transform: rotate(2deg) translateY(-1px);
+}
+.prefeed-categories__item:nth-child(5n) {
+  transform: rotate(-1.6deg) translateY(1px);
+}
+
+.prefeed-categories__item:hover {
+  transform: translateY(-3px) rotate(0deg) scale(1.03);
+  border-color: #7c5cff;
+  background: #1a1a23;
+  box-shadow: 0 8px 22px rgba(124, 92, 255, 0.25);
+  z-index: 2;
+}
+
+.prefeed-categories__item:active {
+  transform: translateY(0) rotate(0deg) scale(1);
+}
+
+.prefeed-categories__item:focus-visible {
+  outline: 2px solid #7c5cff;
+  outline-offset: 2px;
+}
+
+.prefeed-categories__item.is-active {
+  background: linear-gradient(135deg, #ff5b5b 0%, #d6336c 100%);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow:
+    0 8px 22px rgba(214, 51, 108, 0.35),
+    0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+}
+
+.prefeed-categories__item.is-active:hover {
+  transform: translateY(-3px) rotate(0deg) scale(1.03);
+}
+
+/* ── Tablet ────────────────────────────────────────────── */
+
+@media (max-width: 900px) {
+  .prefeed-categories {
+    padding: 20px 20px 44px;
+  }
+
+  .prefeed-categories__list {
+    gap: 10px 12px;
+  }
+
+  .prefeed-categories__item {
+    min-width: 120px;
+    max-width: 280px;
+    padding: 12px 16px;
+    font-size: 13.5px;
+  }
+}
+
+/* ── Mobile ────────────────────────────────────────────── */
+
+@media (max-width: 600px) {
+  .prefeed-categories {
+    padding: 16px 14px 36px;
+  }
+
+  .prefeed-categories__list {
+    gap: 10px;
+  }
+
+  .prefeed-categories__item {
+    min-width: 100px;
+    max-width: none;
+    flex: 1 1 100px;
+    padding: 11px 14px;
+    font-size: 13px;
+    border-radius: 12px;
+  }
+
+  .prefeed-categories__item:nth-child(5n+1) { transform: rotate(-0.6deg); }
+  .prefeed-categories__item:nth-child(5n+2) { transform: rotate(0.8deg); }
+  .prefeed-categories__item:nth-child(5n+3) { transform: rotate(-0.5deg); }
+  .prefeed-categories__item:nth-child(5n+4) { transform: rotate(1deg); }
+  .prefeed-categories__item:nth-child(5n)   { transform: rotate(-0.7deg); }
+}

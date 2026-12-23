@@ -103,6 +103,7 @@ INSTALLED_APPS = [
     "homefeed",
     "engagements",
     "search",
+    "UserInterest",
 
     "rest_framework_simplejwt",
     "rest_framework_simplejwt.token_blacklist",

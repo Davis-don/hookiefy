@@ -18,6 +18,7 @@ from account.serializers import (
     UpdateUserSerializer,
     UserSerializer,
 )
+from UserInterest.models import UserInterest
 
 from .profile_views import no_cache
 
@@ -229,6 +230,16 @@ def _serialize_user_only(user):
     }
 
 
+def _feed_prepared(user) -> bool:
+    """
+    True when the user has at least one UserInterest row,
+    i.e. they have picked categories for their home feed.
+    """
+    if not user or not getattr(user, "is_authenticated", False):
+        return False
+    return UserInterest.objects.filter(user=user).exists()
+
+
 # ============================================================
 # CREATE USER — POST /account/register/
 # ============================================================
@@ -307,6 +318,7 @@ def create_user(request):
             "message": "Account created successfully.",
             "user": UserSerializer(user).data,
             "tokens": tokens,
+            "feed_prepared": _feed_prepared(user),
         },
         status=status.HTTP_201_CREATED,
     )
@@ -353,6 +365,7 @@ def login_view(request):
             "message": "Login successful.",
             "user": UserSerializer(user).data,
             "tokens": generate_tokens(user),
+            "feed_prepared": _feed_prepared(user),
         },
         status=status.HTTP_200_OK,
     )
@@ -398,6 +411,7 @@ def auth_check(request):
         {
             "authenticated": True,
             "user": UserSerializer(request.user).data,
+            "feed_prepared": _feed_prepared(request.user),
         },
         status=status.HTTP_200_OK,
     )
@@ -417,6 +431,7 @@ def current_user(request):
         {
             "authenticated": True,
             "user": _serialize_user_only(user),
+            "feed_prepared": _feed_prepared(user),
         },
         status=status.HTTP_200_OK,
     )
@@ -472,6 +487,7 @@ def update_user(request):
         {
             "message": "Account updated successfully.",
             "user": _serialize_user_only(user),
+            "feed_prepared": _feed_prepared(user),
         },
         status=status.HTTP_200_OK,
     )

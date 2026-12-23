@@ -29,6 +29,7 @@ import MyBusinesses from './features/individual/pages/MyBusinesses'
 import CreateBusiness from './features/individual/pages/CreateBusiness'
 
 import Search from './features/individual/pages/Search'
+import PrepareFeed from './features/individual/pages/PrepareFeed'
 
 // ── Detail pages (fixed routes, ID from store) ──────────
 import ListingDetail from './features/listings/pages/ListingDetail'
@@ -114,6 +115,19 @@ function App() {
           {/* ================================
               PROTECTED ROUTES
               ================================ */}
+
+          {/* ── Prepare feed ─────────────────────────────
+              Standalone page — no IndividualLayout.
+              Opens before the dashboard when the user
+              has not yet picked any interests. */}
+          <Route
+            path="/prepare-feed"
+            element={
+              <ProtectedRoute>
+                <PrepareFeed />
+              </ProtectedRoute>
+            }
+          />
 
           {/* ── Individual dashboard ─────────────────────
               Detail pages are fixed routes — no :id in
