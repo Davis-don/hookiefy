@@ -290,3 +290,129 @@ class ListingProperty(models.Model):
             )
             self.position = (last or 0) + 1
         super().save(*args, **kwargs)
+
+
+# ============================================================
+# LISTING VIEW  (tracks opens — used to demote seen items in feed)
+# ============================================================
+
+class ListingView(models.Model):
+    """
+    One row per (user, listing) pair, tracking how many times the
+    user has opened the listing and when they last did.
+
+    The home feed uses this to push already-seen listings below
+    unseen ones, so the same items don't hog the top of the feed.
+    """
+
+    id = models.UUIDField(
+        primary_key=True,
+        default=uuid.uuid4,
+        editable=False,
+    )
+
+    user = models.ForeignKey(
+        "account.Accounts",
+        on_delete=models.CASCADE,
+        related_name="listing_views",
+        help_text="The user who opened the listing.",
+    )
+
+    listing = models.ForeignKey(
+        Listing,
+        on_delete=models.CASCADE,
+        related_name="views",
+        help_text="The listing that was opened.",
+    )
+
+    view_count = models.PositiveIntegerField(
+        default=1,
+        help_text="How many times this user has opened this listing.",
+    )
+
+    first_viewed_at = models.DateTimeField(auto_now_add=True)
+    last_viewed_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Listing View"
+        verbose_name_plural = "Listing Views"
+        db_table = "listing_views"
+        ordering = ("-last_viewed_at",)
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "listing"],
+                name="uniq_user_listing_view",
+            ),
+        ]
+        indexes = (
+            models.Index(fields=("user", "-last_viewed_at")),
+            models.Index(fields=("listing",)),
+        )
+
+    def __str__(self):
+        return f"{self.user} viewed {self.listing_id} x{self.view_count}"
+
+
+# ============================================================
+# LISTING IMPRESSION  (tracks feed shows — even without opens)
+# ============================================================
+
+class ListingImpression(models.Model):
+    """
+    One row per (user, listing) pair, tracking how many times the
+    listing has been SHOWN in the feed — whether or not the user
+    opened it.
+
+    The homefeed uses this to decay rank over repeated impressions,
+    so cards the user keeps scrolling past gradually sink below
+    fresh ones. Distinct from ListingView (which only fires when
+    the user actually clicks into the detail page).
+    """
+
+    id = models.UUIDField(
+        primary_key=True,
+        default=uuid.uuid4,
+        editable=False,
+    )
+
+    user = models.ForeignKey(
+        "account.Accounts",
+        on_delete=models.CASCADE,
+        related_name="listing_impressions",
+        help_text="The user who saw the listing.",
+    )
+
+    listing = models.ForeignKey(
+        Listing,
+        on_delete=models.CASCADE,
+        related_name="impressions",
+        help_text="The listing that was shown.",
+    )
+
+    impression_count = models.PositiveIntegerField(
+        default=1,
+        help_text="How many times this user has seen this listing in the feed.",
+    )
+
+    first_shown_at = models.DateTimeField(auto_now_add=True)
+    last_shown_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Listing Impression"
+        verbose_name_plural = "Listing Impressions"
+        db_table = "listing_impressions"
+        ordering = ("-last_shown_at",)
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "listing"],
+                name="uniq_user_listing_impression",
+            ),
+        ]
+        indexes = (
+            models.Index(fields=("user", "-last_shown_at")),
+            models.Index(fields=("listing",)),
+            models.Index(fields=("user", "impression_count")),
+        )
+
+    def __str__(self):
+        return f"{self.user} saw {self.listing_id} x{self.impression_count}"

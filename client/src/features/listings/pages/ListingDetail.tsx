@@ -1,10 +1,12 @@
 // src/features/listings/pages/ListingDetail.tsx
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 
 import { usePublicListing } from "../../shared/hooks/usePublic";
 import { useViewStore } from "../../../store/viewStore";
+import { recordListingView } from "../api/listingViews";
 import "./ListingDetail.css";
 
 /* ── Loading skeleton ─────────────────────────────────────── */
@@ -86,6 +88,7 @@ function ListingDetailSkeleton() {
 
 function ListingDetail() {
   const navigate = useNavigate();
+  const qc = useQueryClient();
   const listingId = useViewStore((s) => s.listingId);
   const setBusinessId = useViewStore((s) => s.setBusinessId);
 
@@ -97,6 +100,19 @@ function ListingDetail() {
   } = usePublicListing(listingId ?? undefined);
 
   const [activeImage, setActiveImage] = useState(0);
+
+  // ── Record the open — fires once per listingId ─────────────
+  // The homefeed uses these rows to push already-seen listings
+  // below unseen ones, so an opened post doesn't keep appearing
+  // at the top of the feed.
+  useEffect(() => {
+    if (!listingId) return;
+    recordListingView(listingId).then(() => {
+      // Mark the feed stale so the next visit refetches with the
+      // new ordering (seen listing pushed below unseen ones).
+      qc.invalidateQueries({ queryKey: ["home-feed"] });
+    });
+  }, [listingId, qc]);
 
   // ── No listing selected ────────────────────────────────────
   if (!listingId) {

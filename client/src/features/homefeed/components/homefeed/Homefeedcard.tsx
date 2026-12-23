@@ -7,6 +7,7 @@ import type { FeedCard } from "../../../../features/homefeed/api/feed";
 import FollowButton from "../follow/FollowButton";
 import FollowCount from "../follow/Followcount";
 import { useViewStore } from "../../../../store/viewStore";
+import { queueImpression } from "../../../../features/listings/api/listingImpressions";
 import "./homefeedcard.css";
 
 type Props = {
@@ -69,14 +70,52 @@ function HomefeedcardInner({
   const [menuOpen, setMenuOpen] = useState(false);
 
   // ── Image load state ─────────────────────────────────
-  // 'loading' → show skeleton
-  // 'loaded'  → show image
-  // 'error'   → show "No image" placeholder
   const [imageState, setImageState] = useState<
     "loading" | "loaded" | "error"
   >(item.thumbnail ? "loading" : "error");
 
   const menuRef = useRef<HTMLDivElement | null>(null);
+  const cardRef = useRef<HTMLElement | null>(null);
+
+  // ── Impression tracking ───────────────────────────────
+  // A card counts as "seen" when it has been ≥50% visible in the
+  // viewport for ≥500ms. queueImpression buffers multiple IDs and
+  // flushes them in one POST every ~2s — see listingImpressions.ts.
+  // The homefeed uses impression_count to decay rank, so cards the
+  // user keeps scrolling past gradually sink below fresh ones,
+  // even if they never open them.
+  useEffect(() => {
+    const el = cardRef.current;
+    if (!el) return;
+
+    let seenTimer: number | null = null;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+            if (seenTimer === null) {
+              seenTimer = window.setTimeout(() => {
+                queueImpression(item.id);
+                seenTimer = null;
+              }, 500);
+            }
+          } else if (seenTimer !== null) {
+            window.clearTimeout(seenTimer);
+            seenTimer = null;
+          }
+        }
+      },
+      { threshold: [0, 0.5, 1] },
+    );
+
+    observer.observe(el);
+
+    return () => {
+      observer.disconnect();
+      if (seenTimer !== null) window.clearTimeout(seenTimer);
+    };
+  }, [item.id]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -149,7 +188,7 @@ function HomefeedcardInner({
   const postedLabel = timeAgo(item.created_at);
 
   return (
-    <article className="ig-card">
+    <article className="ig-card" ref={cardRef}>
 
       {/* ── Header ──────────────────────────────────────── */}
       <header className="ig-card__header">
@@ -270,12 +309,10 @@ function HomefeedcardInner({
           if (e.key === "Enter" || e.key === " ") handleListingClick();
         }}
       >
-        {/* Skeleton — visible while image loads */}
         {imageState === "loading" && (
           <div className="ig-card__image-skeleton" aria-hidden="true" />
         )}
 
-        {/* Actual image — fades in when loaded */}
         {item.thumbnail && imageState !== "error" && (
           <img
             src={item.thumbnail}
@@ -290,7 +327,6 @@ function HomefeedcardInner({
           />
         )}
 
-        {/* Error / no thumbnail placeholder */}
         {imageState === "error" && (
           <div className="ig-card__placeholder">
             {item.thumbnail ? "Image failed to load" : "No image"}

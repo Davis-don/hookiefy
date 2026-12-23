@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Iterable
 
-from django.db.models import QuerySet, Count, Case, When, IntegerField
+from django.db.models import QuerySet, Count, Case, When, IntegerField, F
 
 
 # ============================================================
@@ -43,13 +43,10 @@ def _eligible_listings(params: FeedParams) -> QuerySet:
 
     if params.status:
         qs = qs.filter(status=params.status)
-
     if params.listing_type:
         qs = qs.filter(listing_type=params.listing_type)
-
     if params.business_id:
         qs = qs.filter(business_id=params.business_id)
-
     if params.search:
         qs = qs.filter(title__icontains=params.search)
 
@@ -57,14 +54,13 @@ def _eligible_listings(params: FeedParams) -> QuerySet:
 
 
 # ============================================================
-# CATEGORY SIGNALS (user interests + global popularity)
+# CATEGORY SIGNALS (interests + global popularity)
 # ============================================================
 
 def _get_user_interest_model():
     """
     Lazy import so a misnamed app label can never break module
-    import at Django startup. The try/except falls through the two
-    most likely names.
+    import at Django startup. Tries both common spellings.
     """
     try:
         from UserInterest.models import UserInterest
@@ -104,71 +100,155 @@ def _category_popularity() -> dict[str, int]:
 
 
 # ============================================================
+# BEHAVIOUR SIGNALS (opens + impressions)
+# ============================================================
+
+def _seen_listing_ids(user) -> set[str]:
+    """Listings the user has OPENED (clicked into detail)."""
+    if not getattr(user, "is_authenticated", False):
+        return set()
+
+    from listings.models import ListingView
+    return {
+        str(lid)
+        for lid in ListingView.objects
+        .filter(user=user)
+        .values_list("listing_id", flat=True)
+    }
+
+
+def _impression_counts(user) -> dict[str, int]:
+    """Map listing_id → how many times the user has SEEN it in the feed."""
+    if not getattr(user, "is_authenticated", False):
+        return {}
+
+    from listings.models import ListingImpression
+    return {
+        str(lid): count
+        for lid, count in (
+            ListingImpression.objects
+            .filter(user=user)
+            .values_list("listing_id", "impression_count")
+        )
+    }
+
+
+# ============================================================
 # RANKING STRATEGIES
 # ============================================================
 
-def _rank_rule(qs: QuerySet, user) -> Iterable[Listing]:
+def _rank_rule(qs: QuerySet, user) -> Iterable:
     """
-    Default ranking:
+    Score-based ranking (higher score wins, newest breaks ties):
 
-      1. Listings whose business belongs to one of the user's
-         interested categories come first.
-      2. Then by the category's global popularity — categories
-         that more users selected rank higher.
-      3. Tie-break: newest first.
+      +100  unseen-on-click       (not in the user's opened set)
+      + 50  in user's interest categories
+      +0-99 popularity bucket     (capped; more pickers = higher)
+      −  5  per prior impression  (capped at −50)
+      − 60  if the user has opened it
 
-    Both tiers are DB-side CASE expressions, so the whole sort
-    happens in SQL — no Python re-sort, no N+1.
+    All in a single SQL query — no Python sort, no N+1.
     """
     user_cats = _user_interest_categories(user)
     popularity = _category_popularity()
+    opened_ids = _seen_listing_ids(user)
+    impression_counts = _impression_counts(user)
 
-    # ── Tier 1: user interest ─────────────────────────────
-    if user_cats:
-        interest_whens = [
-            When(business__category_id=cid, then=2) for cid in user_cats
-        ]
-        interest_tier = Case(
-            *interest_whens,
+    # ── Unseen-on-click bonus ────────────────────────────────
+    if opened_ids:
+        unseen_bonus = Case(
+            When(pk__in=opened_ids, then=0),
+            default=100,
+            output_field=IntegerField(),
+        )
+        opened_penalty = Case(
+            When(pk__in=opened_ids, then=-60),
             default=0,
             output_field=IntegerField(),
         )
     else:
-        interest_tier = Case(
+        unseen_bonus = Case(
+            When(pk__isnull=False, then=100),
+            default=100,
+            output_field=IntegerField(),
+        )
+        opened_penalty = Case(
             When(pk__isnull=False, then=0),
             default=0,
             output_field=IntegerField(),
         )
 
-    # ── Tier 2: global popularity ─────────────────────────
+    # ── Interest bonus ───────────────────────────────────────
+    if user_cats:
+        interest_whens = [
+            When(business__category_id=cid, then=50) for cid in user_cats
+        ]
+        interest_bonus = Case(
+            *interest_whens,
+            default=0,
+            output_field=IntegerField(),
+        )
+    else:
+        interest_bonus = Case(
+            When(pk__isnull=False, then=0),
+            default=0,
+            output_field=IntegerField(),
+        )
+
+    # ── Popularity bonus (capped at 99) ──────────────────────
     if popularity:
         pop_whens = [
-            When(business__category_id=cid, then=count)
+            When(business__category_id=cid, then=min(count, 99))
             for cid, count in popularity.items()
         ]
-        pop_tier = Case(
+        pop_bonus = Case(
             *pop_whens,
             default=0,
             output_field=IntegerField(),
         )
     else:
-        pop_tier = Case(
+        pop_bonus = Case(
+            When(pk__isnull=False, then=0),
+            default=0,
+            output_field=IntegerField(),
+        )
+
+    # ── Impression fatigue (−5 per show, capped at −50) ──────
+    if impression_counts:
+        fatigue_whens = [
+            When(pk=lid, then=-min(count, 10) * 5)
+            for lid, count in impression_counts.items()
+        ]
+        fatigue = Case(
+            *fatigue_whens,
+            default=0,
+            output_field=IntegerField(),
+        )
+    else:
+        fatigue = Case(
             When(pk__isnull=False, then=0),
             default=0,
             output_field=IntegerField(),
         )
 
     return qs.annotate(
-        _interest_tier=interest_tier,
-        _pop_tier=pop_tier,
-    ).order_by(
-        "-_interest_tier",
-        "-_pop_tier",
-        "-created_at",
-    )
+        _unseen_bonus=unseen_bonus,
+        _opened_penalty=opened_penalty,
+        _interest_bonus=interest_bonus,
+        _pop_bonus=pop_bonus,
+        _fatigue=fatigue,
+    ).annotate(
+        _score=(
+            F("_unseen_bonus")
+            + F("_opened_penalty")
+            + F("_interest_bonus")
+            + F("_pop_bonus")
+            + F("_fatigue")
+        )
+    ).order_by("-_score", "-created_at")
 
 
-def _rank_ai(qs: QuerySet, user) -> Iterable[Listing]:
+def _rank_ai(qs: QuerySet, user) -> Iterable:
     """
     PLACEHOLDER for AI / ML ranking.
 

@@ -3,7 +3,13 @@
 from django.contrib import admin
 from django.utils.html import format_html
 
-from .models import Listing, ListingImage, ListingProperty
+from .models import (
+    Listing,
+    ListingImage,
+    ListingProperty,
+    ListingView,
+    ListingImpression,
+)
 
 
 # ============================================================
@@ -50,6 +56,8 @@ class ListingAdmin(admin.ModelAdmin):
         "status",
         "image_count",
         "property_count",
+        "view_count",
+        "impression_count",
         "created_at",
     )
     list_filter = (
@@ -113,7 +121,7 @@ class ListingAdmin(admin.ModelAdmin):
         return (
             super().get_queryset(request)
             .select_related("business", "category", "subcategory")
-            .prefetch_related("images", "properties")
+            .prefetch_related("images", "properties", "views", "impressions")
         )
 
     # ── List column helpers ───────────────────────────────────
@@ -131,6 +139,14 @@ class ListingAdmin(admin.ModelAdmin):
     @admin.display(description="Properties")
     def property_count(self, obj):
         return obj.properties.count()
+
+    @admin.display(description="Views")
+    def view_count(self, obj):
+        return obj.views.count()
+
+    @admin.display(description="Impressions")
+    def impression_count(self, obj):
+        return obj.impressions.count()
 
 
 # ============================================================
@@ -175,6 +191,136 @@ class ListingPropertyAdmin(admin.ModelAdmin):
     autocomplete_fields = ("listing",)
     ordering = ("listing", "position", "created_at")
     list_per_page = 100
+
+    @admin.display(description="Listing", ordering="listing__title")
+    def listing_title(self, obj):
+        return obj.listing.title
+
+
+# ============================================================
+# LISTING VIEW ADMIN  (tracks user opens — used by homefeed)
+# ============================================================
+
+@admin.register(ListingView)
+class ListingViewAdmin(admin.ModelAdmin):
+    list_display = (
+        "user_email",
+        "listing_title",
+        "view_count",
+        "first_viewed_at",
+        "last_viewed_at",
+    )
+    list_filter = (
+        "last_viewed_at",
+        "first_viewed_at",
+    )
+    search_fields = (
+        "user__email",
+        "user__first_name",
+        "user__last_name",
+        "listing__title",
+    )
+    readonly_fields = (
+        "id",
+        "first_viewed_at",
+        "last_viewed_at",
+    )
+    autocomplete_fields = ("user", "listing")
+    ordering = ("-last_viewed_at",)
+    date_hierarchy = "last_viewed_at"
+    list_per_page = 100
+
+    fieldsets = (
+        ("View", {
+            "fields": (
+                "id",
+                "user",
+                "listing",
+                "view_count",
+            ),
+        }),
+        ("Timestamps", {
+            "fields": (
+                "first_viewed_at",
+                "last_viewed_at",
+            ),
+        }),
+    )
+
+    def get_queryset(self, request):
+        return (
+            super().get_queryset(request)
+            .select_related("user", "listing")
+        )
+
+    @admin.display(description="User", ordering="user__email")
+    def user_email(self, obj):
+        return obj.user.email
+
+    @admin.display(description="Listing", ordering="listing__title")
+    def listing_title(self, obj):
+        return obj.listing.title
+
+
+# ============================================================
+# LISTING IMPRESSION ADMIN  (tracks feed shows — even without opens)
+# ============================================================
+
+@admin.register(ListingImpression)
+class ListingImpressionAdmin(admin.ModelAdmin):
+    list_display = (
+        "user_email",
+        "listing_title",
+        "impression_count",
+        "first_shown_at",
+        "last_shown_at",
+    )
+    list_filter = (
+        "last_shown_at",
+        "first_shown_at",
+    )
+    search_fields = (
+        "user__email",
+        "user__first_name",
+        "user__last_name",
+        "listing__title",
+    )
+    readonly_fields = (
+        "id",
+        "first_shown_at",
+        "last_shown_at",
+    )
+    autocomplete_fields = ("user", "listing")
+    ordering = ("-last_shown_at",)
+    date_hierarchy = "last_shown_at"
+    list_per_page = 100
+
+    fieldsets = (
+        ("Impression", {
+            "fields": (
+                "id",
+                "user",
+                "listing",
+                "impression_count",
+            ),
+        }),
+        ("Timestamps", {
+            "fields": (
+                "first_shown_at",
+                "last_shown_at",
+            ),
+        }),
+    )
+
+    def get_queryset(self, request):
+        return (
+            super().get_queryset(request)
+            .select_related("user", "listing")
+        )
+
+    @admin.display(description="User", ordering="user__email")
+    def user_email(self, obj):
+        return obj.user.email
 
     @admin.display(description="Listing", ordering="listing__title")
     def listing_title(self, obj):

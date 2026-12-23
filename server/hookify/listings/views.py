@@ -3,6 +3,7 @@
 import logging
 import uuid
 
+from django.db.models import F
 from rest_framework import status
 from rest_framework.decorators import (
     api_view,
@@ -19,7 +20,7 @@ from account.controllers.cloudinary_utils import (
 )
 from businesses.models import Businesses
 
-from .models import Listing, ListingImage
+from .models import Listing, ListingImage, ListingView, ListingImpression
 from .serializers import (
     ListingImageSerializer,
     ListingSerializer,
@@ -387,6 +388,135 @@ def public_business_listings(request, business_id):
             "page": page,
             "page_size": page_size,
             "results": PublicListingSerializer(items, many=True).data,
+        },
+        status=status.HTTP_200_OK,
+    )
+
+
+# ============================================================
+# LISTING VIEW — TRACK OPENS (used by homefeed to demote seen)
+# ============================================================
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def record_listing_view(request, listing_id):
+    """
+    POST /listings/<uuid:listing_id>/view/
+
+    Marks a listing as opened by the current user.
+
+    Idempotent:
+      - First open  → creates a ListingView row (view_count = 1)
+      - Later opens → bumps view_count, refreshes last_viewed_at
+
+    The homefeed ranking uses these rows to push already-seen
+    listings below unseen ones, so opened posts don't keep
+    appearing at the top of the feed.
+    """
+    try:
+        listing = Listing.objects.get(pk=listing_id)
+    except Listing.DoesNotExist:
+        return Response(
+            {"detail": "Listing not found."},
+            status=status.HTTP_404_NOT_FOUND,
+        )
+
+    view, created = ListingView.objects.get_or_create(
+        user=request.user,
+        listing=listing,
+    )
+
+    if not created:
+        ListingView.objects.filter(pk=view.pk).update(
+            view_count=F("view_count") + 1,
+        )
+
+    return Response(
+        {"detail": "Recorded.", "created": created},
+        status=status.HTTP_200_OK,
+    )
+
+
+# ============================================================
+# LISTING IMPRESSIONS — TRACK FEED SHOWS (batch)
+# ============================================================
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def record_impressions(request):
+    """
+    POST /listings/impressions/
+
+    Body: { "listing_ids": ["<uuid>", "<uuid>", ...] }
+
+    Records that the current user saw these listings in the feed
+    (IntersectionObserver on the frontend batches these into one
+    POST every ~2 seconds).
+
+    Idempotent:
+      - First sighting → creates a ListingImpression row (count = 1)
+      - Subsequent     → bumps impression_count, refreshes last_shown_at
+
+    Distinct from record_listing_view: an impression fires when a
+    card is merely VISIBLE (≥50% in viewport for ≥500ms), whether
+    or not the user clicks it. The homefeed uses impression_count
+    to decay rank so cards the user keeps scrolling past gradually
+    sink below fresh ones.
+    """
+    ids = request.data.get("listing_ids") or []
+
+    if not isinstance(ids, list) or not ids:
+        return Response(
+            {"detail": "listing_ids must be a non-empty list."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    # Only accept UUIDs that actually exist — avoids FK errors and
+    # silently drops bad payloads.
+    valid_ids = set(
+        Listing.objects
+        .filter(id__in=ids)
+        .values_list("id", flat=True)
+    )
+
+    if not valid_ids:
+        return Response(
+            {"detail": "No valid listing IDs provided."},
+            status=status.HTTP_400_BAD_REQUEST,
+        )
+
+    # Fetch which (user, listing) pairs already exist in one query
+    existing = {
+        str(lid): pk
+        for pk, lid in (
+            ListingImpression.objects
+            .filter(user=request.user, listing_id__in=valid_ids)
+            .values_list("pk", "listing_id")
+        )
+    }
+
+    # Insert brand-new pairs
+    to_create = [
+        ListingImpression(user=request.user, listing_id=lid)
+        for lid in valid_ids
+        if str(lid) not in existing
+    ]
+    if to_create:
+        ListingImpression.objects.bulk_create(
+            to_create, ignore_conflicts=True,
+        )
+
+    # Bump counters on the ones that already existed
+    if existing:
+        ListingImpression.objects.filter(
+            pk__in=list(existing.values()),
+        ).update(impression_count=F("impression_count") + 1)
+
+    return Response(
+        {
+            "detail": "Recorded.",
+            "created": len(to_create),
+            "bumped": len(existing),
         },
         status=status.HTTP_200_OK,
     )

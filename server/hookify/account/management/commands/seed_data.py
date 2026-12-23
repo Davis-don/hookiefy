@@ -32,7 +32,7 @@ IMAGE_EXTENSIONS = (".jpg", ".jpeg", ".png", ".webp")
 
 
 # ============================================================
-# STATIC POOLS — people + brand words
+# STATIC POOLS — people + brand words (Kenyan flavour)
 # ============================================================
 
 FIRST_NAMES = [
@@ -43,6 +43,8 @@ FIRST_NAMES = [
     "Catherine", "Martin", "Monica", "Vincent", "Rosemary", "Dennis",
     "Lydia", "George", "Winnie", "Alex", "Irene", "Paul", "Christine",
     "Mark", "Susan", "Kennedy", "Agnes", "Edward", "Rose", "Felix", "Clara",
+    "Wanjiku", "Njeri", "Achieng", "Muthoni", "Nyambura", "Akinyi",
+    "Chepkemoi", "Atieno", "Wairimu", "Njoki", "Moraa", "Gacheri", "Mwende",
 ]
 
 LAST_NAMES = [
@@ -52,7 +54,8 @@ LAST_NAMES = [
     "Njoroge", "Atieno", "Kibet", "Kariuki", "Mutua", "Ngugi", "Owuor",
     "Cherono", "Macharia", "Wairimu", "Kagwe", "Auma", "Juma", "Njoki",
     "Kiplagat", "Moraa", "Ndungu", "Wanjala", "Karanja", "Wambua",
-    "Muchiri", "Gacheri", "Kimani", "Mutiso", "Mwende",
+    "Muchiri", "Gacheri", "Kimani", "Mutiso", "Mwende", "Maina",
+    "Gitau", "Onyango", "Omondi", "Wafula", "Barasa", "Kilonzo",
 ]
 
 BUSINESS_PREFIXES = [
@@ -60,18 +63,23 @@ BUSINESS_PREFIXES = [
     "Best", "Fresh", "Golden", "Silver", "Royal", "Modern", "Classic",
     "Global", "Local", "New", "Blue", "Red", "Green", "Swift", "Bright",
     "Sunrise", "Sunset", "Highland", "Savannah", "Baobab", "Acacia",
+    "Nairobi", "Mombasa", "Kisumu", "Rift", "Coastal", "Mount Kenya",
+    "Simba", "Twiga", "Chui", "Kifaru", "Nyati",
 ]
 
 BUSINESS_SUFFIXES = [
     "Hub", "Shop", "Store", "Services", "Ventures", "Solutions",
     "Traders", "Enterprises", "Co", "Group", "Express", "Plus",
     "Pro", "Center", "Place", "House", "Works", "Mall", "Point",
+    "Empire", "Kingdom", "Bazaar", "Market", "Depot", "Link",
 ]
 
 CITIES = [
     "Nairobi", "Mombasa", "Kisumu", "Nakuru", "Eldoret",
     "Thika", "Nyeri", "Machakos", "Meru", "Kakamega",
     "Kitale", "Garissa", "Lodwar", "Malindi", "Kericho",
+    "Naivasha", "Nanyuki", "Embu", "Nyahururu", "Bungoma",
+    "Kitui", "Kilifi", "Voi", "Homa Bay", "Migori",
 ]
 
 LOCAL_STREETS = [
@@ -79,17 +87,19 @@ LOCAL_STREETS = [
     "Biashara Street", "Tom Mboya Street", "Koinange Street",
     "Mama Ngina Street", "Kenyatta Road", "Nkrumah Road",
     "Digo Road", "Oginga Odinga Street", "Kenyatta Highway",
+    "Westlands Road", "Waiyaki Way", "Thika Road", "Jogoo Road",
+    "Lang'ata Road", "Karen Road", "Ngong View Road",
 ]
 
 
 # ============================================================
 # LISTING TEMPLATES — keyed by CATEGORY SLUG
-# Each template carries MORE properties now (colour, size, specs)
+# Heavy Kenyan-market flavour: real brands, KES pricing, local terms
 # ============================================================
 
 LISTING_TEMPLATES = {
 
-    # ── Food & Beverage ──────────────────────────────────────
+    # ══ Food & Beverage ═════════════════════════════════════
     "food-beverage": [
         {"title": "Catering Package", "type": "service",
          "price_range": (20000, 100000),
@@ -174,9 +184,63 @@ LISTING_TEMPLATES = {
              ("Food", "Chapati + ndengu"),
              ("Serving time", "7 AM - 11 AM"),
          ]},
+        {"title": "Mukimo Special", "type": "product",
+         "price_range": (350, 800),
+         "subcategory": "restaurants-eateries",
+         "properties": [
+             ("Portion", "Regular"),
+             ("Includes", "Beef stew, greens"),
+             ("Prep time", "15 min"),
+             ("Region", "Central Kenya"),
+         ]},
+        {"title": "Pilau ya Nyama", "type": "product",
+         "price_range": (300, 700),
+         "subcategory": "restaurants-eateries",
+         "properties": [
+             ("Portion", "Regular"),
+             ("Meat", "Beef"),
+             ("Spice", "Swahili blend"),
+             ("Served", "Hot"),
+         ]},
+        {"title": "Mandazi (10 pcs)", "type": "product",
+         "price_range": (100, 300),
+         "subcategory": "confectionery-snacks",
+         "properties": [
+             ("Pack", "10 pieces"),
+             ("Fresh", "Fried to order"),
+             ("Served with", "Chai or coffee"),
+             ("Weight", "250 g"),
+         ]},
+        {"title": "Fresh Tilapia (1 kg)", "type": "product",
+         "price_range": (700, 1500),
+         "subcategory": "butcheries-meat",
+         "properties": [
+             ("Weight", "1 kg"),
+             ("Origin", "Lake Victoria"),
+             ("Freshness", "Daily catch"),
+             ("Cleaned", "Yes"),
+         ]},
+        {"title": "Chai ya Tangawizi", "type": "product",
+         "price_range": (50, 150),
+         "subcategory": "cafes-coffee-shops",
+         "properties": [
+             ("Cup", "300 ml"),
+             ("Spice", "Ginger"),
+             ("Sugar", "To taste"),
+             ("Served", "Hot"),
+         ]},
+        {"title": "Food Truck Event", "type": "service",
+         "price_range": (15000, 60000),
+         "subcategory": "food-trucks-street-food",
+         "properties": [
+             ("Duration", "4-6 hours"),
+             ("Guests", "50-200"),
+             ("Menu", "Customisable"),
+             ("Location", "On-site"),
+         ]},
     ],
 
-    # ── Retail & Shopping ─────────────────────────────────────
+    # ══ Retail & Shopping ═══════════════════════════════════
     "retail-shopping": [
         {"title": "Ankara Fabric (2m)", "type": "product",
          "price_range": (800, 2500),
@@ -273,9 +337,52 @@ LISTING_TEMPLATES = {
              ("Color", "Red, blue, white"),
              ("Handmade", "Yes"), ("Origin", "Kenya"),
          ]},
+        {"title": "Sunglasses UV400", "type": "product",
+         "price_range": (500, 3500),
+         "subcategory": "jewellery-accessories",
+         "properties": [
+             ("Protection", "UV400"),
+             ("Frame", "Assorted"),
+             ("Lens", "Polarised"),
+             ("Case", "Included"),
+         ]},
+        {"title": "Samsung Galaxy A05", "type": "product",
+         "price_range": (10000, 16000),
+         "subcategory": "electronics-gadgets",
+         "properties": [
+             ("Brand", "Samsung"),
+             ("Storage", "64GB"), ("RAM", "4GB"),
+             ("Battery", "5000mAh"),
+             ("Condition", "Brand New"),
+             ("Warranty", "1 year"),
+         ]},
+        {"title": "Sukuma Wiki Bundle", "type": "product",
+         "price_range": (20, 60),
+         "subcategory": "fresh-produce-groceries",
+         "properties": [
+             ("Bundle", "5 pieces"),
+             ("Fresh", "Daily"),
+             ("Origin", "Local farms"),
+         ]},
+        {"title": "Maize Flour (2 kg)", "type": "product",
+         "price_range": (120, 200),
+         "subcategory": "fresh-produce-groceries",
+         "properties": [
+             ("Weight", "2 kg"),
+             ("Brand", "Jogoo / Pembe"),
+             ("Fortified", "Yes"),
+         ]},
+        {"title": "Cooking Oil (5 L)", "type": "product",
+         "price_range": (900, 1600),
+         "subcategory": "fresh-produce-groceries",
+         "properties": [
+             ("Volume", "5 litres"),
+             ("Brand", "Fresh Fri / Elianto"),
+             ("Type", "Vegetable"),
+         ]},
     ],
 
-    # ── Beauty & Personal Care ────────────────────────────────
+    # ══ Beauty & Personal Care ═════════════════════════════
     "beauty-personal-care": [
         {"title": "Box Braids Installation", "type": "service",
          "price_range": (1500, 5000),
@@ -340,9 +447,35 @@ LISTING_TEMPLATES = {
              ("Products", "Assorted brands"),
              ("Skin type", "All types"),
          ]},
+        {"title": "Dreadlocks Retwist", "type": "service",
+         "price_range": (1000, 3500),
+         "subcategory": "braiding-dreadlocks",
+         "properties": [
+             ("Duration", "2 hours"),
+             ("Includes", "Wash, retwist, style"),
+             ("Products", "Natural gels"),
+         ]},
+        {"title": "Gel Nails Full Set", "type": "service",
+         "price_range": (1500, 4000),
+         "subcategory": "nail-salons-manicure",
+         "properties": [
+             ("Duration", "1.5 hours"),
+             ("Style", "Assorted"),
+             ("Polish", "Gel"),
+             ("Wear", "3-4 weeks"),
+         ]},
+        {"title": "Tattoo Session", "type": "service",
+         "price_range": (3000, 15000),
+         "subcategory": "tattoo-piercing-studios",
+         "properties": [
+             ("Size", "Small to medium"),
+             ("Style", "Custom design"),
+             ("Hygiene", "Sterile equipment"),
+             ("Aftercare", "Included"),
+         ]},
     ],
 
-    # ── Health & Medical ──────────────────────────────────────
+    # ══ Health & Medical ═══════════════════════════════════
     "health-medical": [
         {"title": "General Check-up", "type": "service",
          "price_range": (2000, 5000),
@@ -407,9 +540,33 @@ LISTING_TEMPLATES = {
              ("Vaccination", "Available"),
              ("Location", "Clinic or farm visit"),
          ]},
+        {"title": "NHIF/SHA Guidance", "type": "service",
+         "price_range": (500, 1500),
+         "subcategory": "clinics-hospitals",
+         "properties": [
+             ("Mode", "Consultation"),
+             ("Covers", "Registration, claims"),
+             ("Duration", "30 min"),
+         ]},
+        {"title": "Malaria Test", "type": "service",
+         "price_range": (300, 800),
+         "subcategory": "diagnostic-labs",
+         "properties": [
+             ("Sample", "Blood"),
+             ("Results", "30 min"),
+             ("Accuracy", "Rapid test"),
+         ]},
+        {"title": "Maternity Package", "type": "service",
+         "price_range": (30000, 80000),
+         "subcategory": "clinics-hospitals",
+         "properties": [
+             ("Includes", "Antenatal, delivery, postnatal"),
+             ("Facility", "Level 4 / 5"),
+             ("Duration", "Full term"),
+         ]},
     ],
 
-    # ── Automotive & Transport ────────────────────────────────
+    # ══ Automotive & Transport ═════════════════════════════
     "automotive-transport": [
         {"title": "Toyota Axio", "type": "product",
          "price_range": (1200000, 1800000),
@@ -503,9 +660,52 @@ LISTING_TEMPLATES = {
              ("Engine size", "100-250cc"),
              ("Warranty", "30 days"),
          ]},
+        {"title": "Bajaj Boxer", "type": "product",
+         "price_range": (120000, 180000),
+         "subcategory": "motorcycle-dealers-repairs",
+         "properties": [
+             ("Brand", "Bajaj"), ("Model", "Boxer 150"),
+             ("Year", "2023"), ("Engine", "150cc"),
+             ("Condition", "New"),
+             ("Warranty", "1 year"),
+         ]},
+        {"title": "Probox (Business)", "type": "product",
+         "price_range": (600000, 900000),
+         "subcategory": "car-dealerships",
+         "properties": [
+             ("Make", "Toyota"), ("Model", "Probox"),
+             ("Year", "2015"), ("Mileage", "140,000 km"),
+             ("Engine", "1500cc"), ("Fuel", "Petrol"),
+             ("Condition", "Kenyan Used"),
+         ]},
+        {"title": "NTSA License Renewal", "type": "service",
+         "price_range": (500, 2000),
+         "subcategory": "driving-schools",
+         "properties": [
+             ("Service", "Driving license renewal"),
+             ("Duration", "1 day"),
+             ("Includes", "Medical, payment"),
+         ]},
+        {"title": "Exhaust System Repair", "type": "service",
+         "price_range": (2000, 8000),
+         "subcategory": "car-repairs-garages",
+         "properties": [
+             ("Duration", "1-2 hours"),
+             ("Includes", "Weld, replace"),
+             ("Warranty", "30 days"),
+         ]},
+        {"title": "Car Battery", "type": "product",
+         "price_range": (6000, 18000),
+         "subcategory": "spare-parts-accessories",
+         "properties": [
+             ("Brand", "Chloride / Exide"),
+             ("Capacity", "60-100 Ah"),
+             ("Warranty", "1 year"),
+             ("Condition", "New"),
+         ]},
     ],
 
-    # ── Real Estate & Property ────────────────────────────────
+    # ══ Real Estate & Property ═════════════════════════════
     "real-estate-property": [
         {"title": "3 Bedroom Apartment", "type": "property",
          "price_range": (6000000, 12000000),
@@ -557,9 +757,44 @@ LISTING_TEMPLATES = {
              ("Deliverable", "Written report"),
              ("Certified", "ISK registered"),
          ]},
+        {"title": "Bedsitter Rental", "type": "rental",
+         "price_range": (8000, 20000),
+         "subcategory": "property-rentals",
+         "properties": [
+             ("Bedrooms", "1"), ("Bathrooms", "1"),
+             ("Area", "35 sqm"), ("Term", "Monthly"),
+             ("Deposit", "1 month"),
+             ("Furnished", "Unfurnished"),
+         ]},
+        {"title": "Maisonette 4BR", "type": "property",
+         "price_range": (10000000, 25000000),
+         "subcategory": "property-sales",
+         "properties": [
+             ("Bedrooms", "4"), ("Bathrooms", "3"),
+             ("Area", "250 sqm"), ("Parking", "3 spaces"),
+             ("Condition", "New"), ("Tenure", "Freehold"),
+             ("Compound", "Yes"),
+         ]},
+        {"title": "Office Space (Rental)", "type": "rental",
+         "price_range": (30000, 150000),
+         "subcategory": "property-rentals",
+         "properties": [
+             ("Area", "80-300 sqm"),
+             ("Term", "Monthly"),
+             ("Floor", "Assorted"),
+             ("Parking", "Available"),
+         ]},
+        {"title": "Land Survey", "type": "service",
+         "price_range": (5000, 30000),
+         "subcategory": "surveying-valuation",
+         "properties": [
+             ("Deliverable", "Survey map + beacons"),
+             ("Duration", "3-7 days"),
+             ("Certified", "Licensed surveyor"),
+         ]},
     ],
 
-    # ── Technology & Digital ──────────────────────────────────
+    # ══ Technology & Digital ═══════════════════════════════
     "technology-digital": [
         {"title": "Samsung Galaxy A15", "type": "product",
          "price_range": (15000, 25000),
@@ -655,9 +890,51 @@ LISTING_TEMPLATES = {
              ("Warranty", "30 days"),
              ("Covers", "iPhone, Samsung, Tecno"),
          ]},
+        {"title": "Tecno Spark 20", "type": "product",
+         "price_range": (12000, 18000),
+         "subcategory": "computer-repair-sales",
+         "properties": [
+             ("Brand", "Tecno"),
+             ("Storage", "128GB"), ("RAM", "8GB"),
+             ("Battery", "5000mAh"),
+             ("Condition", "Brand New"),
+             ("Warranty", "1 year"),
+         ]},
+        {"title": "Starlink Installation", "type": "service",
+         "price_range": (6000, 12000),
+         "subcategory": "it-support-networking",
+         "properties": [
+             ("Duration", "2 hours"),
+             ("Includes", "Mount, cable, config"),
+             ("Warranty", "30 days"),
+         ]},
+        {"title": "CCTV Installation", "type": "service",
+         "price_range": (8000, 40000),
+         "subcategory": "it-support-networking",
+         "properties": [
+             ("Cameras", "4-8"),
+             ("Includes", "DVR, cabling, config"),
+             ("Warranty", "1 year"),
+         ]},
+        {"title": "Cyber Café Printing", "type": "service",
+         "price_range": (5, 50),
+         "subcategory": "cyber-cafes-printing",
+         "properties": [
+             ("Per page", "KES 10-20"),
+             ("Color", "Optional"),
+             ("Turnaround", "Minutes"),
+         ]},
+        {"title": "Data Analytics Dashboards", "type": "service",
+         "price_range": (40000, 200000),
+         "subcategory": "data-analytics",
+         "properties": [
+             ("Deliverable", "BI dashboard"),
+             ("Stack", "Power BI / Looker"),
+             ("Duration", "2-6 weeks"),
+         ]},
     ],
 
-    # ── Professional Services ─────────────────────────────────
+    # ══ Professional Services ══════════════════════════════
     "professional-services": [
         {"title": "Company Registration", "type": "service",
          "price_range": (5000, 15000),
@@ -715,9 +992,33 @@ LISTING_TEMPLATES = {
              ("Deliverable", "Press, social, content"),
              ("Reach", "Targeted"),
          ]},
+        {"title": "KRA PIN Registration", "type": "service",
+         "price_range": (500, 2000),
+         "subcategory": "tax-audit-services",
+         "properties": [
+             ("Duration", "1 day"),
+             ("Deliverable", "KRA PIN"),
+             ("Includes", "iTax activation"),
+         ]},
+        {"title": "Business Permit Renewal", "type": "service",
+         "price_range": (3000, 10000),
+         "subcategory": "business-consultancy",
+         "properties": [
+             ("Duration", "3-5 days"),
+             ("County", "Assorted"),
+             ("Deliverable", "Permit"),
+         ]},
+        {"title": "Business Plan Writing", "type": "service",
+         "price_range": (15000, 60000),
+         "subcategory": "business-consultancy",
+         "properties": [
+             ("Deliverable", "Full business plan"),
+             ("Duration", "1-2 weeks"),
+             ("Includes", "Financials, market analysis"),
+         ]},
     ],
 
-    # ── Education & Training ──────────────────────────────────
+    # ══ Education & Training ═══════════════════════════════
     "education-training": [
         {"title": "Programming Books Bundle", "type": "product",
          "price_range": (1500, 5000),
@@ -760,9 +1061,49 @@ LISTING_TEMPLATES = {
              ("Level", "Beginner"),
              ("Instrument", "Acoustic or electric"),
          ]},
+        {"title": "CBC Tuition", "type": "service",
+         "price_range": (2000, 8000),
+         "subcategory": "tutoring-coaching",
+         "properties": [
+             ("Grades", "1-9"),
+             ("Subjects", "Core"),
+             ("Mode", "Group or private"),
+         ]},
+        {"title": "KCPE Revision", "type": "service",
+         "price_range": (3000, 12000),
+         "subcategory": "exam-preparation",
+         "properties": [
+             ("Duration", "4 weeks"),
+             ("Subjects", "Math, English, Science"),
+             ("Mock exams", "Included"),
+         ]},
+        {"title": "Computer Driving License", "type": "service",
+         "price_range": (8000, 20000),
+         "subcategory": "vocational-technical-training",
+         "properties": [
+             ("Modules", "6"),
+             ("Duration", "3 months"),
+             ("Certificate", "Recognised"),
+         ]},
+        {"title": "Tailoring Course", "type": "service",
+         "price_range": (15000, 40000),
+         "subcategory": "vocational-technical-training",
+         "properties": [
+             ("Duration", "3-6 months"),
+             ("Hands-on", "Yes"),
+             ("Certificate", "Issued"),
+         ]},
+        {"title": "Driving School (Refresher)", "type": "service",
+         "price_range": (3000, 8000),
+         "subcategory": "driving-schools-education",
+         "properties": [
+             ("Lessons", "3-5"),
+             ("Type", "Automatic or manual"),
+             ("Instructor", "NTSA certified"),
+         ]},
     ],
 
-    # ── Events & Entertainment ────────────────────────────────
+    # ══ Events & Entertainment ═════════════════════════════
     "events-entertainment": [
         {"title": "Wedding Photography", "type": "service",
          "price_range": (40000, 150000),
@@ -804,9 +1145,49 @@ LISTING_TEMPLATES = {
              ("Deliverable", "End-to-end"),
              ("Team", "Coordinator + assistants"),
          ]},
+        {"title": "Ruracio Package", "type": "service",
+         "price_range": (30000, 100000),
+         "subcategory": "wedding-services",
+         "properties": [
+             ("Type", "Traditional wedding"),
+             ("Includes", "Decor, food, coordination"),
+             ("Guests", "50-200"),
+         ]},
+        {"title": "Live Band Hire", "type": "service",
+         "price_range": (20000, 80000),
+         "subcategory": "live-bands-musicians",
+         "properties": [
+             ("Duration", "3-4 hours"),
+             ("Band", "5-8 members"),
+             ("Genre", "Benga, Afrobeat"),
+         ]},
+        {"title": "Kids Party Package", "type": "service",
+         "price_range": (15000, 60000),
+         "subcategory": "party-supplies-balloons",
+         "properties": [
+             ("Guests", "20-50"),
+             ("Includes", "Decor, cake, games"),
+             ("Duration", "4 hours"),
+         ]},
+        {"title": "Bouncy Castle Rental", "type": "rental",
+         "price_range": (5000, 15000),
+         "subcategory": "party-supplies-balloons",
+         "properties": [
+             ("Duration", "6 hours"),
+             ("Size", "Large"),
+             ("Setup", "Included"),
+         ]},
+        {"title": "Corporate Event MC", "type": "service",
+         "price_range": (10000, 50000),
+         "subcategory": "event-planning-management",
+         "properties": [
+             ("Duration", "Full event"),
+             ("Experience", "5+ years"),
+             ("Language", "English / Swahili"),
+         ]},
     ],
 
-    # ── Arts, Crafts & Design ─────────────────────────────────
+    # ══ Arts, Crafts & Design ══════════════════════════════
     "arts-crafts-design": [
         {"title": "Wooden Dining Table", "type": "product",
          "price_range": (25000, 60000),
@@ -851,9 +1232,52 @@ LISTING_TEMPLATES = {
              ("Material", "Mahogany"),
              ("Finish", "Food-safe oil"),
          ]},
+        {"title": "Kitenge Cushion Covers", "type": "product",
+         "price_range": (800, 3000),
+         "subcategory": "textile-fabric-design",
+         "properties": [
+             ("Pack", "2 covers"),
+             ("Material", "Cotton"),
+             ("Size", "45 x 45 cm"),
+             ("Pattern", "African print"),
+         ]},
+        {"title": "Soapstone Carving", "type": "product",
+         "price_range": (1500, 8000),
+         "subcategory": "sculpture-wood-carving",
+         "properties": [
+             ("Material", "Kisii soapstone"),
+             ("Style", "Animal / abstract"),
+             ("Origin", "Kenya"),
+             ("Handmade", "Yes"),
+         ]},
+        {"title": "Leather Sandals", "type": "product",
+         "price_range": (1500, 5000),
+         "subcategory": "leatherworks",
+         "properties": [
+             ("Material", "Genuine leather"),
+             ("Size", "36-45"),
+             ("Handmade", "Yes"),
+             ("Origin", "Kenya"),
+         ]},
+        {"title": "Terracotta Pot Set", "type": "product",
+         "price_range": (1000, 5000),
+         "subcategory": "pottery-ceramics",
+         "properties": [
+             ("Pieces", "3"),
+             ("Material", "Clay"),
+             ("Finish", "Natural"),
+         ]},
+        {"title": "Custom Portrait Drawing", "type": "service",
+         "price_range": (2000, 15000),
+         "subcategory": "art-galleries-paintings",
+         "properties": [
+             ("Medium", "Pencil / charcoal"),
+             ("Size", "A4-A2"),
+             ("Turnaround", "3-7 days"),
+         ]},
     ],
 
-    # ── Agriculture & Farming ─────────────────────────────────
+    # ══ Agriculture & Farming ══════════════════════════════
     "agriculture-farming": [
         {"title": "DAP Fertilizer (50 kg)", "type": "product",
          "price_range": (3000, 5500),
@@ -903,9 +1327,42 @@ LISTING_TEMPLATES = {
              ("Deliverable", "Written report"),
              ("Coverage", "Crops & livestock"),
          ]},
+        {"title": "Maize Seeds (1 kg)", "type": "product",
+         "price_range": (300, 1200),
+         "subcategory": "seeds-fertilizers",
+         "properties": [
+             ("Weight", "1 kg"),
+             ("Variety", "Hybrid H614 / H621"),
+             ("Germination", "95%+"),
+         ]},
+        {"title": "Coffee Beans (1 kg)", "type": "product",
+         "price_range": (500, 1500),
+         "subcategory": "coffee-tea-farming",
+         "properties": [
+             ("Weight", "1 kg"),
+             ("Grade", "AA"),
+             ("Origin", "Central Kenya"),
+             ("Roasted", "Green or roasted"),
+         ]},
+        {"title": "Tea Leaves (1 kg)", "type": "product",
+         "price_range": (300, 800),
+         "subcategory": "coffee-tea-farming",
+         "properties": [
+             ("Weight", "1 kg"),
+             ("Grade", "BP1"),
+             ("Origin", "Kericho"),
+         ]},
+        {"title": "Fish Fingerlings (100)", "type": "product",
+         "price_range": (1500, 4000),
+         "subcategory": "fish-farming-aquaculture",
+         "properties": [
+             ("Count", "100"),
+             ("Species", "Tilapia / catfish"),
+             ("Age", "4 weeks"),
+         ]},
     ],
 
-    # ── Home Services & Repairs ───────────────────────────────
+    # ══ Home Services & Repairs ════════════════════════════
     "home-services-repairs": [
         {"title": "Plumbing Repair", "type": "service",
          "price_range": (2000, 8000),
@@ -971,9 +1428,25 @@ LISTING_TEMPLATES = {
              ("Pickup", "Available"),
              ("Pieces", "Up to 20"),
          ]},
+        {"title": "Water Tank Cleaning", "type": "service",
+         "price_range": (2000, 6000),
+         "subcategory": "cleaning-services",
+         "properties": [
+             ("Tank size", "1000-10,000 L"),
+             ("Duration", "2 hours"),
+             ("Includes", "Disinfect, flush"),
+         ]},
+        {"title": "Masonry & Tiling", "type": "service",
+         "price_range": (3000, 25000),
+         "subcategory": "masonry-tiling",
+         "properties": [
+             ("Coverage", "Floors, walls"),
+             ("Includes", "Labour, grout"),
+             ("Tiles", "Client supplies / we source"),
+         ]},
     ],
 
-    # ── Hospitality & Tourism ─────────────────────────────────
+    # ══ Hospitality & Tourism ══════════════════════════════
     "hospitality-tourism": [
         {"title": "Maasai Mara Safari", "type": "service",
          "price_range": (30000, 80000),
@@ -1017,9 +1490,49 @@ LISTING_TEMPLATES = {
              ("Includes", "Projector, sound, Wi-Fi"),
              ("Catering", "Optional"),
          ]},
+        {"title": "Amboseli Day Trip", "type": "service",
+         "price_range": (12000, 30000),
+         "subcategory": "safari-operators",
+         "properties": [
+             ("Duration", "1 day"),
+             ("Includes", "Transport, park fees, lunch"),
+             ("Group size", "6-8"),
+         ]},
+        {"title": "Mount Kenya Hike", "type": "service",
+         "price_range": (25000, 60000),
+         "subcategory": "safari-operators",
+         "properties": [
+             ("Duration", "4 days"),
+             ("Includes", "Guide, porters, park fees"),
+             ("Route", "Sirimon / Chogoria"),
+         ]},
+        {"title": "Airport Transfer", "type": "service",
+         "price_range": (2000, 6000),
+         "subcategory": "tour-guides",
+         "properties": [
+             ("Vehicle", "Saloon / shuttle"),
+             ("Coverage", "JKIA / Wilson"),
+             ("Duration", "1-2 hours"),
+         ]},
+        {"title": "Guest House (B&B)", "type": "rental",
+         "price_range": (2000, 8000),
+         "subcategory": "guest-houses-bnb",
+         "properties": [
+             ("Guests", "2"),
+             ("Breakfast", "Included"),
+             ("Rating", "3 star"),
+         ]},
+        {"title": "Naivasha Boat Ride", "type": "service",
+         "price_range": (1000, 3000),
+         "subcategory": "tour-guides",
+         "properties": [
+             ("Duration", "1 hour"),
+             ("Guests", "Up to 8"),
+             ("Includes", "Life jackets, guide"),
+         ]},
     ],
 
-    # ── Media & Publishing ────────────────────────────────────
+    # ══ Media & Publishing ═════════════════════════════════
     "media-publishing": [
         {"title": "Business Cards (100)", "type": "product",
          "price_range": (1500, 5000),
@@ -1062,9 +1575,58 @@ LISTING_TEMPLATES = {
              ("Deliverable", "10 edited photos"),
              ("Backgrounds", "White / grey"),
          ]},
+        {"title": "T-Shirt Printing", "type": "product",
+         "price_range": (500, 2500),
+         "subcategory": "printing-photocopying",
+         "properties": [
+             ("Type", "DTF / screen"),
+             ("Quantity", "1-100"),
+             ("Turnaround", "2-5 days"),
+         ]},
+        {"title": "Book Printing (100 copies)", "type": "product",
+         "price_range": (20000, 80000),
+         "subcategory": "publishing-book-printing",
+         "properties": [
+             ("Copies", "100"),
+             ("Pages", "100-300"),
+             ("Binding", "Paperback"),
+             ("Turnaround", "1-2 weeks"),
+         ]},
+        {"title": "Radio Ad Production", "type": "service",
+         "price_range": (5000, 30000),
+         "subcategory": "radio-tv-stations",
+         "properties": [
+             ("Duration", "30-60 seconds"),
+             ("Includes", "Voice-over, music"),
+             ("Delivery", "3-5 days"),
+         ]},
+        {"title": "Newspaper Ad (Quarter)", "type": "service",
+         "price_range": (15000, 60000),
+         "subcategory": "newspapers-magazines",
+         "properties": [
+             ("Size", "Quarter page"),
+             ("Placement", "Inside pages"),
+             ("Days", "1-7"),
+         ]},
+        {"title": "Podcast Subscription", "type": "service",
+         "price_range": (2000, 8000),
+         "subcategory": "podcasting-audio-production",
+         "properties": [
+             ("Episodes", "4 per month"),
+             ("Includes", "Record, edit, publish"),
+             ("Duration", "30-60 min"),
+         ]},
+        {"title": "Product Photography", "type": "service",
+         "price_range": (3000, 15000),
+         "subcategory": "photography-studios",
+         "properties": [
+             ("Items", "10-30"),
+             ("Backgrounds", "White / lifestyle"),
+             ("Deliverable", "High-res digital"),
+         ]},
     ],
 
-    # ── Fashion & Tailoring ───────────────────────────────────
+    # ══ Fashion & Tailoring ════════════════════════════════
     "fashion-tailoring": [
         {"title": "Ankara Print Dress", "type": "product",
          "price_range": (2500, 5500),
@@ -1107,9 +1669,50 @@ LISTING_TEMPLATES = {
              ("Coverage", "All leather shoes"),
              ("Pickup", "Available"),
          ]},
+        {"title": "Maasai Shuka", "type": "product",
+         "price_range": (800, 2500),
+         "subcategory": "kitenge-african-prints",
+         "properties": [
+             ("Size", "Standard"),
+             ("Color", "Red / blue / green"),
+             ("Material", "Cotton"),
+             ("Origin", "Kenya"),
+         ]},
+        {"title": "Kitenge Shirt", "type": "product",
+         "price_range": (1500, 4500),
+         "subcategory": "boutiques-ready-to-wear",
+         "properties": [
+             ("Size", "S-XXL"),
+             ("Material", "Cotton"),
+             ("Style", "Short sleeve"),
+             ("Pattern", "African print"),
+         ]},
+        {"title": "Beaded Heels", "type": "product",
+         "price_range": (2500, 7000),
+         "subcategory": "fashion-accessories",
+         "properties": [
+             ("Size", "36-42"),
+             ("Material", "Leather + beads"),
+             ("Handmade", "Yes"),
+         ]},
+        {"title": "Alterations", "type": "service",
+         "price_range": (300, 1500),
+         "subcategory": "tailoring-alterations",
+         "properties": [
+             ("Turnaround", "1-2 days"),
+             ("Coverage", "Dresses, trousers, shirts"),
+         ]},
+        {"title": "School Uniform Sewing", "type": "service",
+         "price_range": (800, 3000),
+         "subcategory": "tailoring-alterations",
+         "properties": [
+             ("Set", "Shirt + trousers/skirt"),
+             ("Quantity", "1-50"),
+             ("Turnaround", "3-7 days"),
+         ]},
     ],
 
-    # ── Sports, Fitness & Recreation ──────────────────────────
+    # ══ Sports, Fitness & Recreation ═══════════════════════
     "sports-fitness-recreation": [
         {"title": "Gym Membership (Monthly)", "type": "service",
          "price_range": (2000, 8000),
@@ -1153,9 +1756,50 @@ LISTING_TEMPLATES = {
              ("Ages", "8-16"),
              ("Sessions", "3 per week"),
          ]},
+        {"title": "Personal Trainer", "type": "service",
+         "price_range": (1500, 5000),
+         "subcategory": "gyms-fitness-centres",
+         "properties": [
+             ("Duration", "1 hour"),
+             ("Sessions", "1-20"),
+             ("Mode", "In-person"),
+         ]},
+        {"title": "Boxing Classes", "type": "service",
+         "price_range": (1000, 4000),
+         "subcategory": "martial-arts-boxing",
+         "properties": [
+             ("Duration", "1 hour"),
+             ("Level", "Beginner to pro"),
+             ("Equipment", "Provided"),
+         ]},
+        {"title": "Bicycle (Mountain)", "type": "product",
+         "price_range": (15000, 45000),
+         "subcategory": "sports-equipment-kits",
+         "properties": [
+             ("Type", "Mountain"),
+             ("Gears", "21-speed"),
+             ("Condition", "New"),
+             ("Warranty", "1 year"),
+         ]},
+        {"title": "Soccer Jersey", "type": "product",
+         "price_range": (1000, 3500),
+         "subcategory": "sports-equipment-kits",
+         "properties": [
+             ("Size", "S-XXL"),
+             ("Material", "Polyester"),
+             ("Team", "Assorted"),
+         ]},
+        {"title": "Kids Swimming Lessons", "type": "service",
+         "price_range": (2500, 10000),
+         "subcategory": "swimming-pools-lessons",
+         "properties": [
+             ("Package", "8 sessions"),
+             ("Ages", "4-12"),
+             ("Pool", "Heated"),
+         ]},
     ],
 
-    # ── Financial Services ────────────────────────────────────
+    # ══ Financial Services ═════════════════════════════════
     "financial-services": [
         {"title": "Business Loan Advisory", "type": "service",
          "price_range": (2000, 10000),
@@ -1194,9 +1838,47 @@ LISTING_TEMPLATES = {
              ("Type", "Motor, medical, life"),
              ("Providers", "Multiple"),
          ]},
+        {"title": "M-Pesa Agent", "type": "service",
+         "price_range": (100, 500),
+         "subcategory": "mobile-money-agents",
+         "properties": [
+             ("Service", "Deposit, withdraw"),
+             ("Float", "Available"),
+             ("Hours", "7 AM - 9 PM"),
+         ]},
+        {"title": "Money Transfer", "type": "service",
+         "price_range": (100, 5000),
+         "subcategory": "money-transfer-services",
+         "properties": [
+             ("Providers", "Western Union, Wave"),
+             ("Countries", "Worldwide"),
+         ]},
+        {"title": "Chama Investment Advisory", "type": "service",
+         "price_range": (2000, 10000),
+         "subcategory": "investment-advisors",
+         "properties": [
+             ("Mode", "Consultation"),
+             ("Deliverable", "Investment plan"),
+             ("Duration", "1 hour"),
+         ]},
+        {"title": "Microfinance Loan", "type": "service",
+         "price_range": (1000, 50000),
+         "subcategory": "microfinance-institutions",
+         "properties": [
+             ("Amount", "KES 5,000 - 500,000"),
+             ("Term", "1-12 months"),
+             ("Collateral", "Optional"),
+         ]},
+        {"title": "Hustler Fund Advisory", "type": "service",
+         "price_range": (200, 1000),
+         "subcategory": "lending-credit-services",
+         "properties": [
+             ("Mode", "Consultation"),
+             ("Covers", "Application, repayment"),
+         ]},
     ],
 
-    # ── Construction & Building ───────────────────────────────
+    # ══ Construction & Building ════════════════════════════
     "construction-building": [
         {"title": "House Building (3BR)", "type": "service",
          "price_range": (1500000, 5000000),
@@ -1245,9 +1927,42 @@ LISTING_TEMPLATES = {
              ("Deliverable", "Conceptual drawings"),
              ("Certified", "BORAQS registered"),
          ]},
+        {"title": "Iron Sheets (30 gauge)", "type": "product",
+         "price_range": (700, 2500),
+         "subcategory": "roofing-materials-services",
+         "properties": [
+             ("Length", "3 metres"),
+             ("Gauge", "30"),
+             ("Brand", "Assorted"),
+             ("Coating", "Pre-painted"),
+         ]},
+        {"title": "Ballast (1 tonne)", "type": "product",
+         "price_range": (1500, 3000),
+         "subcategory": "cement-building-materials",
+         "properties": [
+             ("Weight", "1 tonne"),
+             ("Delivery", "Included within Nairobi"),
+             ("Type", "Crushed stone"),
+         ]},
+        {"title": "Steel Gates", "type": "product",
+         "price_range": (15000, 80000),
+         "subcategory": "steel-metal-fabricators",
+         "properties": [
+             ("Material", "Steel / wrought iron"),
+             ("Size", "Custom"),
+             ("Finish", "Painted / galvanised"),
+         ]},
+        {"title": "Paints (20 L)", "type": "product",
+         "price_range": (4000, 12000),
+         "subcategory": "paints-coatings",
+         "properties": [
+             ("Volume", "20 litres"),
+             ("Type", "Emulsion / gloss"),
+             ("Brand", "Crown / Duracoat"),
+         ]},
     ],
 
-    # ── Religious & Community ─────────────────────────────────
+    # ══ Religious & Community ══════════════════════════════
     "religious-community": [
         {"title": "Church Service", "type": "service",
          "price_range": (0, 0),
@@ -1277,9 +1992,55 @@ LISTING_TEMPLATES = {
              ("Frequency", "Weekly"),
              ("Open to", "Women"),
          ]},
+        {"title": "Harambee Fundraiser", "type": "service",
+         "price_range": (0, 0),
+         "subcategory": "community-organisations",
+         "properties": [
+             ("Type", "Fundraiser"),
+             ("Open to", "All"),
+             ("Frequency", "As needed"),
+         ]},
+        {"title": "Mosque Prayer", "type": "service",
+         "price_range": (0, 0),
+         "subcategory": "mosques",
+         "properties": [
+             ("Day", "Friday"),
+             ("Time", "1 PM"),
+             ("Language", "Arabic & Swahili"),
+         ]},
+        {"title": "NGO Volunteer Drive", "type": "service",
+         "price_range": (0, 0),
+         "subcategory": "ngos-charities",
+         "properties": [
+             ("Open to", "All"),
+             ("Commitment", "Flexible"),
+         ]},
+        {"title": "Elder Care Visit", "type": "service",
+         "price_range": (0, 0),
+         "subcategory": "elder-care-homes",
+         "properties": [
+             ("Open to", "All"),
+             ("Frequency", "Monthly"),
+         ]},
+        {"title": "Church Choir Practice", "type": "service",
+         "price_range": (0, 0),
+         "subcategory": "churches",
+         "properties": [
+             ("Day", "Saturday"),
+             ("Time", "4 PM"),
+             ("Open to", "All"),
+         ]},
+        {"title": "Community Clean-up", "type": "service",
+         "price_range": (0, 0),
+         "subcategory": "community-organisations",
+         "properties": [
+             ("Open to", "All"),
+             ("Frequency", "Monthly"),
+             ("Location", "Assorted"),
+         ]},
     ],
 
-    # ── Pets & Animal Care ────────────────────────────────────
+    # ══ Pets & Animal Care ════════════════════════════════
     "pets-animal-care": [
         {"title": "Vet Consultation", "type": "service",
          "price_range": (1000, 4000),
@@ -1320,6 +2081,46 @@ LISTING_TEMPLATES = {
              ("Sessions", "6"),
              ("Mode", "At home"),
              ("Trainer", "Certified"),
+         ]},
+        {"title": "Cat Food (2 kg)", "type": "product",
+         "price_range": (800, 2500),
+         "subcategory": "pet-shops-supplies",
+         "properties": [
+             ("Weight", "2 kg"),
+             ("Brand", "Assorted"),
+             ("Life stage", "Adult"),
+         ]},
+        {"title": "Pet Vaccination", "type": "service",
+         "price_range": (1000, 3000),
+         "subcategory": "veterinary-clinics",
+         "properties": [
+             ("Vaccines", "Rabies, DHPP, etc."),
+             ("Age", "All ages"),
+             ("Certificate", "Issued"),
+         ]},
+        {"title": "Animal Feed (50 kg)", "type": "product",
+         "price_range": (1800, 4000),
+         "subcategory": "animal-feed-supplies",
+         "properties": [
+             ("Weight", "50 kg"),
+             ("Type", "Cattle / goat"),
+             ("Brand", "Assorted"),
+         ]},
+        {"title": "Pet Grooming (Cats)", "type": "service",
+         "price_range": (1500, 4000),
+         "subcategory": "pet-grooming",
+         "properties": [
+             ("Duration", "1 hour"),
+             ("Includes", "Bath, trim, nails"),
+             ("Cats", "Short / long hair"),
+         ]},
+        {"title": "Dog Leash & Collar", "type": "product",
+         "price_range": (500, 2000),
+         "subcategory": "pet-shops-supplies",
+         "properties": [
+             ("Material", "Nylon / leather"),
+             ("Size", "Small to large"),
+             ("Color", "Assorted"),
          ]},
     ],
 }
@@ -1550,17 +2351,57 @@ def _create_listing(idx, offset, business, image_pool):
     return listing, prop_count, img_count
 
 
+def _seed_interests(users, categories, self):
+    """
+    Give each seeded user 1–6 random category interests.
+
+    This is what makes the home feed ranking actually interesting:
+    users who've picked categories see those categories' listings
+    first, and the popularity tier has real data to sort by.
+    """
+    from UserInterest.models import UserInterest  # lazy import
+
+    created = 0
+    skipped = 0
+
+    for user in users:
+        # 1-6 random categories per user, weighted toward "few"
+        n = random.choices(
+            [1, 2, 3, 4, 5, 6],
+            weights=[30, 25, 20, 12, 8, 5],
+            k=1,
+        )[0]
+        picked = random.sample(categories, min(n, len(categories)))
+
+        for cat in picked:
+            _, is_new = UserInterest.objects.get_or_create(
+                user=user,
+                category=cat,
+                subcategory=None,
+                defaults={"weight": random.randint(1, 5)},
+            )
+            if is_new:
+                created += 1
+            else:
+                skipped += 1
+
+    self.stdout.write(
+        f"  OK {created} user interests created "
+        f"({skipped} already existed)"
+    )
+
+
 # ============================================================
 # COMMAND
 # ============================================================
 
 class Command(BaseCommand):
-    help = "Seed the database with users, businesses, and listings."
+    help = "Seed the database with users, businesses, listings, and interests."
 
     def add_arguments(self, parser):
-        parser.add_argument("--users", type=int, default=40)
-        parser.add_argument("--businesses", type=int, default=20)
-        parser.add_argument("--listings", type=int, default=1000)
+        parser.add_argument("--users", type=int, default=30)
+        parser.add_argument("--businesses", type=int, default=60)
+        parser.add_argument("--listings", type=int, default=5000)
         parser.add_argument("--reset", action="store_true")
         parser.add_argument("--skip-images", action="store_true")
         parser.add_argument(
@@ -1589,7 +2430,8 @@ class Command(BaseCommand):
                 name__startswith="Seed "
             ).delete()
             self.stdout.write(
-                f"  OK {users_deleted} users, {businesses_deleted} businesses deleted"
+                f"  OK {users_deleted} users, "
+                f"{businesses_deleted} businesses deleted"
             )
 
         self.stdout.write("Loading categories from the categories app...")
@@ -1622,13 +2464,16 @@ class Command(BaseCommand):
                 {"public_id": e["public_id"], "url": e["image_url"], "filename": ""}
                 for e in existing
             ]
-            self.stdout.write(f"Using existing image pool: {len(image_pool)} images")
+            self.stdout.write(
+                f"Using existing image pool: {len(image_pool)} images"
+            )
         else:
             image_pool = ensure_image_pool(self)
 
         if not image_pool:
             raise CommandError("Image pool is empty - cannot seed listings.")
 
+        # ── Users ───────────────────────────────────────────
         self.stdout.write(f"Creating {num_users} users...")
         users = []
         for i in range(num_users):
@@ -1655,10 +2500,13 @@ class Command(BaseCommand):
 
         self.stdout.write(f"  OK {len(users)} users (password: SamplePass123!)")
 
+        # ── Businesses ──────────────────────────────────────
         self.stdout.write(f"Creating {num_businesses} businesses...")
         businesses = []
+        # Distribute businesses round-robin across categories so every
+        # category has at least a couple of businesses to anchor listings.
         for i in range(num_businesses):
-            category = random.choice(categories)
+            category = categories[i % len(categories)]
             owner = random.choice(users)
             prefix = random.choice(BUSINESS_PREFIXES)
             suffix = random.choice(BUSINESS_SUFFIXES)
@@ -1670,7 +2518,10 @@ class Command(BaseCommand):
                 category=category,
                 location=random.choice(CITIES),
                 address=f"{random.randint(1, 999)} {random.choice(LOCAL_STREETS)}",
-                description=f"{name} - your trusted {category.name.lower()} provider.",
+                description=(
+                    f"{name} - your trusted {category.name.lower()} provider "
+                    f"serving {random.choice(CITIES)} and beyond."
+                ),
                 status=random.choices(
                     ["active", "active", "active", "paused", "draft"],
                     weights=[7, 2, 1, 0.5, 0.5],
@@ -1681,7 +2532,8 @@ class Command(BaseCommand):
                 )[0],
                 phone_number=f"+2547{random.randint(10000000, 99999999)}",
                 email=f"biz{i}@example.com",
-                website=f"https://www.seedbiz{i}.co.ke" if random.random() < 0.5 else None,
+                website=f"https://www.seedbiz{i}.co.ke"
+                if random.random() < 0.5 else None,
                 likes_count=random.randint(0, 100),
                 follows_count=0,
             )
@@ -1691,18 +2543,35 @@ class Command(BaseCommand):
 
         self.stdout.write(f"  OK {len(businesses)} businesses")
 
+        # ── User interests ──────────────────────────────────
+        self.stdout.write("Seeding user interests...")
+        _seed_interests(users, categories, self)
+
+        # ── Listings ────────────────────────────────────────
         self.stdout.write(f"Creating {num_listings} listings...")
         listing_count = 0
         image_count = 0
         property_count = 0
 
+        # Group businesses by category for even distribution
+        by_category = {}
+        for b in businesses:
+            by_category.setdefault(b.category_id, []).append(b)
+
         for i in range(num_listings):
-            business = random.choice(businesses)
+            # Round-robin through categories so listings spread evenly
+            cat = categories[i % len(categories)]
+            pool = by_category.get(cat.id)
+            if pool:
+                business = random.choice(pool)
+            else:
+                business = random.choice(businesses)
+
             _, p, im = _create_listing(i, 0, business, image_pool)
             listing_count += 1
             property_count += p
             image_count += im
-            if (i + 1) % 100 == 0 or (i + 1) == num_listings:
+            if (i + 1) % 250 == 0 or (i + 1) == num_listings:
                 self.stdout.write(f"    listings: {i + 1}/{num_listings}")
 
         self.stdout.write(f"  OK {listing_count} listings")
@@ -1734,6 +2603,10 @@ class Command(BaseCommand):
             raise CommandError(
                 "No active businesses in the DB — run a full seed first."
             )
+
+        categories = list(
+            Category.objects.filter(is_active=True)
+        )
 
         self.stdout.write(
             f"Found {len(businesses)} existing active businesses"
@@ -1767,13 +2640,19 @@ class Command(BaseCommand):
         property_count = 0
         base_offset = Listing.objects.count()
 
+        by_category = {}
+        for b in businesses:
+            by_category.setdefault(b.category_id, []).append(b)
+
         for i in range(num_listings):
-            business = random.choice(businesses)
+            cat = categories[i % len(categories)]
+            pool = by_category.get(cat.id)
+            business = random.choice(pool) if pool else random.choice(businesses)
             _, p, im = _create_listing(i, base_offset, business, image_pool)
             listing_count += 1
             property_count += p
             image_count += im
-            if (i + 1) % 100 == 0 or (i + 1) == num_listings:
+            if (i + 1) % 250 == 0 or (i + 1) == num_listings:
                 self.stdout.write(f"    listings: {i + 1}/{num_listings}")
 
         self.stdout.write(self.style.SUCCESS(
