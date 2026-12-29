@@ -1,16 +1,16 @@
 // src/pages/MyBusinesses.tsx
 import { useState } from "react";
 
-import BusinessStarter from "../../../pages/newbusiness/BusinessStarter";
 import Businessesmenu from "../../../pages/newbusiness/Businessesmenu";
+import BusinessStarter from "../../business/components/Businessstarter";
 
 export default function MyBusinesses() {
-  const [opened, setOpened] = useState(false);
+  const [showStarter, setShowStarter] = useState(true);
 
   return (
     <section className="dash-page">
-      {!opened ? (
-        <BusinessStarter onStart={() => setOpened(true)} />
+      {showStarter ? (
+        <BusinessStarter onDone={() => setShowStarter(false)} />
       ) : (
         <Businessesmenu />
       )}
