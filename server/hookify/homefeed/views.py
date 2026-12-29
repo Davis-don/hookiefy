@@ -5,7 +5,7 @@ from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.response import Response
 from rest_framework import status
 
-from .services import FeedParams, get_feed
+from .services import FeedParams, get_feed, followed_business_ids
 from .serializers import FeedCardSerializer
 
 
@@ -36,13 +36,19 @@ def home_feed(request):
 
     items, total, strategy = get_feed(request.user, params)
 
+    serializer = FeedCardSerializer(
+        items,
+        many=True,
+        context={"followed_business_ids": followed_business_ids(request.user)},
+    )
+
     return Response(
         {
             "count": total,
             "page": params.page,
             "page_size": params.page_size,
             "strategy": strategy,
-            "results": FeedCardSerializer(items, many=True).data,
+            "results": serializer.data,
         },
         status=status.HTTP_200_OK,
     )

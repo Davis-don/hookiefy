@@ -25,6 +25,7 @@ class FeedCardSerializer(serializers.ModelSerializer):
     thumbnail = serializers.SerializerMethodField()
     image_count = serializers.SerializerMethodField()
     price_display = serializers.CharField(read_only=True)  # property on model
+    is_followed = serializers.SerializerMethodField()
 
     class Meta:
         model = Listing
@@ -43,6 +44,7 @@ class FeedCardSerializer(serializers.ModelSerializer):
             "business_name",
             "business_logo_url",
             "owner_id",
+            "is_followed",
             "created_at",
         )
 
@@ -54,3 +56,9 @@ class FeedCardSerializer(serializers.ModelSerializer):
     def get_image_count(self, obj):
         # Uses the prefetched cache — no extra query.
         return len(obj.images.all())
+
+    def get_is_followed(self, obj):
+        followed = self.context.get("followed_business_ids")
+        if not followed:
+            return False
+        return str(obj.business_id) in followed

@@ -100,7 +100,7 @@ def _category_popularity() -> dict[str, int]:
 
 
 # ============================================================
-# BEHAVIOUR SIGNALS (opens + impressions)
+# BEHAVIOUR SIGNALS (opens + impressions + follows)
 # ============================================================
 
 def _seen_listing_ids(user) -> set[str]:
@@ -133,6 +133,20 @@ def _impression_counts(user) -> dict[str, int]:
     }
 
 
+def followed_business_ids(user) -> set[str]:
+    """Business IDs the user currently follows. Empty set if anonymous."""
+    if not getattr(user, "is_authenticated", False):
+        return set()
+
+    from engagements.models import UserFollow
+    return {
+        str(bid)
+        for bid in UserFollow.objects
+        .filter(user=user)
+        .values_list("business_id", flat=True)
+    }
+
+
 # ============================================================
 # RANKING STRATEGIES
 # ============================================================
@@ -141,18 +155,45 @@ def _rank_rule(qs: QuerySet, user) -> Iterable:
     """
     Score-based ranking (higher score wins, newest breaks ties):
 
-      +100  unseen-on-click       (not in the user's opened set)
+      +200  from a followed business AND unseen-on-click
+      +120  from a followed business (already opened)
+      +100  unseen-on-click (non-followed)
       + 50  in user's interest categories
-      +0-99 popularity bucket     (capped; more pickers = higher)
-      −  5  per prior impression  (capped at −50)
+      +0-99 popularity bucket (capped; more pickers = higher)
+      −  5  per prior impression (capped at −50)
       − 60  if the user has opened it
 
+    Followed + unseen always beats everything else, so a fresh
+    listing from a followed business lands at the top of the feed.
     All in a single SQL query — no Python sort, no N+1.
     """
     user_cats = _user_interest_categories(user)
     popularity = _category_popularity()
     opened_ids = _seen_listing_ids(user)
     impression_counts = _impression_counts(user)
+    followed_ids = followed_business_ids(user)
+
+    # ── Follow bonus ─────────────────────────────────────────
+    # Two tiers: followed+unseen (+200) beats followed+opened (+120).
+    if followed_ids and opened_ids:
+        follow_bonus = Case(
+            When(business_id__in=followed_ids, pk__in=opened_ids, then=120),
+            When(business_id__in=followed_ids, then=200),
+            default=0,
+            output_field=IntegerField(),
+        )
+    elif followed_ids:
+        follow_bonus = Case(
+            When(business_id__in=followed_ids, then=200),
+            default=0,
+            output_field=IntegerField(),
+        )
+    else:
+        follow_bonus = Case(
+            When(pk__isnull=False, then=0),
+            default=0,
+            output_field=IntegerField(),
+        )
 
     # ── Unseen-on-click bonus ────────────────────────────────
     if opened_ids:
@@ -232,6 +273,7 @@ def _rank_rule(qs: QuerySet, user) -> Iterable:
         )
 
     return qs.annotate(
+        _follow_bonus=follow_bonus,
         _unseen_bonus=unseen_bonus,
         _opened_penalty=opened_penalty,
         _interest_bonus=interest_bonus,
@@ -239,7 +281,8 @@ def _rank_rule(qs: QuerySet, user) -> Iterable:
         _fatigue=fatigue,
     ).annotate(
         _score=(
-            F("_unseen_bonus")
+            F("_follow_bonus")
+            + F("_unseen_bonus")
             + F("_opened_penalty")
             + F("_interest_bonus")
             + F("_pop_bonus")
