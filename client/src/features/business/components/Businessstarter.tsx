@@ -15,42 +15,36 @@ const SCENES = [
     kicker: "Step 1 — Your brand",
     title: "Sell African fashion to the world.",
     sub: "Showcase your clothes. Get discovered by buyers who love the culture.",
-    step: "01",
   },
   {
     image: bsnprofile3,
     kicker: "Step 2 — Your space",
     title: "List your hotel. Fill every room.",
     sub: "Turn views into bookings with a storefront that works while you sleep.",
-    step: "02",
   },
   {
     image: bsnprofile4,
     kicker: "Step 3 — Your strategy",
     title: "Move like a chess master.",
     sub: "Every listing is a move. We help you play the right one.",
-    step: "03",
   },
   {
     image: carmarketplace,
     kicker: "Step 4 — Your wheels",
     title: "Turn cars into cash.",
     sub: "List vehicles buyers are already searching for. Sell faster.",
-    step: "04",
   },
   {
     image: houses,
     kicker: "Step 5 — Your property",
     title: "List homes. Close deals.",
     sub: "Put your houses in front of serious buyers and renters.",
-    step: "05",
   },
   {
     image: manymore,
     kicker: "Step 6 — And beyond",
     title: "There's more where that came from.",
     sub: "Any business, any product. Your storefront, your rules.",
-    step: "06",
   },
 ];
 
@@ -109,7 +103,7 @@ export default function Businessstarter({ onDone }: Props) {
       {/* Brand mark */}
       <div className="bs-brand">
         <span className="bs-brand-dot" />
-        <span>Your Business, Wrapped</span>
+        <span>Your Business</span>
       </div>
 
       {/* Scenes */}
@@ -117,27 +111,22 @@ export default function Businessstarter({ onDone }: Props) {
         const active = i === index;
         return (
           <div
-            key={scene.step}
+            key={scene.kicker}
             className={`bs-scene ${active ? "is-active" : ""}`}
           >
             <img src={scene.image} alt={scene.title} />
             {active && (
-              <>
-                <div className="bs-step" key={`step-${scene.step}`}>
-                  {scene.step}
-                </div>
-                <div className="bs-copy" key={`copy-${scene.step}`}>
-                  <span className="bs-kicker">{scene.kicker}</span>
-                  <h1 className="bs-title">{scene.title}</h1>
-                  <p className="bs-sub">{scene.sub}</p>
-                </div>
-              </>
+              <div className="bs-copy" key={`copy-${scene.kicker}`}>
+                <span className="bs-kicker">{scene.kicker}</span>
+                <h1 className="bs-title">{scene.title}</h1>
+                <p className="bs-sub">{scene.sub}</p>
+              </div>
             )}
           </div>
         );
       })}
 
-      {/* M-Pesa-style wrapped progress bar */}
+      {/* Progress bar */}
       <div className="bs-progress">
         <div
           className="bs-progress-fill"
