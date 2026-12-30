@@ -1,0 +1,406 @@
+/* src/pages/newbusiness/allbusinesses.css */
+
+.allbiz {
+  --ab-bg: var(--dash-bg, #ffffff);
+  --ab-card-bg: var(--dash-bg, #ffffff);
+  --ab-border: var(--dash-border, #e5e7eb);
+  --ab-text: var(--dash-text, #0f172a);
+  --ab-text-soft: #334155;
+  --ab-muted: var(--dash-muted, #64748b);
+  --ab-subtle: #94a3b8;
+  --ab-chip: var(--dash-search-bg, #f1f5f9);
+  --ab-accent: #8b5cf6;
+  --ab-accent-soft: rgba(139, 92, 246, 0.14);
+  --ab-accent-fg: #ffffff;
+  --ab-success: #22c55e;
+  --ab-success-soft: rgba(34, 197, 94, 0.14);
+  --ab-danger: #ef4444;
+  --ab-danger-soft: rgba(239, 68, 68, 0.14);
+
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  width: 100%;
+  color: var(--ab-text);
+}
+
+.dash-shell.is-dark .allbiz {
+  --ab-text-soft: #e2e8f0;
+  --ab-subtle: #64748b;
+}
+
+/* ── Header ──────────────────────────────────────────── */
+.allbiz-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.allbiz-title {
+  margin: 0 0 0.3rem;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--ab-text);
+  letter-spacing: -0.02em;
+}
+
+.allbiz-subtitle {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--ab-muted);
+  line-height: 1.5;
+}
+
+.allbiz-add-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.65rem 1.1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ab-accent-fg);
+  background: var(--ab-accent);
+  border: 1px solid var(--ab-accent);
+  border-radius: 9px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.allbiz-add-btn:hover { opacity: 0.9; }
+.allbiz-add-btn:active { transform: translateY(1px); }
+
+/* ── Grid ────────────────────────────────────────────── */
+.allbiz-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.15rem;
+}
+
+@media (min-width: 720px) {
+  .allbiz-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1180px) {
+  .allbiz-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.allbiz-grid > li { display: flex; }
+
+/* ── Card ────────────────────────────────────────────── */
+.allbiz-card {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  width: 100%;
+  padding: 1.5rem 1.6rem;
+
+  background: var(--ab-card-bg);
+  border: 1px solid var(--ab-border);
+  border-radius: 16px;
+
+  font-family: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease;
+}
+
+.allbiz-card:hover {
+  border-color: var(--ab-accent);
+  box-shadow: 0 14px 32px rgba(15, 23, 42, 0.12);
+  transform: translateY(-2px);
+}
+
+.allbiz-card:focus-visible {
+  outline: none;
+  border-color: var(--ab-accent);
+  box-shadow: 0 0 0 3px var(--ab-accent-soft);
+}
+
+/* ── Head: chip + name + slug ────────────────────────── */
+.allbiz-card__head {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+.allbiz-chip {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: var(--ab-accent-soft);
+  color: var(--ab-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.allbiz-chip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.allbiz-card__ident {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.allbiz-card__name {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--ab-text);
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.allbiz-card__slug {
+  font-size: 0.82rem;
+  color: var(--ab-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Description — the hero text ─────────────────────── */
+.allbiz-card__desc {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--ab-text-soft);
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 5em;
+  letter-spacing: -0.005em;
+}
+
+/* ── Big stat blocks ─────────────────────────────────── */
+.allbiz-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 0.1rem;
+}
+
+.allbiz-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem 1.05rem;
+  background: var(--ab-chip);
+  border: 1px solid var(--ab-border);
+  border-radius: 12px;
+  min-width: 0;
+}
+
+.allbiz-stat__value {
+  font-size: 1.9rem;
+  font-weight: 800;
+  color: var(--ab-text);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.allbiz-stat__label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ab-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  line-height: 1.2;
+}
+
+/* ── Footer ──────────────────────────────────────────── */
+.allbiz-card__foot {
+  margin-top: auto;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--ab-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.allbiz-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: capitalize;
+  white-space: nowrap;
+}
+
+.allbiz-pill__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+.allbiz-pill.is-active {
+  color: var(--ab-success);
+  background: var(--ab-success-soft);
+}
+
+.allbiz-pill.is-off {
+  color: var(--ab-danger);
+  background: var(--ab-danger-soft);
+}
+
+.allbiz-card__foot-meta {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--ab-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Skeleton ────────────────────────────────────────── */
+.allbiz-card--skeleton { pointer-events: none; cursor: default; }
+
+.allbiz-skel {
+  background: linear-gradient(
+    90deg,
+    var(--ab-chip) 0%,
+    var(--ab-border) 50%,
+    var(--ab-chip) 100%
+  );
+  background-size: 200% 100%;
+  border-radius: 8px;
+  animation: allbiz-shimmer 1.4s ease-in-out infinite;
+}
+
+.allbiz-skel-row { display: flex; align-items: center; gap: 0.9rem; }
+.allbiz-skel-col { display: flex; flex-direction: column; gap: 0.4rem; flex: 1; }
+.allbiz-skel--chip  { width: 46px; height: 46px; border-radius: 13px; flex-shrink: 0; }
+.allbiz-skel--title { height: 16px; width: 60%; }
+.allbiz-skel--slug  { height: 12px; width: 35%; }
+.allbiz-skel--desc  { height: 84px; width: 100%; }
+
+.allbiz-skel-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+.allbiz-skel--stat { height: 82px; width: 100%; border-radius: 12px; }
+.allbiz-skel--foot { height: 28px; width: 100%; border-radius: 999px; }
+
+@keyframes allbiz-shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ── Empty ───────────────────────────────────────────── */
+.allbiz-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.85rem;
+  padding: 3rem 1.5rem;
+  border: 1px dashed var(--ab-border);
+  border-radius: 14px;
+  background: var(--ab-card-bg);
+}
+
+.allbiz-empty__icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: var(--ab-accent-soft);
+  color: var(--ab-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.allbiz-empty__title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--ab-text);
+}
+
+.allbiz-empty__msg {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--ab-muted);
+  max-width: 40ch;
+  line-height: 1.55;
+}
+
+/* ── Error ───────────────────────────────────────────── */
+.allbiz-error {
+  padding: 1.25rem 1.35rem;
+  border-radius: 12px;
+  background: var(--ab-danger-soft);
+  border: 1px solid var(--ab-danger);
+  color: var(--ab-danger);
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  align-items: flex-start;
+}
+
+.allbiz-error__title { margin: 0; font-size: 1.05rem; font-weight: 700; }
+.allbiz-error__msg   { margin: 0; font-size: 0.95rem; line-height: 1.5; opacity: 0.9; }
+
+.allbiz-error__retry {
+  padding: 0.6rem 1.05rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ab-danger);
+  background: var(--ab-card-bg);
+  border: 1.5px solid var(--ab-danger);
+  border-radius: 9px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s ease;
+}
+
+.allbiz-error__retry:hover { background: var(--ab-danger-soft); }
+
+
+
+/* ════════════════════════════════════════════════════════
+   MOBILE — clear fixed bottom nav
+   ════════════════════════════════════════════════════════ */
+@media (max-width: 900px) {
+  .allbiz {
+    padding-bottom: calc(var(--dash-bottom-h, 64px) + 1.5rem);
+  }
+}

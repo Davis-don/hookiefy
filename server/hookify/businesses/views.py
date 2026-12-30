@@ -1,6 +1,6 @@
 # businesses/views.py
 
-from django.db.models import Count
+from django.db.models import Count, Q, Prefetch
 
 from rest_framework.decorators import (
     api_view,
@@ -15,12 +15,15 @@ from account.controllers.cloudinary_utils import (
     delete_image_from_cloudinary,
 )
 
+from engagements.models import UserFollow
+
 from .models import Businesses
 from .serializers import (
     BusinessSerializer,
     BusinessCreateSerializer,
     BusinessUpdateSerializer,
     BusinessDetailSerializer,
+    BusinessEnrichedSerializer,
     PublicBusinessSerializer,
 )
 
@@ -36,6 +39,35 @@ def _is_superadmin(user):
     return bool(profile and profile.role == "superadmin")
 
 
+def _enriched_business_qs(queryset):
+    """
+    Annotate a Businesses queryset with listing + follower counts
+    and prefetch follower details. No N+1.
+    """
+    return (
+        queryset
+        .select_related("owner", "category")
+        .annotate(
+            listings_count=Count("listings", distinct=True),
+            active_listings_count=Count(
+                "listings",
+                filter=Q(listings__status="active"),
+                distinct=True,
+            ),
+            followers_count=Count("followers", distinct=True),
+        )
+        .prefetch_related(
+            Prefetch(
+                "followers",
+                queryset=UserFollow.objects
+                .select_related("user")
+                .order_by("-created_at"),
+                to_attr="followers_list",
+            ),
+        )
+    )
+
+
 def _delete_business_images(business):
     deleted = 0
     failed = 0
@@ -49,39 +81,25 @@ def _delete_business_images(business):
             print(f"⚠️ Could not delete business logo {logo_id}: {e}")
             failed += 1
 
+    # Listing images (products are listings in this schema)
     try:
-        posts = list(business.posts.all())
+        listings = list(business.listings.all())
     except Exception:
-        posts = []
-    for post in posts:
-        pid = getattr(post, "image_public_id", None)
-        if not pid:
-            continue
+        listings = []
+    for listing in listings:
         try:
-            delete_image_from_cloudinary(pid)
-            deleted += 1
-        except Exception as e:
-            print(f"⚠️ Could not delete post image {pid}: {e}")
-            failed += 1
-
-    try:
-        products = list(business.products.all())
-    except Exception:
-        products = []
-    for product in products:
-        try:
-            images = list(product.images.all())
+            images = list(listing.images.all())
         except Exception:
             images = []
         for image in images:
-            pid = getattr(image, "image_public_id", None)
+            pid = getattr(image, "public_id", None)
             if not pid:
                 continue
             try:
                 delete_image_from_cloudinary(pid)
                 deleted += 1
             except Exception as e:
-                print(f"⚠️ Could not delete product image {pid}: {e}")
+                print(f"⚠️ Could not delete listing image {pid}: {e}")
                 failed += 1
 
     return {"deleted": deleted, "failed": failed}
@@ -109,23 +127,25 @@ def create_business(request):
 
 
 # ============================================================
-# BUSINESS — LIST MINE / ALL
+# BUSINESS — LIST MINE / ALL (enriched)
 # ============================================================
 
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def list_my_businesses(request):
-    qs = (Businesses.objects
-          .filter(owner=request.user)
-          .select_related("owner")
-          .order_by("-created_at"))
+    qs = _enriched_business_qs(
+        Businesses.objects.filter(owner=request.user)
+    ).order_by("-created_at")
 
     status_filter = request.query_params.get("status")
     if status_filter:
         qs = qs.filter(status=status_filter)
 
     return Response(
-        {"count": qs.count(), "results": BusinessSerializer(qs, many=True).data},
+        {
+            "count": qs.count(),
+            "results": BusinessEnrichedSerializer(qs, many=True).data,
+        },
         status=status.HTTP_200_OK,
     )
 
@@ -133,10 +153,7 @@ def list_my_businesses(request):
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def list_all_businesses(request):
-    qs = (Businesses.objects
-          .all()
-          .select_related("owner")
-          .order_by("-created_at"))
+    qs = _enriched_business_qs(Businesses.objects.all()).order_by("-created_at")
 
     status_filter = request.query_params.get("status", "active")
     if status_filter and status_filter != "all":
@@ -151,27 +168,36 @@ def list_all_businesses(request):
         qs = qs.filter(location__icontains=region)
 
     return Response(
-        {"count": qs.count(), "results": BusinessSerializer(qs, many=True).data},
+        {
+            "count": qs.count(),
+            "results": BusinessEnrichedSerializer(qs, many=True).data,
+        },
         status=status.HTTP_200_OK,
     )
 
 
 # ============================================================
-# BUSINESS — RETRIEVE (owner-only)
+# BUSINESS — RETRIEVE (owner-only, enriched)
 # ============================================================
 
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def retrieve_business(request, business_id):
-    business = (Businesses.objects
-                .select_related("owner")
-                .filter(id=business_id, owner=request.user)
-                .first())
+    business = (
+        _enriched_business_qs(
+            Businesses.objects.filter(id=business_id, owner=request.user)
+        )
+        .first()
+    )
     if business is None:
-        return Response({"message": "Business not found."},
-                        status=status.HTTP_404_NOT_FOUND)
-    return Response(BusinessSerializer(business).data,
-                    status=status.HTTP_200_OK)
+        return Response(
+            {"message": "Business not found."},
+            status=status.HTTP_404_NOT_FOUND,
+        )
+    return Response(
+        BusinessEnrichedSerializer(business).data,
+        status=status.HTTP_200_OK,
+    )
 
 
 @api_view(["GET"])
@@ -181,8 +207,9 @@ def retrieve_business_details(request, business_id):
                 .filter(id=business_id)
                 .select_related("owner")
                 .prefetch_related(
-                    "posts", "products",
-                    "products__images", "products__property_items",
+                    "listings",
+                    "listings__images",
+                    "listings__properties",
                 )
                 .first())
     if business is None:

@@ -44,6 +44,15 @@ export type SubcategoryListResponse = {
   results: Subcategory[];
 };
 
+/** A single follower row embedded in an enriched business response. */
+export type BusinessFollower = {
+  id: string;
+  user_id: string;
+  username: string;
+  email: string;
+  created_at: string;
+};
+
 export type Business = {
   id: string;
   owner: string;
@@ -62,6 +71,13 @@ export type Business = {
   follows_count: number;
   created_at: string;
   updated_at: string;
+
+  // ── Enriched fields (present on /businesses/mine/, /businesses/all/,
+  //    and /businesses/<id>/ — not on create/update responses) ──
+  listings_count?: number;
+  active_listings_count?: number;
+  followers_count?: number;
+  followers?: BusinessFollower[];
 };
 
 export type CreateBusinessResponse = {
@@ -394,6 +410,11 @@ type MyBusinessesResponse =
   | { count: number; results: Business[] }
   | Business[];
 
+/**
+ * GET /businesses/businesses/mine/
+ * Enriched response — each row includes:
+ *   listings_count, active_listings_count, followers_count, followers[]
+ */
 export async function fetchMyBusinesses(): Promise<Business[]> {
   const res = await fetch(`${API_BASE}/businesses/businesses/mine/`, {
     method: "GET",
@@ -427,6 +448,11 @@ export async function deleteBusiness(id: string): Promise<void> {
   if (!res.ok) throw new ApiError(res.status, json);
 }
 
+/**
+ * GET /businesses/businesses/<id>/
+ * Enriched response — includes listings_count, active_listings_count,
+ * followers_count, followers[].
+ */
 export async function fetchBusiness(id: string): Promise<Business> {
   const res = await fetch(`${API_BASE}/businesses/businesses/${id}/`, {
     method: "GET",

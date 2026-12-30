@@ -15,10 +15,13 @@ import {
   fetchMyBusinesses,
   updateBusiness,
   type Business,
+  type BusinessFollower,
   type CreateBusinessPayload,
   type CreateBusinessResponse,
   type UpdateBusinessPayload,
 } from "../api/businesses";
+
+export type { BusinessFollower };
 
 // ════════════════════════════════════════════════════════
 // QUERIES
@@ -42,6 +45,10 @@ export function useBusinessUsage() {
   });
 }
 
+/**
+ * Returns enriched businesses — each includes:
+ *   listings_count, active_listings_count, followers_count, followers[]
+ */
 export function useMyBusinesses() {
   return useQuery({
     queryKey: ["my-businesses"],
@@ -51,6 +58,10 @@ export function useMyBusinesses() {
   });
 }
 
+/**
+ * Returns an enriched business — includes:
+ *   listings_count, active_listings_count, followers_count, followers[]
+ */
 export function useBusiness(id: string | undefined) {
   return useQuery({
     queryKey: ["business", id],
@@ -100,7 +111,6 @@ export function useUpdateBusiness() {
   >({
     mutationFn: ({ id, payload }) => updateBusiness(id, payload),
     onSuccess: (_data, vars) => {
-      // Refresh the single business (used by the tab) + the lists
       qc.invalidateQueries({ queryKey: ["business", vars.id] });
       qc.invalidateQueries({ queryKey: ["my-businesses"] });
       qc.invalidateQueries({ queryKey: ["all-businesses"] });

@@ -9,6 +9,7 @@ from account.controllers.cloudinary_utils import (
 )
 
 from categories.models import Category
+from engagements.models import UserFollow
 
 from .models import Businesses
 
@@ -43,6 +44,45 @@ class BusinessSerializer(serializers.ModelSerializer):
             "verification_status", "status",
             "likes_count", "follows_count",
             "created_at", "updated_at",
+        )
+        read_only_fields = fields
+
+
+# ============================================================
+# BUSINESS — ENRICHED READ (counts + followers)
+# ============================================================
+
+class BusinessFollowerInlineSerializer(serializers.ModelSerializer):
+    """Minimal follower info embedded in business responses."""
+    user_id = serializers.UUIDField(source="user.id", read_only=True)
+    username = serializers.CharField(source="user.username", read_only=True)
+    email = serializers.EmailField(source="user.email", read_only=True)
+
+    class Meta:
+        model = UserFollow
+        fields = ("id", "user_id", "username", "email", "created_at")
+        read_only_fields = fields
+
+
+class BusinessEnrichedSerializer(BusinessSerializer):
+    """
+    BusinessSerializer plus live listing/follower counts and follower details.
+    Counts are annotated by the queryset in the view (no N+1).
+    Followers are prefetched via `to_attr="followers_list"`.
+    """
+    listings_count = serializers.IntegerField(read_only=True, default=0)
+    active_listings_count = serializers.IntegerField(read_only=True, default=0)
+    followers_count = serializers.IntegerField(read_only=True, default=0)
+    followers = BusinessFollowerInlineSerializer(
+        source="followers_list", many=True, read_only=True
+    )
+
+    class Meta(BusinessSerializer.Meta):
+        fields = BusinessSerializer.Meta.fields + (
+            "listings_count",
+            "active_listings_count",
+            "followers_count",
+            "followers",
         )
         read_only_fields = fields
 
@@ -166,19 +206,14 @@ class BusinessUpdateSerializer(serializers.ModelSerializer):
 # ============================================================
 
 class BusinessDetailSerializer(BusinessSerializer):
-    posts = serializers.SerializerMethodField()
-    products = serializers.SerializerMethodField()
+    listings = serializers.SerializerMethodField()
 
     class Meta(BusinessSerializer.Meta):
-        fields = BusinessSerializer.Meta.fields + ("posts", "products")
+        fields = BusinessSerializer.Meta.fields + ("listings",)
 
-    def get_posts(self, obj):
-        from posts.serializers import PostSerializer
-        return PostSerializer(obj.posts.all(), many=True).data
-
-    def get_products(self, obj):
-        from products.serializers import ProductSerializer
-        return ProductSerializer(obj.products.all(), many=True).data
+    def get_listings(self, obj):
+        from listings.serializers import ListingSerializer
+        return ListingSerializer(obj.listings.all(), many=True).data
 
 
 # ============================================================
