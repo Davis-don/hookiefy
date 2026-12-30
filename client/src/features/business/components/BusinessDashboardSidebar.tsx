@@ -2,9 +2,9 @@
 import { type ReactNode } from "react";
 import { NavLink, useNavigate } from "react-router-dom";
 import {
+  FiHome,
   FiList,
-  FiSettings,
-  FiUser,
+  FiCreditCard,
   FiPower,
   FiArrowLeft,
 } from "react-icons/fi";
@@ -36,11 +36,25 @@ export default function BusinessDashboardSidebar({
 
   const base = `/account/business/${businessId}`;
 
-  // Only three top-level destinations for a business dashboard.
+  // Order: Home → Listings → Plans. The logo on the far right
+  // doubles as the profile entry.
   const PRIMARY: NavItem[] = [
-    { label: "Listings", to: base,          icon: <FiList size={ICON} />,     end: true },
-    { label: "Settings", to: `${base}/settings`, icon: <FiSettings size={ICON} /> },
-    { label: "Profile",  to: `${base}/profile`,  icon: <FiUser size={ICON} /> },
+    {
+      label: "Home",
+      to: "/account/individual",
+      icon: <FiHome size={ICON} />,
+    },
+    {
+      label: "Listings",
+      to: base,
+      icon: <FiList size={ICON} />,
+      end: true,
+    },
+    {
+      label: "Plans",
+      to: `${base}/plans`,
+      icon: <FiCreditCard size={ICON} />,
+    },
   ];
 
   const handleSignOut = () => {
@@ -55,7 +69,7 @@ export default function BusinessDashboardSidebar({
     <>
       {/* ════════ DESKTOP SIDEBAR ════════ */}
       <aside className="bdash-rail">
-        {/* Business logo (clickable → Overview) */}
+        {/* Business logo (clickable → Listings home) */}
         <button
           type="button"
           className="bdash-rail-brand"
@@ -126,7 +140,7 @@ export default function BusinessDashboardSidebar({
       </aside>
 
       {/* ════════ MOBILE BOTTOM BAR ════════ */}
-      <nav className="bdash-bottom-bar">
+      <nav className="bdash-bottom-bar" aria-label="Business navigation">
         {PRIMARY.map((item) => (
           <NavLink
             key={item.to}
@@ -136,18 +150,19 @@ export default function BusinessDashboardSidebar({
               `bdash-bottom-link${isActive ? " is-active" : ""}`
             }
             aria-label={item.label}
+            title={item.label}
           >
             <span aria-hidden="true">{item.icon}</span>
           </NavLink>
         ))}
 
-        {/* Business logo instead of user avatar */}
+        {/* Business logo — far right → profile */}
         <button
           type="button"
           className="bdash-bottom-brand"
-          onClick={() => navigate(base)}
-          aria-label={`${businessName ?? "Business"} home`}
-          title={businessName ?? "Business"}
+          onClick={() => navigate(`${base}/profile`)}
+          aria-label="Business profile"
+          title={businessName ? `${businessName} — profile` : "Business profile"}
         >
           {businessLogoUrl ? (
             <img src={businessLogoUrl} alt="" />

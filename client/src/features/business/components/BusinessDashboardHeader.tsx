@@ -1,7 +1,7 @@
 // src/components/business/BusinessDashboardHeader.tsx
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { FiSun, FiMoon, FiPower } from "react-icons/fi";
+import { FiSun, FiMoon, FiPower, FiArrowLeft } from "react-icons/fi";
 
 import { useAuthStore } from "../../../store/authStore";
 
@@ -21,6 +21,7 @@ const TITLES: Record<string, string> = {
   "": "Listings",
   settings: "Settings",
   profile: "Profile",
+  plans: "Plans",
 };
 
 export default function BusinessDashboardHeader({
@@ -41,7 +42,6 @@ export default function BusinessDashboardHeader({
   // Focus the "Log out" button when the popover opens
   useEffect(() => {
     if (confirmOpen) {
-      // defer to next tick so the popover has mounted
       const t = window.setTimeout(() => confirmBtnRef.current?.focus(), 0);
       return () => window.clearTimeout(t);
     }
@@ -87,10 +87,25 @@ export default function BusinessDashboardHeader({
     navigate("/signin", { replace: true });
   };
 
+  const goToAllBusinesses = () =>
+    navigate("/account/individual/businesses");
+
   const logoText = (businessName ?? "B").charAt(0).toUpperCase();
 
   return (
     <header className="bdash-header">
+      {/* Back arrow — far left, before the title */}
+      <button
+        type="button"
+        className="bdash-allbiz-btn"
+        onClick={goToAllBusinesses}
+        aria-label="All businesses"
+        title="All businesses"
+      >
+        <FiArrowLeft size={18} aria-hidden="true" />
+        <span>All businesses</span>
+      </button>
+
       <h1 className="bdash-header-title">{title}</h1>
 
       <div className="bdash-header-actions">

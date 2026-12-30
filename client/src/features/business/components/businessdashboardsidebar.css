@@ -1,0 +1,108 @@
+/* src/components/business/businessdashboardsidebar.css */
+
+/* ════════════════════════════════════════════════════════
+   MOBILE BOTTOM BAR — 4 links + logo, Listings at center
+   ════════════════════════════════════════════════════════ */
+
+.bdash-bottom-bar {
+  display: none; /* shown only ≤900px via the media query below */
+}
+
+@media (max-width: 900px) {
+  .bdash-bottom-bar {
+    position: fixed;
+    inset: auto 0 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 4px;
+    height: 64px;
+    padding: 0 8px;
+    background: var(--dash-rail-bg, #f7f7f8);
+    border-top: 1px solid var(--dash-border, #e5e5e8);
+    z-index: 30;
+  }
+
+  .bdash-bottom-link {
+    flex: 1 1 0;
+    height: 48px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--dash-text, #0f172a);
+    text-decoration: none;
+    transition: background 0.15s ease, color 0.15s ease,
+                transform 0.1s ease;
+  }
+
+  .bdash-bottom-link:hover {
+    background: var(--dash-rail-hover, #efeff1);
+  }
+
+  .bdash-bottom-link.is-active {
+    background: var(--dash-rail-active, #e7e7ea);
+    color: var(--dash-text, #0f172a);
+  }
+
+  /* Center/primary item — Listings — slightly raised & bolder */
+  .bdash-bottom-link.is-primary {
+    flex: 1.2 1 0;
+    color: var(--dash-text, #0f172a);
+    font-weight: 700;
+  }
+
+  .bdash-bottom-link.is-primary.is-active {
+    background: var(--dash-brand-bg, #0b0b0c);
+    color: var(--dash-brand-fg, #ffffff);
+  }
+
+  .bdash-bottom-brand {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2px solid var(--dash-border, #e5e5e8);
+    background: var(--dash-avatar-bg, #e7e7ea);
+    color: var(--dash-avatar-fg, #0b0b0c);
+    font-weight: 700;
+    font-size: 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    overflow: hidden;
+    padding: 0;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .bdash-bottom-brand img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .bdash-bottom-brand:hover {
+    border-color: var(--dash-text, #0f172a);
+  }
+}
+
+/* ════════════════════════════════════════════════════════
+   DESKTOP RAIL — primary item emphasis
+   ════════════════════════════════════════════════════════ */
+
+.bdash-rail-link.is-primary {
+  font-weight: 600;
+}
+
+.bdash-rail-link.is-primary.is-active {
+  background: var(--dash-rail-active, #e7e7ea);
+}
+
+/* Dark-mode-friendly border/shadow accent on the primary rail link */
+.dash-shell.is-dark .bdash-rail-link.is-primary.is-active,
+.is-dark .bdash-rail-link.is-primary.is-active {
+  background: #2f2f34;
+  color: #ffffff;
+}
