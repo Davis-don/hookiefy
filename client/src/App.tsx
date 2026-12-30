@@ -39,6 +39,7 @@ import BusinessPublicProfile from './features/business/pages/BusinessPublicProfi
 import BusinessListings from './features/business/components/BusinessListings'
 import BusinessSettings from './features/business/components/BusinessSettings'
 import BusinessProfile from './features/business/components/BusinessProfile'
+import BusinessConnections from './features/business/pages/BusinessConnections'
 
 // ── Other dashboards ────────────────────────────────────
 import Adminaccount from './features/admin/pages/Adminaccount'
@@ -177,6 +178,7 @@ function App() {
             <Route index element={<BusinessListings />} />
             <Route path="settings" element={<BusinessSettings />} />
             <Route path="profile" element={<BusinessProfile />} />
+            <Route path="connections" element={<BusinessConnections />} />
           </Route>
 
           {/* ── Admin dashboard ────────────────────────── */}

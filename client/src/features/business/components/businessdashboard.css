@@ -1,20 +1,26 @@
-/* src/components/business/businessdashboard.css */
+/* src/features/business/components/businessdashboard.css */
+
+/* ════════════════════════════════════════════════════════
+   SHELL — layout variables + theme tokens
+   ════════════════════════════════════════════════════════ */
 
 .bdash-shell {
   --bdash-rail-w: 240px;
-  --bdash-rail-font: 15px;
+  --bdash-rail-font: 16px;
   --bdash-header-h: 64px;
   --bdash-bottom-h: 64px;
 
   display: flex;
   min-height: 100vh;
-  font-size: 16px;
+  font-size: 17px;
   background: var(--bdash-bg);
   color: var(--bdash-text);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
-.bdash-shell.is-light {
+/* ── Light tokens ─────────────────────────────────────── */
+.bdash-shell.is-light,
+body.is-light {
   --bdash-bg: #ffffff;
   --bdash-rail-bg: #f7f7f8;
   --bdash-rail-hover: #efeff1;
@@ -28,9 +34,13 @@
   --bdash-brand-bg: #0b0b0c;
   --bdash-brand-fg: #ffffff;
   --bdash-shadow: rgba(0, 0, 0, 0.08);
+  --bdash-avatar-bg: #e7e7ea;
+  --bdash-avatar-fg: #0b0b0c;
 }
 
-.bdash-shell.is-dark {
+/* ── Dark tokens ──────────────────────────────────────── */
+.bdash-shell.is-dark,
+body.is-dark {
   --bdash-bg: #0b0b0c;
   --bdash-rail-bg: #1a1a1c;
   --bdash-rail-hover: #26262a;
@@ -44,13 +54,38 @@
   --bdash-brand-bg: #ffffff;
   --bdash-brand-fg: #0b0b0c;
   --bdash-shadow: rgba(0, 0, 0, 0.5);
+  --bdash-avatar-bg: #2f2f34;
+  --bdash-avatar-fg: #ffffff;
 }
+
+.bdash-shell:not(.is-light):not(.is-dark) {
+  --bdash-bg: #ffffff;
+  --bdash-rail-bg: #f7f7f8;
+  --bdash-rail-hover: #efeff1;
+  --bdash-rail-active: #e7e7ea;
+  --bdash-header-bg: #ffffff;
+  --bdash-border: #e5e5e8;
+  --bdash-text: #0b0b0c;
+  --bdash-muted: #6b6b72;
+  --bdash-danger: #dc2626;
+  --bdash-search-bg: #f3f3f5;
+  --bdash-brand-bg: #0b0b0c;
+  --bdash-brand-fg: #ffffff;
+  --bdash-shadow: rgba(0, 0, 0, 0.08);
+  --bdash-avatar-bg: #e7e7ea;
+  --bdash-avatar-fg: #0b0b0c;
+}
+
+/* ════════════════════════════════════════════════════════
+   MAIN / CONTENT
+   ════════════════════════════════════════════════════════ */
 
 .bdash-shell .bdash-main {
   flex: 1;
   display: flex;
   flex-direction: column;
   min-width: 0;
+  min-height: 100vh;
 }
 
 .bdash-shell .bdash-content {
@@ -58,10 +93,12 @@
   width: 100%;
   padding: 0;
   margin: 0;
+  background: var(--bdash-bg);
+  color: var(--bdash-text);
 }
 
 /* ════════════════════════════════════════════════════════
-   SIDEBAR RAIL
+   SIDEBAR RAIL (desktop)
    ════════════════════════════════════════════════════════ */
 
 .bdash-shell .bdash-rail {
@@ -77,6 +114,7 @@
   height: 100vh;
   z-index: 20;
   overflow-y: auto;
+  color: var(--bdash-text);
 }
 
 .bdash-shell .bdash-rail-brand {
@@ -87,7 +125,7 @@
   background: var(--bdash-brand-bg);
   color: var(--bdash-brand-fg);
   font-weight: 800;
-  font-size: 22px;
+  font-size: 24px;
   cursor: pointer;
   margin: 0 0 8px 4px;
   flex-shrink: 0;
@@ -105,7 +143,7 @@
 
 .bdash-shell .bdash-rail-name {
   margin: 0 0 20px 8px;
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   font-weight: 600;
   color: var(--bdash-muted);
   overflow: hidden;
@@ -131,7 +169,7 @@
 }
 
 .bdash-shell .bdash-rail-heading {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -159,7 +197,7 @@
 }
 
 .bdash-shell .bdash-rail-link--account {
-  font-size: 14px;
+  font-size: 15px;
   padding: 10px 14px;
 }
 
@@ -176,6 +214,7 @@
 .bdash-shell .bdash-rail-link.is-danger {
   color: var(--bdash-danger);
 }
+
 .bdash-shell .bdash-rail-link.is-danger:hover {
   background: var(--bdash-rail-hover);
 }
@@ -203,153 +242,7 @@
 }
 
 /* ════════════════════════════════════════════════════════
-   HEADER
-   ════════════════════════════════════════════════════════ */
-
-.bdash-shell .bdash-header {
-  height: var(--bdash-header-h);
-  flex: 0 0 var(--bdash-header-h);
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 0 32px;
-  background: var(--bdash-header-bg);
-  border-bottom: 1px solid var(--bdash-border);
-  position: sticky;
-  top: 0;
-  z-index: 10;
-}
-
-.bdash-shell .bdash-header-title {
-  font-size: 20px;
-  font-weight: 600;
-  margin: 0;
-  color: var(--bdash-text);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.bdash-shell .bdash-header-actions {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.bdash-shell .bdash-icon-btn {
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  border: 1px solid var(--bdash-border);
-  background: var(--bdash-search-bg);
-  color: var(--bdash-text);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: background 0.15s ease, border-color 0.15s ease;
-}
-
-.bdash-shell .bdash-icon-btn:hover {
-  background: var(--bdash-rail-hover);
-  border-color: var(--bdash-text);
-}
-
-/* Business logo at the right of the header */
-.bdash-shell .bdash-header-brand {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  border: 1px solid var(--bdash-border);
-  background: var(--bdash-rail-active);
-  color: var(--bdash-text);
-  font-weight: 700;
-  font-size: 16px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  flex-shrink: 0;
-  transition: border-color 0.15s ease;
-  padding: 0;
-}
-
-.bdash-shell .bdash-header-brand img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.bdash-shell .bdash-header-brand:hover {
-  border-color: var(--bdash-text);
-}
-
-/* 3-lines menu — hidden on desktop, visible on mobile */
-.bdash-shell .bdash-menu {
-  position: relative;
-  display: none;
-}
-
-.bdash-shell .bdash-menu-popover {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  min-width: 220px;
-  background: var(--bdash-rail-bg);
-  border: 1px solid var(--bdash-border);
-  border-radius: 12px;
-  box-shadow: 0 10px 30px var(--bdash-shadow);
-  padding: 8px;
-  z-index: 100;
-  display: flex;
-  flex-direction: column;
-}
-
-.bdash-shell .bdash-menu-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 11px 12px;
-  border-radius: 8px;
-  background: transparent;
-  border: 0;
-  font-size: 15px;
-  color: var(--bdash-text);
-  text-align: left;
-  text-decoration: none;
-  cursor: pointer;
-  width: 100%;
-  font-family: inherit;
-}
-
-.bdash-shell .bdash-menu-item:hover {
-  background: var(--bdash-rail-hover);
-}
-
-.bdash-shell .bdash-menu-item.is-danger {
-  color: var(--bdash-danger);
-}
-
-.bdash-shell .bdash-menu-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 22px;
-  height: 22px;
-  color: inherit;
-  flex-shrink: 0;
-}
-
-.bdash-shell .bdash-menu-sep {
-  height: 1px;
-  background: var(--bdash-border);
-  margin: 6px 8px;
-}
-
-/* ════════════════════════════════════════════════════════
-   MOBILE BOTTOM BAR (hidden on desktop)
+   MOBILE BOTTOM BAR (hidden by default)
    ════════════════════════════════════════════════════════ */
 
 .bdash-shell .bdash-bottom-bar {
@@ -357,7 +250,7 @@
 }
 
 /* ════════════════════════════════════════════════════════
-   RESPONSIVE — MOBILE (≤900px)
+   MOBILE LAYOUT (≤900px) — NO GAP between header & content
    ════════════════════════════════════════════════════════ */
 
 @media (max-width: 900px) {
@@ -365,31 +258,27 @@
     display: none;
   }
 
+  /* ⚠️ Header stays IN FLOW (sticky), so no padding-top is needed.
+     Content starts immediately below the header — zero gap. */
+  .bdash-shell .bdash-main {
+    min-height: 100vh;
+  }
+
+  .bdash-shell .bdash-content {
+    /* No padding-top — header takes its space in flow.
+       Just reserve room at the bottom for the fixed bar. */
+    padding-top: 0;
+    padding-bottom: var(--bdash-bottom-h);
+  }
+
+  /* Sticky header stays anchored at top while content scrolls */
   .bdash-shell .bdash-header {
-    padding: 0 16px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
   }
 
-  .bdash-shell .bdash-header-title {
-    font-size: 18px;
-    min-width: 0;
-  }
-
-  .bdash-shell .bdash-icon-btn {
-    width: 38px;
-    height: 38px;
-  }
-
-  /* Hide the header brand on mobile — bottom bar carries it */
-  .bdash-shell .bdash-header-brand {
-    display: none;
-  }
-
-  /* Show 3-lines menu on mobile */
-  .bdash-shell .bdash-menu {
-    display: inline-block;
-  }
-
-  /* Bottom bar */
+  /* Fixed bottom bar */
   .bdash-shell .bdash-bottom-bar {
     display: flex;
     align-items: center;
@@ -401,6 +290,7 @@
     border-top: 1px solid var(--bdash-border);
     z-index: 30;
     padding: 0 12px;
+    color: var(--bdash-text);
     transition: transform 0.25s ease, opacity 0.25s ease;
     will-change: transform;
   }
@@ -418,19 +308,19 @@
   }
 
   .bdash-shell .bdash-bottom-link.is-active {
-    color: var(--bdash-text);
     background: var(--bdash-rail-active);
+    color: var(--bdash-text);
   }
 
   .bdash-shell .bdash-bottom-brand {
-    width: 40px;
-    height: 40px;
-    border-radius: 12px;
-    border: 1px solid var(--bdash-border);
-    background: var(--bdash-rail-active);
-    color: var(--bdash-text);
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 2px solid var(--bdash-border);
+    background: var(--bdash-avatar-bg);
+    color: var(--bdash-avatar-fg);
     font-weight: 700;
-    font-size: 15px;
+    font-size: 16px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -449,39 +339,30 @@
   .bdash-shell .bdash-bottom-brand:hover {
     border-color: var(--bdash-text);
   }
-
-  .bdash-shell .bdash-content {
-    padding-bottom: var(--bdash-bottom-h);
-  }
 }
 
 /* ════════════════════════════════════════════════════════
-   AUTO-HIDE HEADER + BOTTOM BAR ON MOBILE SCROLL
+   AUTO-HIDE BOTTOM BAR ON SCROLL (mobile)
+   Header stays sticky — not hidden — so no gap ever appears
    ════════════════════════════════════════════════════════ */
 
 @media (max-width: 900px) {
-  .bdash-shell .bdash-header {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    transition: transform 0.25s ease, opacity 0.25s ease;
-    will-change: transform;
-  }
-
-  .bdash-shell .bdash-content {
-    padding-top: var(--bdash-header-h);
-  }
-
-  .bdash-shell.bars-hidden .bdash-header {
-    transform: translateY(-100%);
-    opacity: 0;
-    pointer-events: none;
-  }
-
   .bdash-shell.bars-hidden .bdash-bottom-bar {
     transform: translateY(100%);
     opacity: 0;
     pointer-events: none;
+  }
+}
+
+/* ════════════════════════════════════════════════════════
+   REDUCED MOTION
+   ════════════════════════════════════════════════════════ */
+
+@media (prefers-reduced-motion: reduce) {
+  .bdash-shell .bdash-bottom-bar,
+  .bdash-shell .bdash-rail-link,
+  .bdash-shell .bdash-bottom-link,
+  .bdash-shell .bdash-bottom-brand {
+    transition: none !important;
   }
 }

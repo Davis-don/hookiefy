@@ -4,6 +4,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 import {
   FiHome,
   FiList,
+  FiShare2,
   FiCreditCard,
   FiPower,
   FiArrowLeft,
@@ -36,8 +37,7 @@ export default function BusinessDashboardSidebar({
 
   const base = `/account/business/${businessId}`;
 
-  // Order: Home → Listings → Plans. The logo on the far right
-  // doubles as the profile entry.
+  // Order: Home → Listings → Connections → Plans (far right).
   const PRIMARY: NavItem[] = [
     {
       label: "Home",
@@ -49,6 +49,11 @@ export default function BusinessDashboardSidebar({
       to: base,
       icon: <FiList size={ICON} />,
       end: true,
+    },
+    {
+      label: "Connections",
+      to: `${base}/connections`,
+      icon: <FiShare2 size={ICON} />,
     },
     {
       label: "Plans",
@@ -155,21 +160,6 @@ export default function BusinessDashboardSidebar({
             <span aria-hidden="true">{item.icon}</span>
           </NavLink>
         ))}
-
-        {/* Business logo — far right → profile */}
-        <button
-          type="button"
-          className="bdash-bottom-brand"
-          onClick={() => navigate(`${base}/profile`)}
-          aria-label="Business profile"
-          title={businessName ? `${businessName} — profile` : "Business profile"}
-        >
-          {businessLogoUrl ? (
-            <img src={businessLogoUrl} alt="" />
-          ) : (
-            <span>{logoText}</span>
-          )}
-        </button>
       </nav>
     </>
   );

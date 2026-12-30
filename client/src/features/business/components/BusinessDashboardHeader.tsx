@@ -1,7 +1,8 @@
 // src/components/business/BusinessDashboardHeader.tsx
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useLocation, useNavigate } from "react-router-dom";
-import { FiSun, FiMoon, FiPower, FiArrowLeft } from "react-icons/fi";
+import { FiSun, FiMoon, FiArrowLeft, FiPower } from "react-icons/fi";
 
 import { useAuthStore } from "../../../store/authStore";
 
@@ -22,7 +23,35 @@ const TITLES: Record<string, string> = {
   settings: "Settings",
   profile: "Profile",
   plans: "Plans",
+  connections: "Connections",
 };
+
+function useAnchor(triggerRef: React.RefObject<HTMLElement | null>) {
+  const [pos, setPos] = useState<{ top: number; right: number } | null>(null);
+
+  const recalc = () => {
+    const el = triggerRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    setPos({
+      top: r.bottom + 10,
+      right: Math.max(8, window.innerWidth - r.right),
+    });
+  };
+
+  useLayoutEffect(() => {
+    recalc();
+    window.addEventListener("resize", recalc);
+    window.addEventListener("scroll", recalc, true);
+    return () => {
+      window.removeEventListener("resize", recalc);
+      window.removeEventListener("scroll", recalc, true);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return { pos, recalc };
+}
 
 export default function BusinessDashboardHeader({
   theme,
@@ -36,10 +65,13 @@ export default function BusinessDashboardHeader({
   const clearTokens = useAuthStore((s) => s.clearTokens);
 
   const [confirmOpen, setConfirmOpen] = useState(false);
+
   const wrapRef = useRef<HTMLDivElement | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
   const confirmBtnRef = useRef<HTMLButtonElement | null>(null);
 
-  // Focus the "Log out" button when the popover opens
+  const { pos, recalc } = useAnchor(triggerRef);
+
   useEffect(() => {
     if (confirmOpen) {
       const t = window.setTimeout(() => confirmBtnRef.current?.focus(), 0);
@@ -47,19 +79,25 @@ export default function BusinessDashboardHeader({
     }
   }, [confirmOpen]);
 
-  // Close on outside click
+  useEffect(() => {
+    if (confirmOpen) recalc();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [confirmOpen]);
+
   useEffect(() => {
     if (!confirmOpen) return;
     const onClick = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
-        setConfirmOpen(false);
-      }
+      const target = e.target as Node;
+      const inWrap = wrapRef.current?.contains(target);
+      const inPopup = document
+        .getElementById("bdash-confirm-portal")
+        ?.contains(target);
+      if (!inWrap && !inPopup) setConfirmOpen(false);
     };
     document.addEventListener("mousedown", onClick);
     return () => document.removeEventListener("mousedown", onClick);
   }, [confirmOpen]);
 
-  // Close on Escape
   useEffect(() => {
     if (!confirmOpen) return;
     const onKey = (e: KeyboardEvent) => {
@@ -69,17 +107,23 @@ export default function BusinessDashboardHeader({
     return () => document.removeEventListener("keydown", onKey);
   }, [confirmOpen]);
 
-  // Close on route change
   useEffect(() => {
     setConfirmOpen(false);
   }, [location.pathname]);
 
-  // Resolve the current tab from the URL
   const base = `/account/business/${businessId}`;
   const sub = location.pathname.startsWith(base)
     ? location.pathname.slice(base.length).replace(/^\//, "").split("/")[0]
     : "";
   const title = TITLES[sub] ?? "Listings";
+
+  const goToAllBusinesses = () =>
+    navigate("/account/individual/businesses");
+
+  const goToProfile = () => {
+    setConfirmOpen(false);
+    navigate(`${base}/profile`);
+  };
 
   const doSignOut = () => {
     setConfirmOpen(false);
@@ -87,91 +131,68 @@ export default function BusinessDashboardHeader({
     navigate("/signin", { replace: true });
   };
 
-  const goToAllBusinesses = () =>
-    navigate("/account/individual/businesses");
-
   const logoText = (businessName ?? "B").charAt(0).toUpperCase();
 
   return (
     <header className="bdash-header">
-      {/* Back arrow — far left, before the title */}
-      <button
-        type="button"
-        className="bdash-allbiz-btn"
-        onClick={goToAllBusinesses}
-        aria-label="All businesses"
-        title="All businesses"
-      >
-        <FiArrowLeft size={18} aria-hidden="true" />
-        <span>All businesses</span>
-      </button>
-
-      <h1 className="bdash-header-title">{title}</h1>
-
-      <div className="bdash-header-actions">
-        {/* Theme toggle */}
+      {/* ── Left: back arrow + title ─────────────────── */}
+      <div className="bdash-header-left">
         <button
           type="button"
-          className="bdash-icon-btn"
-          onClick={onToggleTheme}
-          aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
-          title={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
+          className="bdash-allbiz-btn"
+          onClick={goToAllBusinesses}
+          aria-label="All businesses"
+          title="All businesses"
         >
-          {theme === "light" ? <FiMoon size={20} /> : <FiSun size={20} />}
+          <FiArrowLeft size={18} aria-hidden="true" />
+          <span>All businesses</span>
         </button>
 
-        {/* Logout icon + confirmation popover */}
-        <div className="bdash-logout" ref={wrapRef}>
+        <h1 className="bdash-header-title">{title}</h1>
+      </div>
+
+      {/* ── Right: utilities + identity ──────────────── */}
+      <div className="bdash-header-actions">
+        {/* Utility cluster: theme + logout */}
+        <div className="bdash-header-utility">
           <button
             type="button"
-            className="bdash-icon-btn bdash-logout-btn"
-            onClick={() => setConfirmOpen((v) => !v)}
-            aria-label="Log out"
-            aria-haspopup="dialog"
-            aria-expanded={confirmOpen}
-            title="Log out"
+            className="bdash-icon-btn"
+            onClick={onToggleTheme}
+            aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
+            title={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
           >
-            <FiPower size={20} />
+            {theme === "light" ? <FiMoon size={20} /> : <FiSun size={20} />}
           </button>
 
-          {confirmOpen && (
-            <div
-              className="bdash-logout-pop"
-              role="dialog"
-              aria-modal="false"
-              aria-label="Confirm log out"
+          <div className="bdash-logout" ref={wrapRef}>
+            <button
+              type="button"
+              ref={triggerRef}
+              className="bdash-icon-btn bdash-logout-btn"
+              onClick={() => setConfirmOpen((v) => !v)}
+              aria-label="Log out"
+              aria-haspopup="dialog"
+              aria-expanded={confirmOpen}
+              title="Log out"
             >
-              <p className="bdash-logout-msg">
-                Are you sure you want to log out?
-              </p>
-              <div className="bdash-logout-actions">
-                <button
-                  type="button"
-                  className="bdash-logout-cancel"
-                  onClick={() => setConfirmOpen(false)}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  ref={confirmBtnRef}
-                  className="bdash-logout-confirm"
-                  onClick={doSignOut}
-                >
-                  Log out
-                </button>
-              </div>
-            </div>
-          )}
+              <FiPower size={20} />
+            </button>
+          </div>
         </div>
 
-        {/* Business logo (far right) */}
+        {/* Divider between utilities and identity */}
+        <span className="bdash-header-divider" aria-hidden="true" />
+
+        {/* Avatar — far right, identity slot */}
         <button
           type="button"
-          className="bdash-header-brand"
-          onClick={() => navigate(base)}
-          aria-label={`${businessName ?? "Business"} home`}
-          title={businessName ?? "Business"}
+          className="bdash-header-brand bdash-header-avatar"
+          onClick={goToProfile}
+          aria-label="Business profile"
+          title={
+            businessName ? `${businessName} — profile` : "Business profile"
+          }
         >
           {businessLogoUrl ? (
             <img src={businessLogoUrl} alt="" />
@@ -180,6 +201,41 @@ export default function BusinessDashboardHeader({
           )}
         </button>
       </div>
+
+      {confirmOpen &&
+        pos &&
+        createPortal(
+          <div
+            id="bdash-confirm-portal"
+            className="bdash-logout-pop"
+            role="dialog"
+            aria-modal="false"
+            aria-label="Confirm log out"
+            style={{ top: pos.top, right: pos.right }}
+          >
+            <p className="bdash-logout-msg">
+              Are you sure you want to log out?
+            </p>
+            <div className="bdash-logout-actions">
+              <button
+                type="button"
+                className="bdash-logout-cancel"
+                onClick={() => setConfirmOpen(false)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                ref={confirmBtnRef}
+                className="bdash-logout-confirm"
+                onClick={doSignOut}
+              >
+                Log out
+              </button>
+            </div>
+          </div>,
+          document.body,
+        )}
     </header>
   );
 }

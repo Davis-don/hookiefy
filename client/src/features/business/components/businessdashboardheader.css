@@ -1,9 +1,4 @@
-/* src/components/business/businessdashboardheader.css
- *
- * Standalone stylesheet for BusinessDashboardHeader.tsx.
- * Theme-aware via --dash-* variables (inherits from the
- * dashboard shell).
- */
+/* src/components/business/businessdashboardheader.css */
 
 /* ════════════════════════════════════════════════════════
    HEADER SHELL
@@ -19,7 +14,6 @@
   --bdash-text-strong: var(--dash-text, #0f172a);
   --bdash-muted: var(--dash-muted, #6b6b72);
   --bdash-danger: var(--dash-danger, #dc2626);
-  --bdash-danger-hover: #b91c1c;
   --bdash-shadow: var(--dash-shadow, rgba(0, 0, 0, 0.12));
   --bdash-focus: rgba(15, 23, 42, 0.15);
 
@@ -32,7 +26,7 @@
   border-bottom: 1px solid var(--bdash-border);
   position: sticky;
   top: 0;
-  z-index: 10;
+  z-index: 40;
   color: var(--bdash-text);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
@@ -48,12 +42,11 @@
   --bdash-text-strong: #ffffff;
   --bdash-muted: #9a9aa0;
   --bdash-danger: #f87171;
-  --bdash-danger-hover: #fca5a5;
   --bdash-shadow: rgba(0, 0, 0, 0.55);
   --bdash-focus: rgba(255, 255, 255, 0.16);
 }
 
-/* ── Back arrow + "All businesses" (far left) ─────────── */
+/* ── Back arrow ──────────────────────────────────────── */
 .bdash-allbiz-btn {
   display: inline-flex;
   align-items: center;
@@ -70,11 +63,8 @@
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: background 0.15s ease, border-color 0.15s ease,
-              color 0.15s ease;
+  transition: background 0.15s ease, border-color 0.15s ease;
 }
-
-.bdash-allbiz-btn svg { flex-shrink: 0; }
 
 .bdash-allbiz-btn:hover {
   background: var(--bdash-hover);
@@ -87,7 +77,7 @@
   box-shadow: 0 0 0 3px var(--bdash-focus);
 }
 
-/* ── Title (next to the back arrow) ──────────────────── */
+/* ── Title ────────────────────────────────────────────── */
 .bdash-header-title {
   font-size: 20px;
   font-weight: 600;
@@ -99,15 +89,16 @@
   min-width: 0;
 }
 
-/* ── Actions cluster (right side) ────────────────────── */
+/* ── Actions cluster ─────────────────────────────────── */
 .bdash-header-actions {
   margin-left: auto;
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
 }
 
-/* ── Icon buttons (theme toggle, logout) ──────────────── */
+/* ── Icon buttons ────────────────────────────────────── */
 .bdash-icon-btn {
   width: 40px;
   height: 40px;
@@ -119,6 +110,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   transition: background 0.15s ease, border-color 0.15s ease,
               color 0.15s ease;
 }
@@ -134,12 +126,18 @@
   box-shadow: 0 0 0 3px var(--bdash-focus);
 }
 
-.bdash-icon-btn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
+/* ── Logout button — red on hover, matches design ─────── */
+.bdash-logout { position: relative; }
+
+.bdash-logout-btn { color: var(--bdash-text); }
+
+.bdash-logout-btn:hover {
+  color: var(--bdash-danger);
+  border-color: var(--bdash-danger);
+  background: var(--bdash-hover);
 }
 
-/* ── Business logo button (far right) ────────────────── */
+/* ── Avatar ──────────────────────────────────────────── */
 .bdash-header-brand {
   width: 44px;
   height: 44px;
@@ -168,72 +166,90 @@
 
 .bdash-header-brand:hover { border-color: var(--bdash-text-strong); }
 
-.bdash-header-brand:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--bdash-focus);
+.bdash-header-avatar {
+  border-radius: 50%;
+  border: 2px solid var(--bdash-border);
 }
 
+.bdash-header-avatar:hover { border-color: var(--bdash-text-strong); }
+
 /* ════════════════════════════════════════════════════════
-   LOGOUT BUTTON + CONFIRMATION POPOVER — bigger & clearer
+   LOGOUT CONFIRMATION — portal popup
    ════════════════════════════════════════════════════════ */
 
-.bdash-logout { position: relative; }
+/* Light tokens */
+.bdash-logout-pop {
+  --bdash-surface: #f8fafc;
+  --bdash-surface-2: #f3f3f5;
+  --bdash-hover: #efeff1;
+  --bdash-border: #e5e5e8;
+  --bdash-text-strong: #0f172a;
+  --bdash-muted: #6b6b72;
+  --bdash-danger: #dc2626;
+  --bdash-shadow: rgba(0, 0, 0, 0.10);
+  --bdash-focus: rgba(15, 23, 42, 0.15);
+}
 
-.bdash-logout-btn { color: var(--bdash-text); }
-
-.bdash-logout-btn:hover {
-  color: var(--bdash-danger);
-  border-color: var(--bdash-danger);
-  background: var(--bdash-hover);
+/* Dark tokens */
+:is(.is-dark, [data-theme="dark"]) .bdash-logout-pop {
+  --bdash-surface: #1a1a1c;
+  --bdash-surface-2: #1f1f22;
+  --bdash-hover: #26262a;
+  --bdash-border: #2a2a2e;
+  --bdash-text-strong: #ffffff;
+  --bdash-muted: #9a9aa0;
+  --bdash-danger: #f87171;
+  --bdash-shadow: rgba(0, 0, 0, 0.45);
+  --bdash-focus: rgba(255, 255, 255, 0.16);
 }
 
 .bdash-logout-pop {
-  position: absolute;
-  top: calc(100% + 12px);
-  right: 0;
-  min-width: 320px;
-  padding: 1.5rem 1.5rem 1.35rem;
+  position: fixed;
+  min-width: 260px;
+  width: max-content;
+  max-width: 320px;
+  padding: 1rem 1.05rem 0.95rem;
   background: var(--bdash-surface);
   border: 1px solid var(--bdash-border);
-  border-radius: 16px;
-  box-shadow: 0 18px 44px var(--bdash-shadow);
-  z-index: 200;
+  border-radius: 12px;
+  box-shadow: 0 10px 28px var(--bdash-shadow);
+  z-index: 2147483001;
   display: flex;
   flex-direction: column;
-  gap: 1.1rem;
-  animation: bdash-logout-in 0.16s ease-out both;
+  gap: 0.85rem;
+  animation: bdash-logout-in 0.14s ease-out both;
+  transform-origin: top right;
 }
 
 @keyframes bdash-logout-in {
-  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  from { opacity: 0; transform: translateY(-6px) scale(0.96); }
   to   { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .bdash-logout-msg {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 0.95rem;
   font-weight: 700;
   color: var(--bdash-text-strong);
-  line-height: 1.45;
+  line-height: 1.4;
 }
 
 .bdash-logout-actions {
   display: flex;
-  gap: 0.65rem;
+  gap: 0.5rem;
   justify-content: flex-end;
 }
 
 .bdash-logout-cancel,
 .bdash-logout-confirm {
-  padding: 0.75rem 1.35rem;
-  font-size: 1rem;
+  padding: 0.55rem 0.95rem;
+  font-size: 0.88rem;
   font-weight: 600;
   font-family: inherit;
-  border-radius: 10px;
+  border-radius: 8px;
   cursor: pointer;
-  border: 1.5px solid transparent;
-  transition: background 0.15s ease, border-color 0.15s ease,
-              color 0.15s ease;
+  border: 1px solid transparent;
+  transition: background 0.12s ease, border-color 0.12s ease;
 }
 
 .bdash-logout-cancel {
@@ -247,15 +263,15 @@
 .bdash-logout-confirm {
   background: var(--bdash-danger);
   color: #ffffff;
-  min-width: 110px;
+  min-width: 90px;
 }
 
-.bdash-logout-confirm:hover { background: var(--bdash-danger-hover); }
+.bdash-logout-confirm:hover { filter: brightness(0.92); }
 
 .bdash-logout-cancel:focus-visible,
 .bdash-logout-confirm:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 3px var(--bdash-focus);
+  box-shadow: 0 0 0 2px var(--bdash-focus);
 }
 
 /* ════════════════════════════════════════════════════════
@@ -264,86 +280,119 @@
 
 @media (max-width: 900px) {
   .bdash-header {
-    padding: 0 16px;
+    padding: 0 12px;
     height: 60px;
-    gap: 12px;
+    gap: 8px;
   }
 
-  .bdash-header-title {
-    font-size: 18px;
-    min-width: 0;
-  }
-
-  .bdash-icon-btn { width: 38px; height: 38px; }
-
-  /* Back arrow collapses to icon-only square */
   .bdash-allbiz-btn {
-    width: 38px;
-    height: 38px;
+    width: 36px;
+    height: 36px;
     padding: 0;
     justify-content: center;
+    flex-shrink: 0;
   }
-
   .bdash-allbiz-btn span { display: none; }
 
-  .bdash-header-brand {
+  .bdash-header-title {
+    font-size: 17px;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .bdash-header-actions { gap: 6px; }
+  .bdash-icon-btn { width: 38px; height: 38px; }
+
+  .bdash-header-brand,
+  .bdash-header-avatar {
     width: 38px;
     height: 38px;
+    border-radius: 50%;
+    border: 2px solid var(--bdash-border);
     font-size: 14px;
   }
 
   .bdash-logout-pop {
-    min-width: 280px;
-    right: -4px;
-    padding: 1.3rem 1.3rem 1.15rem;
-  }
-}
-
-/* ════════════════════════════════════════════════════════
-   VERY SMALL PHONES (≤380px)
-   ════════════════════════════════════════════════════════ */
-
-@media (max-width: 380px) {
-  .bdash-header {
-    padding: 0 12px;
-    gap: 10px;
+    min-width: 270px;
+    max-width: calc(100vw - 24px);
+    padding: 1.1rem 1.15rem 1rem;
   }
 
-  .bdash-header-actions { gap: 6px; }
-
-  .bdash-icon-btn { width: 36px; height: 36px; }
-
-  .bdash-allbiz-btn { width: 36px; height: 36px; padding: 0; }
-
-  .bdash-header-brand { width: 36px; height: 36px; }
-
-  .bdash-logout-pop {
-    min-width: 240px;
-    right: -6px;
-    padding: 1.15rem 1.1rem 1rem;
-  }
-
-  .bdash-logout-msg { font-size: 0.98rem; }
+  .bdash-logout-msg { font-size: 1rem; }
 
   .bdash-logout-cancel,
   .bdash-logout-confirm {
-    padding: 0.65rem 0.95rem;
+    padding: 0.6rem 1rem;
     font-size: 0.92rem;
   }
 }
 
-/* ════════════════════════════════════════════════════════
-   REDUCED MOTION
-   ════════════════════════════════════════════════════════ */
+@media (max-width: 380px) {
+  .bdash-header { padding: 0 8px; height: 56px; gap: 6px; }
+  .bdash-allbiz-btn { width: 34px; height: 34px; padding: 0; }
+  .bdash-header-title { font-size: 15px; }
+  .bdash-header-actions { gap: 4px; }
+  .bdash-icon-btn { width: 34px; height: 34px; }
+  .bdash-header-brand,
+  .bdash-header-avatar { width: 34px; height: 34px; font-size: 13px; }
+
+  .bdash-logout-pop { min-width: 250px; padding: 1.05rem 1.05rem 0.9rem; }
+  .bdash-logout-msg { font-size: 0.98rem; }
+  .bdash-logout-cancel,
+  .bdash-logout-confirm { padding: 0.55rem 0.9rem; font-size: 0.9rem; }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .bdash-icon-btn,
-  .bdash-allbiz-btn,
-  .bdash-header-brand,
-  .bdash-logout-pop,
-  .bdash-logout-cancel,
-  .bdash-logout-confirm {
+  .bdash-logout-pop {
     transition: none !important;
     animation: none !important;
   }
+}
+/* ════════════════════════════════════════════════════════
+   HEADER LAYOUT — left cluster + right cluster
+   ════════════════════════════════════════════════════════ */
+
+/* Left group: back arrow + title */
+.bdash-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+/* Utility cluster wraps theme + logout so they read as a pair */
+.bdash-header-utility {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Subtle vertical divider between utilities and avatar */
+.bdash-header-divider {
+  width: 1px;
+  height: 24px;
+  background: var(--bdash-border);
+  flex-shrink: 0;
+  margin: 0 4px;
+}
+
+/* Identity avatar sits flush on the right — bigger, circular */
+.bdash-header-actions .bdash-header-brand.bdash-header-avatar {
+  width: 42px;
+  height: 42px;
+  margin-left: 2px;
+}
+
+/* On phones, drop the divider spacing a touch */
+@media (max-width: 900px) {
+  .bdash-header-divider { height: 22px; margin: 0 2px; }
+  .bdash-header-actions .bdash-header-brand.bdash-header-avatar {
+    width: 38px;
+    height: 38px;
+  }
+}
+
+@media (max-width: 380px) {
+  .bdash-header-divider { height: 20px; margin: 0 2px; }
 }

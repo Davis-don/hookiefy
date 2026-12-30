@@ -7,7 +7,7 @@ import BusinessDashboardSidebar from "../features/business/components/BusinessDa
 import { useHideOnScroll } from "../hooks/useHideOnScroll";
 import { useBusiness } from "../features/individual/hooks/useBusinesses";
 
-import '../features/business/components/businessdashboard.css'
+import "../features/business/components/businessdashboard.css";
 
 type Theme = "light" | "dark";
 
@@ -28,11 +28,24 @@ function BusinessLayout() {
   // header, and every tab read from the same source.
   const { data: business } = useBusiness(businessId);
 
+  // Persist the theme
   useEffect(() => {
     window.localStorage.setItem(STORAGE_KEY, theme);
   }, [theme]);
 
-  const toggleTheme = () => setTheme((t) => (t === "light" ? "dark" : "light"));
+  // Mirror the theme onto <body> so portal-rendered popups
+  // (outside .bdash-shell in the DOM) inherit the dark palette.
+  useEffect(() => {
+    const body = document.body;
+    body.classList.toggle("is-dark", theme === "dark");
+    body.classList.toggle("is-light", theme === "light");
+    return () => {
+      body.classList.remove("is-dark", "is-light");
+    };
+  }, [theme]);
+
+  const toggleTheme = () =>
+    setTheme((t) => (t === "light" ? "dark" : "light"));
 
   return (
     <div
