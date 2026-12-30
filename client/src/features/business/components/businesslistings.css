@@ -24,8 +24,6 @@
   box-sizing: border-box;
 }
 
-/* Dark theme — explicit overrides regardless of which ancestor
-   carries the .is-dark class */
 .dash-shell.is-dark .overall-business-listing-container,
 .bdash-shell.is-dark .overall-business-listing-container,
 .is-dark .overall-business-listing-container,
@@ -107,8 +105,17 @@ body.is-dark .overall-business-listing-container {
   color: var(--bl-text-strong);
 }
 
-/* First tab active by default (until real state is wired) */
-.business-listing-header li:first-child {
+/* ACTIVE tab — driven by the .is-active class added by JS.
+   Underline + bold text move with the active tab. */
+.business-listing-header li.is-active {
+  color: var(--bl-text-strong);
+  font-weight: 800;
+  border-bottom-color: var(--bl-text-strong);
+}
+
+/* Fallback: if no tab has .is-active yet (before JS runs),
+   show the first tab as active so the underline is still visible */
+.business-listing-header ul:not(:has(li.is-active)) li:first-child {
   color: var(--bl-text-strong);
   font-weight: 800;
   border-bottom-color: var(--bl-text-strong);
