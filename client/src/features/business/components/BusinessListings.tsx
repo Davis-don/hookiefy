@@ -1,4 +1,4 @@
-// src/features/business/pages/BusinessListings.tsx
+// src/features/business/components/BusinessListings.tsx
 import { useState } from "react";
 import { useOutletContext } from "react-router-dom";
 
@@ -7,7 +7,7 @@ import type { Business } from "../../individual/api/businesses";
 import ListingAll from "./ListingAll";
 import ListingNew from "./ListingNew";
 
-import "./businesslistings.css";
+import "./businesstabs.css";
 
 type Ctx = { business: Business | undefined };
 type Tab = "all" | "new";
@@ -20,9 +20,9 @@ export default function BusinessListings() {
   if (!business) return null;
 
   return (
-    <div className="bizlist">
+    <div className="biztabs">
       <nav
-        className={`bizlist__tabs${hidden ? " is-hidden" : ""}`}
+        className={`biztabs__nav${hidden ? " is-hidden" : ""}`}
         role="tablist"
         aria-label="Listings"
       >
@@ -30,7 +30,7 @@ export default function BusinessListings() {
           type="button"
           role="tab"
           aria-selected={tab === "all"}
-          className={`bizlist__tab${tab === "all" ? " is-active" : ""}`}
+          className={`biztabs__tab${tab === "all" ? " is-active" : ""}`}
           onClick={() => setTab("all")}
         >
           All listings
@@ -39,14 +39,14 @@ export default function BusinessListings() {
           type="button"
           role="tab"
           aria-selected={tab === "new"}
-          className={`bizlist__tab${tab === "new" ? " is-active" : ""}`}
+          className={`biztabs__tab${tab === "new" ? " is-active" : ""}`}
           onClick={() => setTab("new")}
         >
           New listing
         </button>
       </nav>
 
-      <div className="bizlist__body" key={tab}>
+      <div className="biztabs__body" key={tab}>
         {tab === "all" ? (
           <ListingAll business={business} />
         ) : (
