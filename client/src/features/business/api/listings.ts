@@ -13,6 +13,17 @@ export type ListingType =
 export type ListingStatus =
   | "active" | "draft" | "paused" | "sold" | "archived";
 
+// ── Model-defined choice lists (fetched from backend) ────
+export type Choice = {
+  value: string;
+  label: string;
+};
+
+export type ListingChoices = {
+  listing_types: Choice[];
+  statuses: Choice[];
+};
+
 export type ListingImage = {
   id: string;
   image_url: string;
@@ -229,4 +240,15 @@ export async function deleteListingImage(
     }
     throw new ApiError(res.status, json);
   }
+}
+
+// ── Model-defined choice lists (public — no auth) ────────
+
+export async function fetchListingChoices(): Promise<ListingChoices> {
+  const res = await fetch(`${API_BASE}/listings/choices/`, {
+    method: "GET",
+    headers: { Accept: "application/json" },
+    cache: "no-store",
+  });
+  return handleJson<ListingChoices>(res);
 }

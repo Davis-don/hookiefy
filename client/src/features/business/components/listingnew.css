@@ -1,27 +1,95 @@
 /* src/features/business/pages/listingnew.css */
 
 /* ════════════════════════════════════════════════════════
-   FORM — standard desktop width
+   FORM SHELL — theme-aware
    ════════════════════════════════════════════════════════ */
 
 .listingnew {
+  --ln-bg: var(--bdash-bg, var(--dash-bg, #ffffff));
+  --ln-surface: var(--bdash-rail-bg, var(--dash-rail-bg, #f8fafc));
+  --ln-surface-2: var(--bdash-search-bg, var(--dash-search-bg, #f1f5f9));
+  --ln-border: var(--bdash-border, var(--dash-border, #cbd5e1));
+  --ln-border-hover: var(--bdash-muted, var(--dash-muted, #94a3b8));
+  --ln-text: var(--bdash-text, var(--dash-text, #0f172a));
+  --ln-text-strong: var(--bdash-text, var(--dash-text, #0f172a));
+  --ln-text-soft: var(--bdash-text, var(--dash-text, #1e293b));
+  --ln-muted: var(--bdash-muted, var(--dash-muted, #64748b));
+  --ln-subtle: var(--bdash-muted, var(--dash-muted, #94a3b8));
+  --ln-danger: var(--bdash-danger, var(--dash-danger, #dc2626));
+  --ln-danger-soft: rgba(220, 38, 38, 0.10);
+  --ln-danger-border: rgba(220, 38, 38, 0.30);
+  --ln-focus: rgba(15, 23, 42, 0.10);
+
+  --ln-btn-bg: var(--bdash-brand-bg, #0f172a);
+  --ln-btn-fg: var(--bdash-brand-fg, #ffffff);
+  --ln-btn-hover: #1e293b;
+
+  --ln-input-bg: var(--bdash-bg, #ffffff);
+  --ln-input-disabled-bg: var(--bdash-rail-bg, #f8fafc);
+
   display: flex;
   flex-direction: column;
   gap: 1.75rem;
   width: 100%;
   max-width: 600px;
   margin: 0 auto;
+  color: var(--ln-text);
 }
+
+/* Dark-theme overrides — explicit on every possible ancestor */
+.dash-shell.is-dark .listingnew,
+.bdash-shell.is-dark .listingnew,
+.is-dark .listingnew,
+body.is-dark .listingnew {
+  --ln-bg: #0b0b0c;
+  --ln-surface: #1a1a1c;
+  --ln-surface-2: #1f1f22;
+  --ln-border: #3a3a3f;
+  --ln-border-hover: #4a4a50;
+  --ln-text: #f5f5f5;
+  --ln-text-strong: #ffffff;
+  --ln-text-soft: #e2e8f0;
+  --ln-muted: #9a9aa0;
+  --ln-subtle: #64748b;
+  --ln-danger: #f87171;
+  --ln-danger-soft: rgba(248, 113, 113, 0.12);
+  --ln-danger-border: rgba(248, 113, 113, 0.35);
+  --ln-focus: rgba(255, 255, 255, 0.14);
+
+  --ln-btn-bg: #ffffff;
+  --ln-btn-fg: #0b0b0c;
+  --ln-btn-hover: #e5e5e8;
+
+  --ln-input-bg: #1a1a1c;
+  --ln-input-disabled-bg: #151517;
+}
+
+/* ════════════════════════════════════════════════════════
+   ALERT
+   ════════════════════════════════════════════════════════ */
 
 .listingnew__alert {
   padding: 1.1rem 1.35rem;
   font-size: 1.05rem;
   color: #991b1b;
-  background: #fef2f2;
-  border: 1.5px solid #fecaca;
+  background: var(--ln-danger-soft);
+  border: 1.5px solid var(--ln-danger-border);
   border-radius: 12px;
   line-height: 1.5;
 }
+
+.is-dark .listingnew__alert,
+.dash-shell.is-dark .listingnew__alert,
+.bdash-shell.is-dark .listingnew__alert,
+body.is-dark .listingnew__alert {
+  color: #fca5a5;
+  background: var(--ln-danger-soft);
+  border-color: var(--ln-danger-border);
+}
+
+/* ════════════════════════════════════════════════════════
+   FIELD / ROW / LABEL
+   ════════════════════════════════════════════════════════ */
 
 .listingnew__field {
   display: flex;
@@ -45,24 +113,26 @@
 .listingnew__label {
   font-size: 1.15rem;
   font-weight: 600;
-  color: #1e293b;
+  color: var(--ln-text-soft);
 }
 
 .listingnew__req {
-  color: #dc2626;
+  color: var(--ln-danger);
   font-weight: 700;
 }
 
-/* ── Inputs ─────────────────────────────────────────── */
+/* ════════════════════════════════════════════════════════
+   INPUTS
+   ════════════════════════════════════════════════════════ */
 
 .listingnew__input {
   width: 100%;
   padding: 1rem 1.15rem;
   font-size: 1.15rem;
   line-height: 1.5;
-  color: #0f172a;
-  background: #ffffff;
-  border: 1.5px solid #cbd5e1;
+  color: var(--ln-text);
+  background: var(--ln-input-bg);
+  border: 1.5px solid var(--ln-border);
   border-radius: 10px;
   outline: none;
   font-family: inherit;
@@ -72,22 +142,23 @@
 }
 
 .listingnew__input::placeholder {
-  color: #94a3b8;
+  color: var(--ln-subtle);
   font-size: 1.08rem;
+  opacity: 1;
 }
 
 .listingnew__input:hover:not(:disabled) {
-  border-color: #94a3b8;
+  border-color: var(--ln-border-hover);
 }
 
 .listingnew__input:focus {
-  border-color: #0f172a;
-  box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.10);
+  border-color: var(--ln-text-strong);
+  box-shadow: 0 0 0 3px var(--ln-focus);
 }
 
 .listingnew__input:disabled {
-  background: #f8fafc;
-  color: #94a3b8;
+  background: var(--ln-input-disabled-bg);
+  color: var(--ln-subtle);
   cursor: not-allowed;
 }
 
@@ -99,7 +170,9 @@
   padding-bottom: 1rem;
 }
 
-/* ── Actions ────────────────────────────────────────── */
+/* ════════════════════════════════════════════════════════
+   ACTIONS / BUTTON
+   ════════════════════════════════════════════════════════ */
 
 .listingnew__actions {
   display: flex;
@@ -108,11 +181,15 @@
 }
 
 .listingnew__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
   padding: 1rem 1.9rem;
   font-size: 1.1rem;
   font-weight: 600;
-  color: #ffffff;
-  background: #0f172a;
+  color: var(--ln-btn-fg);
+  background: var(--ln-btn-bg);
   border: none;
   border-radius: 10px;
   cursor: pointer;
@@ -121,8 +198,12 @@
   transition: background 0.15s ease, transform 0.05s ease;
 }
 
+.listingnew__btn svg {
+  flex-shrink: 0;
+}
+
 .listingnew__btn:hover:not(:disabled) {
-  background: #1e293b;
+  background: var(--ln-btn-hover);
 }
 
 .listingnew__btn:active:not(:disabled) {
@@ -132,85 +213,6 @@
 .listingnew__btn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
-}
-
-/* ════════════════════════════════════════════════════════
-   PHONES (≤640px) — bigger while typing
-   ════════════════════════════════════════════════════════ */
-
-@media (max-width: 640px) {
-  .listingnew {
-    gap: 1.75rem;
-    max-width: 100%;
-  }
-
-  .listingnew__alert {
-    padding: 1rem 1.15rem;
-    font-size: 1.1rem;
-  }
-
-  .listingnew__label {
-    font-size: 1.3rem;              /* was 1.15rem */
-  }
-
-  .listingnew__input {
-    padding: 1.25rem 1.3rem;        /* was 1rem 1.15rem */
-    font-size: 1.35rem;             /* was 1.15rem — bigger text while typing */
-    min-height: 66px;               /* was 56px */
-    border-radius: 12px;
-    line-height: 1.5;
-  }
-
-  .listingnew__input::placeholder {
-    font-size: 1.2rem;              /* was 1.05rem */
-  }
-
-  .listingnew__textarea {
-    min-height: 180px;              /* was 150px */
-    padding-top: 1.25rem;
-    padding-bottom: 1.25rem;
-  }
-
-  .listingnew__actions {
-    justify-content: stretch;
-  }
-
-  .listingnew__btn {
-    width: 100%;
-    padding: 1.25rem 1.5rem;        /* was 1rem 1.25rem */
-    font-size: 1.3rem;              /* was 1.15rem */
-    min-height: 64px;               /* was 56px */
-  }
-}
-
-/* ════════════════════════════════════════════════════════
-   REDUCED MOTION
-   ════════════════════════════════════════════════════════ */
-
-@media (prefers-reduced-motion: reduce) {
-  .listingnew__input,
-  .listingnew__btn {
-    transition: none !important;
-  }
-}
-/* Add to listingnew.css */
-
-.listingnew__btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6rem;
-}
-
-.listingnew__btn svg {
-  flex-shrink: 0;
-}
-/* src/features/business/pages/listingnew.css */
-
-.listingnew {
-  width: 100%;
-  max-width: 600px;
-  margin: 0 auto;
 }
 
 /* ════════════════════════════════════════════════════════
@@ -260,18 +262,18 @@
   width: 44px;
   height: 44px;
   min-width: 44px;
-  border: 1.5px solid #e2e8f0;
-  background: #ffffff;
-  color: #64748b;
+  border: 1.5px solid var(--ln-border);
+  background: var(--ln-input-bg);
+  color: var(--ln-muted);
   border-radius: 10px;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
 .listingnew__prop-remove:hover:not(:disabled) {
-  background: #fef2f2;
-  color: #dc2626;
-  border-color: #fecaca;
+  background: var(--ln-danger-soft);
+  color: var(--ln-danger);
+  border-color: var(--ln-danger-border);
 }
 
 .listingnew__prop-remove:disabled {
@@ -287,9 +289,9 @@
   padding: 0.85rem 1.25rem;
   font-size: 1.05rem;
   font-weight: 600;
-  color: #0f172a;
-  background: #f8fafc;
-  border: 1.5px dashed #cbd5e1;
+  color: var(--ln-text-strong);
+  background: var(--ln-surface);
+  border: 1.5px dashed var(--ln-border);
   border-radius: 10px;
   cursor: pointer;
   font-family: inherit;
@@ -297,9 +299,8 @@
 }
 
 .listingnew__prop-add:hover:not(:disabled) {
-  background: #f1f5f9;
-  border-color: #94a3b8;
-  color: #0f172a;
+  background: var(--ln-surface-2);
+  border-color: var(--ln-border-hover);
 }
 
 .listingnew__prop-add:disabled {
@@ -309,11 +310,58 @@
 
 .listingnew__prop-empty {
   font-size: 1.02rem;
-  color: #94a3b8;
+  color: var(--ln-subtle);
   font-style: italic;
 }
 
+/* ════════════════════════════════════════════════════════
+   PHONES (≤640px) — bigger while typing
+   ════════════════════════════════════════════════════════ */
+
 @media (max-width: 640px) {
+  .listingnew {
+    gap: 1.75rem;
+    max-width: 100%;
+  }
+
+  .listingnew__alert {
+    padding: 1rem 1.15rem;
+    font-size: 1.1rem;
+  }
+
+  .listingnew__label {
+    font-size: 1.3rem;
+  }
+
+  .listingnew__input {
+    padding: 1.25rem 1.3rem;
+    font-size: 1.35rem;
+    min-height: 66px;
+    border-radius: 12px;
+    line-height: 1.5;
+  }
+
+  .listingnew__input::placeholder {
+    font-size: 1.2rem;
+  }
+
+  .listingnew__textarea {
+    min-height: 180px;
+    padding-top: 1.25rem;
+    padding-bottom: 1.25rem;
+  }
+
+  .listingnew__actions {
+    justify-content: stretch;
+  }
+
+  .listingnew__btn {
+    width: 100%;
+    padding: 1.25rem 1.5rem;
+    font-size: 1.3rem;
+    min-height: 64px;
+  }
+
   .listingnew__prop-remove {
     width: 52px;
     height: 52px;
@@ -327,7 +375,13 @@
   }
 }
 
+/* ════════════════════════════════════════════════════════
+   REDUCED MOTION
+   ════════════════════════════════════════════════════════ */
+
 @media (prefers-reduced-motion: reduce) {
+  .listingnew__input,
+  .listingnew__btn,
   .listingnew__prop-remove,
   .listingnew__prop-add {
     transition: none !important;

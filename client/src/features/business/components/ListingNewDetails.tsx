@@ -5,8 +5,12 @@ import { toast } from "sonner";
 
 import type { Business } from "../../individual/api/businesses";
 import { ApiError } from "../../individual/api/businesses";
-import { useCreateListing } from "../hooks/useListings";
-import type { Listing, ListingPropertyInput } from "../api/listings";
+import { useCreateListing, useListingChoices } from "../hooks/useListings";
+import type {
+  Listing,
+  ListingPropertyInput,
+  ListingType,
+} from "../api/listings";
 
 import "./listingnewdetails.css";
 
@@ -15,20 +19,15 @@ type Props = {
   onCreated: (listing: Listing) => void;
 };
 
-const LISTING_TYPES = [
-  { value: "product",  label: "Product" },
-  { value: "service",  label: "Service" },
-  { value: "rental",   label: "Rental" },
-  { value: "property", label: "Property" },
-  { value: "job",      label: "Job" },
-  { value: "other",    label: "Other" },
-] as const;
-
 const CURRENCIES = ["KES", "USD", "EUR", "GBP", "UGX", "TZS"];
 
-type ListingType = (typeof LISTING_TYPES)[number]["value"];
-
 export default function ListingNewDetails({ business, onCreated }: Props) {
+  const { data: choices } = useListingChoices();
+
+  const listingTypes = (choices?.listing_types ?? []).map(
+    (c) => ({ value: c.value, label: c.label }),
+  );
+
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [listingType, setListingType] = useState<ListingType>("product");
@@ -116,20 +115,20 @@ export default function ListingNewDetails({ business, onCreated }: Props) {
   };
 
   return (
-    <form className="lnd" onSubmit={handleSubmit} noValidate>
+    <form className="lndf" onSubmit={handleSubmit} noValidate>
       {error && (
-        <div className="lnd__alert" role="alert">
+        <div className="lndf__alert" role="alert">
           {error}
         </div>
       )}
 
-      <div className="lnd__field">
-        <label htmlFor="lnd-title" className="lnd__label">
-          Title <span className="lnd__req">*</span>
+      <div className="lndf__field">
+        <label htmlFor="lndf-title" className="lndf__label">
+          Title <span className="lndf__req">*</span>
         </label>
         <input
-          id="lnd-title"
-          className="lnd__input"
+          id="lndf-title"
+          className="lndf__input"
           type="text"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -140,13 +139,13 @@ export default function ListingNewDetails({ business, onCreated }: Props) {
         />
       </div>
 
-      <div className="lnd__field">
-        <label htmlFor="lnd-description" className="lnd__label">
+      <div className="lndf__field">
+        <label htmlFor="lndf-description" className="lndf__label">
           Description
         </label>
         <textarea
-          id="lnd-description"
-          className="lnd__input lnd__textarea"
+          id="lndf-description"
+          className="lndf__input lndf__textarea"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           rows={5}
@@ -156,21 +155,21 @@ export default function ListingNewDetails({ business, onCreated }: Props) {
       </div>
 
       {/* ── Properties (dynamic, unlimited) ─────────────── */}
-      <div className="lnd__field">
-        <label className="lnd__label">
-          Properties <span className="lnd__opt">(optional)</span>
+      <div className="lndf__field">
+        <label className="lndf__label">
+          Properties <span className="lndf__opt">(optional)</span>
         </label>
 
         {properties.length === 0 ? (
-          <p className="lnd__prop-empty">
+          <p className="lndf__prop-empty">
             Add any details like color, size, material, servings, etc.
           </p>
         ) : (
-          <div className="lnd__props">
+          <div className="lndf__props">
             {properties.map((prop, index) => (
-              <div key={index} className="lnd__prop-row">
+              <div key={index} className="lndf__prop-row">
                 <input
-                  className="lnd__input lnd__prop-name"
+                  className="lndf__input lndf__prop-name"
                   type="text"
                   placeholder="Name (e.g. Color)"
                   value={prop.name ?? ""}
@@ -180,7 +179,7 @@ export default function ListingNewDetails({ business, onCreated }: Props) {
                   disabled={submitting}
                 />
                 <input
-                  className="lnd__input lnd__prop-value"
+                  className="lndf__input lndf__prop-value"
                   type="text"
                   placeholder="Value (e.g. Red)"
                   value={prop.value ?? ""}
@@ -191,7 +190,7 @@ export default function ListingNewDetails({ business, onCreated }: Props) {
                 />
                 <button
                   type="button"
-                  className="lnd__prop-remove"
+                  className="lndf__prop-remove"
                   aria-label={`Remove property ${index + 1}`}
                   onClick={() => removeProperty(index)}
                   disabled={submitting}
@@ -205,7 +204,7 @@ export default function ListingNewDetails({ business, onCreated }: Props) {
 
         <button
           type="button"
-          className="lnd__prop-add"
+          className="lndf__prop-add"
           onClick={addProperty}
           disabled={submitting}
         >
@@ -214,19 +213,19 @@ export default function ListingNewDetails({ business, onCreated }: Props) {
         </button>
       </div>
 
-      <div className="lnd__row">
-        <div className="lnd__field">
-          <label htmlFor="lnd-type" className="lnd__label">
-            Type <span className="lnd__req">*</span>
+      <div className="lndf__row">
+        <div className="lndf__field">
+          <label htmlFor="lndf-type" className="lndf__label">
+            Type <span className="lndf__req">*</span>
           </label>
           <select
-            id="lnd-type"
-            className="lnd__input"
+            id="lndf-type"
+            className="lndf__input"
             value={listingType}
             onChange={(e) => setListingType(e.target.value as ListingType)}
             disabled={submitting}
           >
-            {LISTING_TYPES.map((t) => (
+            {listingTypes.map((t) => (
               <option key={t.value} value={t.value}>
                 {t.label}
               </option>
@@ -234,13 +233,13 @@ export default function ListingNewDetails({ business, onCreated }: Props) {
           </select>
         </div>
 
-        <div className="lnd__field">
-          <label htmlFor="lnd-currency" className="lnd__label">
+        <div className="lndf__field">
+          <label htmlFor="lndf-currency" className="lndf__label">
             Currency
           </label>
           <select
-            id="lnd-currency"
-            className="lnd__input"
+            id="lndf-currency"
+            className="lndf__input"
             value={currency}
             onChange={(e) => setCurrency(e.target.value)}
             disabled={submitting}
@@ -254,13 +253,13 @@ export default function ListingNewDetails({ business, onCreated }: Props) {
         </div>
       </div>
 
-      <div className="lnd__field">
-        <label htmlFor="lnd-price" className="lnd__label">
+      <div className="lndf__field">
+        <label htmlFor="lndf-price" className="lndf__label">
           Price
         </label>
         <input
-          id="lnd-price"
-          className="lnd__input"
+          id="lndf-price"
+          className="lndf__input"
           type="number"
           inputMode="decimal"
           step="0.01"
@@ -272,12 +271,8 @@ export default function ListingNewDetails({ business, onCreated }: Props) {
         />
       </div>
 
-      <div className="lnd__actions">
-        <button
-          type="submit"
-          className="lnd__btn"
-          disabled={submitting}
-        >
+      <div className="lndf__actions">
+        <button type="submit" className="lndf__btn" disabled={submitting}>
           {submitting ? "Creating…" : "Continue to images"}
         </button>
       </div>

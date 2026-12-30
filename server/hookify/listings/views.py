@@ -95,11 +95,14 @@ def business_listings(request, business_id):
         )
 
     # ── CREATE ───────────────────────────────────────────
-    ser = ListingWriteSerializer(data=request.data)
+    ser = ListingWriteSerializer(
+        data=request.data,
+        context={"request": request, "business": business},
+    )
     if not ser.is_valid():
         return Response(ser.errors, status=status.HTTP_400_BAD_REQUEST)
 
-    listing = ser.save(business=business)
+    listing = ser.save()
     return Response(
         {
             "message": "Listing created successfully.",
@@ -134,6 +137,7 @@ def listing_detail(request, listing_id):
             listing,
             data=request.data,
             partial=(request.method == "PATCH"),
+            context={"request": request, "business": listing.business},
         )
         if not ser.is_valid():
             return Response(ser.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -344,18 +348,6 @@ def public_business_listings(request, business_id):
     GET /listings/public/businesses/<business_id>/listings/?page=1&page_size=6
 
     Public paginated list of all active listings for a business. No auth.
-
-    Query params:
-        page       — 1-based page number (default 1)
-        page_size  — items per page (default 6, max 50)
-
-    Response:
-        {
-            "count": <total active listings for this business>,
-            "page": <current page>,
-            "page_size": <page size used>,
-            "results": [<PublicListingSerializer>, ...]
-        }
     """
     qs = (
         Listing.objects
@@ -365,7 +357,6 @@ def public_business_listings(request, business_id):
         .order_by("-created_at")
     )
 
-    # ── Parse & clamp pagination params ──────────────────
     try:
         page = int(request.query_params.get("page", 1))
     except (TypeError, ValueError):
@@ -402,16 +393,6 @@ def public_business_listings(request, business_id):
 def record_listing_view(request, listing_id):
     """
     POST /listings/<uuid:listing_id>/view/
-
-    Marks a listing as opened by the current user.
-
-    Idempotent:
-      - First open  → creates a ListingView row (view_count = 1)
-      - Later opens → bumps view_count, refreshes last_viewed_at
-
-    The homefeed ranking uses these rows to push already-seen
-    listings below unseen ones, so opened posts don't keep
-    appearing at the top of the feed.
     """
     try:
         listing = Listing.objects.get(pk=listing_id)
@@ -448,20 +429,6 @@ def record_impressions(request):
     POST /listings/impressions/
 
     Body: { "listing_ids": ["<uuid>", "<uuid>", ...] }
-
-    Records that the current user saw these listings in the feed
-    (IntersectionObserver on the frontend batches these into one
-    POST every ~2 seconds).
-
-    Idempotent:
-      - First sighting → creates a ListingImpression row (count = 1)
-      - Subsequent     → bumps impression_count, refreshes last_shown_at
-
-    Distinct from record_listing_view: an impression fires when a
-    card is merely VISIBLE (≥50% in viewport for ≥500ms), whether
-    or not the user clicks it. The homefeed uses impression_count
-    to decay rank so cards the user keeps scrolling past gradually
-    sink below fresh ones.
     """
     ids = request.data.get("listing_ids") or []
 
@@ -471,8 +438,6 @@ def record_impressions(request):
             status=status.HTTP_400_BAD_REQUEST,
         )
 
-    # Only accept UUIDs that actually exist — avoids FK errors and
-    # silently drops bad payloads.
     valid_ids = set(
         Listing.objects
         .filter(id__in=ids)
@@ -485,7 +450,6 @@ def record_impressions(request):
             status=status.HTTP_400_BAD_REQUEST,
         )
 
-    # Fetch which (user, listing) pairs already exist in one query
     existing = {
         str(lid): pk
         for pk, lid in (
@@ -495,7 +459,6 @@ def record_impressions(request):
         )
     }
 
-    # Insert brand-new pairs
     to_create = [
         ListingImpression(user=request.user, listing_id=lid)
         for lid in valid_ids
@@ -506,7 +469,6 @@ def record_impressions(request):
             to_create, ignore_conflicts=True,
         )
 
-    # Bump counters on the ones that already existed
     if existing:
         ListingImpression.objects.filter(
             pk__in=list(existing.values()),
@@ -517,6 +479,34 @@ def record_impressions(request):
             "detail": "Recorded.",
             "created": len(to_create),
             "bumped": len(existing),
+        },
+        status=status.HTTP_200_OK,
+    )
+
+
+# ============================================================
+# LISTING CHOICES — expose model enums to the frontend
+# ============================================================
+
+@api_view(["GET"])
+@authentication_classes([])
+@permission_classes([AllowAny])
+def listing_choices(request):
+    """
+    GET /listings/choices/
+
+    Public payload that returns the model-defined choice lists.
+    """
+    return Response(
+        {
+            "listing_types": [
+                {"value": v, "label": label}
+                for v, label in Listing.LISTING_TYPE_CHOICES
+            ],
+            "statuses": [
+                {"value": v, "label": label}
+                for v, label in Listing.STATUS_CHOICES
+            ],
         },
         status=status.HTTP_200_OK,
     )

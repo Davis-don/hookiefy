@@ -9,7 +9,9 @@ import {
 import {
   createListing,
   deleteListing,
+  deleteListingImage,
   fetchListing,
+  fetchListingChoices,
   fetchListings,
   updateListing,
   uploadListingImages,
@@ -35,6 +37,19 @@ export function useListing(listingId: string | undefined) {
     queryFn: () => fetchListing(listingId!),
     enabled: !!listingId,
     staleTime: 30 * 1000,
+    retry: 1,
+  });
+}
+
+/**
+ * Fetches the model-defined listing type + status choices from
+ * GET /listings/choices/. Cached for 30 min.
+ */
+export function useListingChoices() {
+  return useQuery({
+    queryKey: ["listing-choices"],
+    queryFn: fetchListingChoices,
+    staleTime: 30 * 60 * 1000,
     retry: 1,
   });
 }
@@ -99,11 +114,10 @@ export function useUploadListingImages() {
     },
   });
 }
-// add to src/features/business/hooks/useListings.ts
-import { deleteListingImage } from "../api/listings";
 
 export function useDeleteListingImage() {
   const qc = useQueryClient();
+
   return useMutation<
     void,
     Error,

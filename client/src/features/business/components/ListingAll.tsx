@@ -12,6 +12,7 @@ import { ApiError } from "../../individual/api/businesses";
 import {
   useDeleteListing,
   useDeleteListingImage,
+  useListingChoices,
   useListings,
   useUpdateListing,
   useUploadListingImages,
@@ -26,13 +27,6 @@ import type {
 import "./listingall.css";
 
 type Ctx = { business: Business | undefined };
-
-const LISTING_TYPES: ListingType[] = [
-  "product", "service", "rental", "property", "job", "other",
-];
-const LISTING_STATUSES: ListingStatus[] = [
-  "active", "draft", "paused", "sold", "archived",
-];
 
 type EditState = {
   title: string;
@@ -78,6 +72,12 @@ export default function ListingAll() {
 
   const { data: listings = [], isLoading, isError, error } =
     useListings(businessId);
+
+  const { data: choices } = useListingChoices();
+  const listingTypes =
+    (choices?.listing_types ?? []).map((c) => c.value) as ListingType[];
+  const listingStatuses =
+    (choices?.statuses ?? []).map((c) => c.value) as ListingStatus[];
 
   const deleteMutation = useDeleteListing();
   const updateMutation = useUpdateListing();
@@ -395,7 +395,7 @@ export default function ListingAll() {
                       onChange={(e) => updateDraft("status", e.target.value as ListingStatus)}
                       disabled={saving}
                     >
-                      {LISTING_STATUSES.map((s) => (
+                      {listingStatuses.map((s) => (
                         <option key={s} value={s}>{s}</option>
                       ))}
                     </select>
@@ -416,7 +416,7 @@ export default function ListingAll() {
                       onChange={(e) => updateDraft("listing_type", e.target.value as ListingType)}
                       disabled={saving}
                     >
-                      {LISTING_TYPES.map((t) => (
+                      {listingTypes.map((t) => (
                         <option key={t} value={t}>{t}</option>
                       ))}
                     </select>
