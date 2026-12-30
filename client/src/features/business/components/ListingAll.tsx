@@ -29,7 +29,6 @@ import type {
   ListingType,
 } from "../api/listings";
 
-import "./listingall.css";
 
 type Ctx = { business: Business | undefined };
 
