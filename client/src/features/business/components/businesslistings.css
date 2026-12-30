@@ -24,8 +24,6 @@
   box-sizing: border-box;
 }
 
-/* Dark theme — explicit overrides regardless of which ancestor
-   carries the .is-dark class */
 .dash-shell.is-dark .overall-business-listing-container,
 .bdash-shell.is-dark .overall-business-listing-container,
 .is-dark .overall-business-listing-container,
@@ -51,14 +49,7 @@ body.is-dark .overall-business-listing-container {
 
   margin: 0 calc(-1 * clamp(1.75rem, 4vw, 3.5rem));
   padding: 0 clamp(1.75rem, 4vw, 3.5rem);
-
-  transition: transform 0.28s ease, opacity 0.28s ease;
-  will-change: transform;
 }
-
-/* ════════════════════════════════════════════════════════
-   TAB LIST — horizontal row
-   ════════════════════════════════════════════════════════ */
 
 .business-listing-header ul {
   display: flex;
@@ -76,12 +67,15 @@ body.is-dark .overall-business-listing-container {
 
 .business-listing-header ul::-webkit-scrollbar { display: none; }
 
+.business-listing-header li {
+  display: contents; /* let button be the flex item */
+}
+
 /* ════════════════════════════════════════════════════════
-   TAB ITEMS — big bold text + thick underline
+   TAB — button styles
    ════════════════════════════════════════════════════════ */
 
-.business-listing-header li {
-  position: relative;
+.business-listing-tab {
   display: inline-flex;
   align-items: center;
 
@@ -97,29 +91,42 @@ body.is-dark .overall-business-listing-container {
 
   color: var(--bl-muted);
   background: transparent;
+  border: none;
   border-bottom: 4px solid transparent;
   cursor: pointer;
 
   transition: color 0.15s ease, border-color 0.15s ease;
 }
 
-.business-listing-header li:hover {
+.business-listing-tab:hover {
   color: var(--bl-text-strong);
 }
 
-/* First tab active by default (until real state is wired) */
-.business-listing-header li:first-child {
+.business-listing-tab.is-active {
   color: var(--bl-text-strong);
   font-weight: 800;
   border-bottom-color: var(--bl-text-strong);
 }
 
-.business-listing-header li:focus-visible {
+.business-listing-tab:focus-visible {
   outline: none;
   color: var(--bl-text-strong);
   border-bottom-color: var(--bl-text-strong);
   box-shadow: 0 0 0 3px var(--bl-border);
   border-radius: 4px;
+}
+
+/* ════════════════════════════════════════════════════════
+   BODY
+   ════════════════════════════════════════════════════════ */
+
+.business-listing-body {
+  animation: bizlist-fade 320ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes bizlist-fade {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 /* ════════════════════════════════════════════════════════
@@ -144,20 +151,16 @@ body.is-dark .overall-business-listing-container {
     gap: 0.35rem;
   }
 
-  .business-listing-header li {
+  .business-listing-tab {
     padding: 1.2rem 1.35rem 1.1rem;
     font-size: 1.5rem;
-    border-bottom-width: 4px;
   }
 }
 
-/* ════════════════════════════════════════════════════════
-   REDUCED MOTION
-   ════════════════════════════════════════════════════════ */
-
 @media (prefers-reduced-motion: reduce) {
-  .business-listing-header,
-  .business-listing-header li {
+  .business-listing-body,
+  .business-listing-tab {
     transition: none !important;
+    animation: none !important;
   }
 }
