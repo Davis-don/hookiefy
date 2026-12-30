@@ -94,6 +94,9 @@ LOCAL_STREETS = [
 
 # ============================================================
 # LISTING TEMPLATES — keyed by CATEGORY SLUG
+# (unchanged — each template has an optional `subcategory` slug
+#  preference; if that slug doesn't exist in the DB, we fall back
+#  to a random active subcategory of the same category.)
 # ============================================================
 
 LISTING_TEMPLATES = {
@@ -1259,7 +1262,7 @@ def ensure_image_pool(self):
 
 
 # ============================================================
-# HELPERS
+# HELPERS — categories & subcategories for listings
 # ============================================================
 
 def _pick_template(category_slug: str | None):
@@ -1268,15 +1271,22 @@ def _pick_template(category_slug: str | None):
     return FALLBACK_TEMPLATE
 
 
-def _pick_subcategory(category, template):
-    if category is None:
-        return None
-
+def _pick_subcategory(category: Category, template: dict) -> Subcategory | None:
+    """
+    Pick an active subcategory that BELONGS to `category`.
+    Preference: template['subcategory'] slug (if it exists under this
+    category). Otherwise: a random active subcategory of the category.
+    Returns None ONLY if the category has no active subcategories —
+    callers should skip listing creation in that case (the model
+    requires a subcategory, and it must be a child of `category`).
+    """
     preferred_slug = template.get("subcategory")
     if preferred_slug:
-        sub = category.subcategories.filter(
-            slug=preferred_slug, is_active=True
-        ).first()
+        sub = (
+            category.subcategories
+            .filter(slug=preferred_slug, is_active=True)
+            .first()
+        )
         if sub is not None:
             return sub
 
@@ -1287,27 +1297,42 @@ def _pick_subcategory(category, template):
 
 
 def _pick_logo(image_pool):
-    """
-    Pick a random image from the pool to use as a business logo.
-    Returns (url, public_id) or (None, None) if the pool is empty.
-    """
     if not image_pool:
         return None, None
     img = random.choice(image_pool)
     return img["url"], img["public_id"]
 
 
-def _create_listing(idx, offset, business, image_pool):
-    category = business.category
-    cat_slug = category.slug if category else None
+# ============================================================
+# LISTING CREATION — category + subcategory are MANDATORY
+# ============================================================
 
-    template = _pick_template(cat_slug)
+def _create_listing(idx, offset, business, image_pool):
+    """
+    Create one seeded listing under `business`.
+
+    - `category` is always `business.category` (backend requires
+      business.category == listing.category).
+    - `subcategory` is always a child of that category (backend
+      requires subcategory.category_id == category.id).
+    Returns (listing, prop_count, img_count) or None if the business's
+    category has no active subcategories.
+    """
+    category = business.category
+    if category is None:
+        return None
+
+    template = _pick_template(category.slug)
+
+    subcategory = _pick_subcategory(category, template)
+    if subcategory is None:
+        # Model requires subcategory; skip this business silently.
+        return None
+
     title = f"{template['title']} #{offset + idx + 1}"
     low, high = template["price_range"]
     price = 0 if low == 0 and high == 0 else random.randint(low, high)
     days_ago = random.randint(0, 90)
-
-    subcategory = _pick_subcategory(category, template)
 
     listing = Listing.objects.create(
         business=business,
@@ -1443,9 +1468,24 @@ class Command(BaseCommand):
                 "No active Category rows found. "
                 "Run the categories seed migration first."
             )
+
+        # Only categories that have at least one active subcategory can
+        # back listings (the model requires a subcategory). We still seed
+        # businesses under all categories, but listings need a usable one.
+        usable_categories = [
+            c for c in categories
+            if c.subcategories.filter(is_active=True).exists()
+        ]
+        if not usable_categories:
+            raise CommandError(
+                "No category has any active subcategory — cannot create "
+                "listings (Listing.subcategory is required)."
+            )
+
         self.stdout.write(
             f"  OK {len(categories)} categories with "
-            f"{sum(c.subcategories.count() for c in categories)} subcategories"
+            f"{sum(c.subcategories.count() for c in categories)} subcategories "
+            f"({len(usable_categories)} usable for listings)"
         )
 
         if options["skip_images"]:
@@ -1504,14 +1544,15 @@ class Command(BaseCommand):
         logo_count = 0
 
         for i in range(num_businesses):
-            category = categories[i % len(categories)]
+            # Prefer usable categories so listings can be created under
+            # the business. Fall back to the full list if we run out.
+            category = usable_categories[i % len(usable_categories)]
             owner = random.choice(users)
             prefix = random.choice(BUSINESS_PREFIXES)
             suffix = random.choice(BUSINESS_SUFFIXES)
             cat_word = category.name.split(" ")[0]
             name = f"Seed {prefix} {cat_word} {suffix} {i}"
 
-            # Every business gets a seeded logo from the image pool
             logo_url, logo_public_id = _pick_logo(image_pool)
             if logo_url:
                 logo_count += 1
@@ -1559,20 +1600,23 @@ class Command(BaseCommand):
         listing_count = 0
         image_count = 0
         property_count = 0
+        skipped_for_no_subcategory = 0
 
         by_category = {}
         for b in businesses:
             by_category.setdefault(b.category_id, []).append(b)
 
         for i in range(num_listings):
-            cat = categories[i % len(categories)]
+            cat = usable_categories[i % len(usable_categories)]
             pool = by_category.get(cat.id)
-            if pool:
-                business = random.choice(pool)
-            else:
-                business = random.choice(businesses)
+            business = random.choice(pool) if pool else random.choice(businesses)
 
-            _, p, im = _create_listing(i, 0, business, image_pool)
+            result = _create_listing(i, 0, business, image_pool)
+            if result is None:
+                skipped_for_no_subcategory += 1
+                continue
+
+            _, p, im = result
             listing_count += 1
             property_count += p
             image_count += im
@@ -1582,6 +1626,13 @@ class Command(BaseCommand):
         self.stdout.write(f"  OK {listing_count} listings")
         self.stdout.write(f"  OK {property_count} properties")
         self.stdout.write(f"  OK {image_count} images")
+        if skipped_for_no_subcategory:
+            self.stdout.write(
+                self.style.WARNING(
+                    f"  ! skipped {skipped_for_no_subcategory} listings "
+                    f"(business category had no active subcategory)"
+                )
+            )
 
         self.stdout.write(
             self.style.SUCCESS(
@@ -1609,10 +1660,19 @@ class Command(BaseCommand):
                 "No active businesses in the DB — run a full seed first."
             )
 
-        categories = list(Category.objects.filter(is_active=True))
+        usable_categories = [
+            c for c in Category.objects.filter(is_active=True)
+            if c.subcategories.filter(is_active=True).exists()
+        ]
+        if not usable_categories:
+            raise CommandError(
+                "No category has any active subcategory — cannot create "
+                "listings (Listing.subcategory is required)."
+            )
 
         self.stdout.write(
-            f"Found {len(businesses)} existing active businesses"
+            f"Found {len(businesses)} existing active businesses "
+            f"({len(usable_categories)} usable categories)"
         )
 
         if options["skip_images"]:
@@ -1641,6 +1701,7 @@ class Command(BaseCommand):
         listing_count = 0
         image_count = 0
         property_count = 0
+        skipped_for_no_subcategory = 0
         base_offset = Listing.objects.count()
 
         by_category = {}
@@ -1648,10 +1709,16 @@ class Command(BaseCommand):
             by_category.setdefault(b.category_id, []).append(b)
 
         for i in range(num_listings):
-            cat = categories[i % len(categories)]
+            cat = usable_categories[i % len(usable_categories)]
             pool = by_category.get(cat.id)
             business = random.choice(pool) if pool else random.choice(businesses)
-            _, p, im = _create_listing(i, base_offset, business, image_pool)
+
+            result = _create_listing(i, base_offset, business, image_pool)
+            if result is None:
+                skipped_for_no_subcategory += 1
+                continue
+
+            _, p, im = result
             listing_count += 1
             property_count += p
             image_count += im
@@ -1662,3 +1729,10 @@ class Command(BaseCommand):
             f"\nAdded {listing_count} new listings "
             f"({property_count} properties, {image_count} images)."
         ))
+        if skipped_for_no_subcategory:
+            self.stdout.write(
+                self.style.WARNING(
+                    f"  ! skipped {skipped_for_no_subcategory} listings "
+                    f"(business category had no active subcategory)"
+                )
+            )
