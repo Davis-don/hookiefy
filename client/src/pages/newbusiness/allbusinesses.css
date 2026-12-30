@@ -1,5 +1,10 @@
 /* src/pages/newbusiness/allbusinesses.css */
 
+.allbiz,
+.allbiz * {
+  box-sizing: border-box;
+}
+
 .allbiz {
   --ab-bg: var(--dash-bg, #ffffff);
   --ab-card-bg: var(--dash-bg, #ffffff);
@@ -21,6 +26,8 @@
   flex-direction: column;
   gap: 1.5rem;
   width: 100%;
+  max-width: 100%;
+  padding: 0 1rem;                /* keeps card outlines off the screen edge */
   color: var(--ab-text);
 }
 
@@ -53,25 +60,6 @@
   line-height: 1.5;
 }
 
-.allbiz-add-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.65rem 1.1rem;
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--ab-accent-fg);
-  background: var(--ab-accent);
-  border: 1px solid var(--ab-accent);
-  border-radius: 9px;
-  cursor: pointer;
-  font-family: inherit;
-  transition: opacity 0.15s ease, transform 0.15s ease;
-}
-
-.allbiz-add-btn:hover { opacity: 0.9; }
-.allbiz-add-btn:active { transform: translateY(1px); }
-
 /* ── Grid ────────────────────────────────────────────── */
 .allbiz-grid {
   list-style: none;
@@ -80,6 +68,8 @@
   display: grid;
   grid-template-columns: 1fr;
   gap: 1.15rem;
+  width: 100%;
+  min-width: 0;
 }
 
 @media (min-width: 720px) {
@@ -90,7 +80,10 @@
   .allbiz-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
-.allbiz-grid > li { display: flex; }
+.allbiz-grid > li {
+  display: flex;
+  min-width: 0;
+}
 
 /* ── Card ────────────────────────────────────────────── */
 .allbiz-card {
@@ -98,6 +91,8 @@
   flex-direction: column;
   gap: 1.1rem;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   padding: 1.5rem 1.6rem;
 
   background: var(--ab-card-bg);
@@ -197,6 +192,7 @@
   overflow: hidden;
   min-height: 5em;
   letter-spacing: -0.005em;
+  overflow-wrap: anywhere;
 }
 
 /* ── Big stat blocks ─────────────────────────────────── */
@@ -205,6 +201,7 @@
   grid-template-columns: 1fr 1fr;
   gap: 0.75rem;
   margin-top: 0.1rem;
+  min-width: 0;
 }
 
 .allbiz-stat {
@@ -248,6 +245,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
+  min-width: 0;
 }
 
 .allbiz-pill {
@@ -287,6 +285,7 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  min-width: 0;
 }
 
 /* ── Skeleton ────────────────────────────────────────── */
@@ -394,13 +393,31 @@
 
 .allbiz-error__retry:hover { background: var(--ab-danger-soft); }
 
-
-
 /* ════════════════════════════════════════════════════════
-   MOBILE — clear fixed bottom nav
+   MOBILE — clear fixed bottom nav + keep cards inside viewport
    ════════════════════════════════════════════════════════ */
 @media (max-width: 900px) {
   .allbiz {
     padding-bottom: calc(var(--dash-bottom-h, 64px) + 1.5rem);
+  }
+}
+
+@media (max-width: 640px) {
+  .allbiz {
+    padding-left: 0.85rem;
+    padding-right: 0.85rem;
+  }
+
+  .allbiz-grid {
+    gap: 0.9rem;
+  }
+
+  .allbiz-card {
+    padding: 1.25rem 1.15rem;
+    border-radius: 14px;
+  }
+
+  .allbiz-stat__value {
+    font-size: 1.55rem;
   }
 }

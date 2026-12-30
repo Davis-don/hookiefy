@@ -4,13 +4,26 @@
    CONTAINER — centered, with its own scroll context
    ════════════════════════════════════════════════════════════ */
 
+.overall-menu-container,
+.overall-menu-container * {
+  box-sizing: border-box;
+}
+
 .overall-menu-container {
+  /* Theme tokens */
+  --bm-bg: var(--dash-bg, #ffffff);
+  --bm-border: var(--dash-border, #e2e8f0);
+  --bm-text: #0f172a;
+  --bm-text-strong: #0f172a;
+  --bm-muted: #64748b;
+
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
   padding: 0;                            /* padding moved to header/body */
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  color: #0f172a;
+  color: var(--bm-text);
+  background: var(--bm-bg);
   box-sizing: border-box;
 
   /* Scroll the whole container. The header (title + tabs) is
@@ -21,6 +34,15 @@
 
   /* Nice smooth scroll on iOS */
   -webkit-overflow-scrolling: touch;
+}
+
+/* Dark theme overrides — driven by the dashboard's .is-dark class */
+.dash-shell.is-dark .overall-menu-container {
+  --bm-bg: #0b0b0c;
+  --bm-border: #2a2a2e;
+  --bm-text: #f5f5f5;
+  --bm-text-strong: #ffffff;
+  --bm-muted: #9a9aa0;
 }
 
 /* ════════════════════════════════════════════════════════════
@@ -37,7 +59,7 @@
   gap: 0;
 
   /* Solid background so the content scrolling under it is hidden */
-  background: #ffffff;
+  background: var(--bm-bg);
   padding: 2.75rem clamp(1.5rem, 4vw, 3rem) 0;
 }
 
@@ -52,13 +74,13 @@
   font-weight: 700;
   letter-spacing: -0.02em;
   margin: 0 0 0.75rem;
-  color: #0f172a;
+  color: var(--bm-text-strong);
   line-height: 1.1;
 }
 
 .biz-menu-subtitle {
   font-size: 1.45rem;
-  color: #64748b;
+  color: var(--bm-muted);
   margin: 0;
   line-height: 1.55;
 }
@@ -74,8 +96,8 @@
   align-items: stretch;
   gap: 0;
 
-  border-bottom: 1px solid #e2e8f0;
-  background: #ffffff;
+  border-bottom: 1px solid var(--bm-border);
+  background: var(--bm-bg);
 
   overflow-x: auto;
   overflow-y: hidden;
@@ -109,7 +131,7 @@
   line-height: 1.2;
   white-space: nowrap;
 
-  color: #64748b;
+  color: var(--bm-muted);
   background: transparent;
   border: none;
   cursor: pointer;
@@ -121,7 +143,7 @@
 }
 
 .biz-menu-tab:hover:not(.is-active) {
-  color: #0f172a;
+  color: var(--bm-text-strong);
 }
 
 .biz-menu-tab:active {
@@ -129,15 +151,15 @@
 }
 
 .biz-menu-tab.is-active {
-  color: #0f172a;
+  color: var(--bm-text-strong);
   font-weight: 600;
-  border-bottom: 2.5px solid #0f172a;
+  border-bottom: 2.5px solid var(--bm-text-strong);
 }
 
 .biz-menu-tab:focus-visible {
   outline: none;
-  color: #0f172a;
-  border-bottom: 2.5px solid #0f172a;
+  color: var(--bm-text-strong);
+  border-bottom: 2.5px solid var(--bm-text-strong);
 }
 
 .biz-menu-tab__icon {

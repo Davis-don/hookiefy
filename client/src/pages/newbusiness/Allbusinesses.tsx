@@ -28,20 +28,7 @@ export default function Allbusinesses() {
     <div className="allbiz">
       {/* ── Header ─────────────────────────────────────── */}
       <div className="allbiz-header">
-        <div>
-          <h2 className="allbiz-title">Businesses</h2>
-          <p className="allbiz-subtitle">
-            Manage the businesses registered under your account.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          className="allbiz-add-btn"
-          onClick={() => navigate("/account/business/new")}
-        >
-          <span aria-hidden="true">+</span> Add business
-        </button>
+        <h2 className="allbiz-title">Businesses</h2>
       </div>
 
       {/* ── Loading skeleton ─────────────────────────── */}
@@ -94,8 +81,7 @@ export default function Allbusinesses() {
           </div>
           <h3 className="allbiz-empty__title">No businesses yet</h3>
           <p className="allbiz-empty__msg">
-            Use the <strong>+ Add business</strong> button above to create
-            your first business.
+            Businesses you create will appear here.
           </p>
         </div>
       )}
