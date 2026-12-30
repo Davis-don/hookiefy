@@ -513,6 +513,8 @@
   .nbiz-wizard-page {
     margin: 2rem 1.5rem;
     padding: 0;
+    /* clear the fixed mobile bottom nav */
+    padding-bottom: calc(var(--dash-bottom-h, 64px) + 2rem);
   }
 
   .nbiz-wizard-progress {
@@ -537,6 +539,7 @@
   .nbiz-wizard-page {
     margin: 0;
     padding: 1.5rem 1.25rem;
+    padding-bottom: calc(var(--dash-bottom-h, 64px) + 2.5rem);
     font-size: 1.05rem;
   }
 
@@ -634,6 +637,7 @@
 @media (max-width: 420px) {
   .nbiz-wizard-page {
     padding: 1.25rem 1rem;
+    padding-bottom: calc(var(--dash-bottom-h, 64px) + 2.5rem);
   }
 
   .nbiz-wizard-actions {
