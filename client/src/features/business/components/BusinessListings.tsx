@@ -1,17 +1,12 @@
 // src/features/business/components/BusinessListings.tsx
 import { useState } from "react";
-import { useOutletContext } from "react-router-dom";
 
-import type { Business } from "../../individual/api/businesses";
 import ListingAll from "./ListingAll";
 import ListingNew from "./ListingNew";
 
 import "./businesslistings.css";
 
-type Ctx = { business: Business | undefined };
-
 function BusinessListings() {
-  const { business } = useOutletContext<Ctx>();
   const [mountListingAll, setMountListingAll] = useState(true);
 
   return (
@@ -34,14 +29,8 @@ function BusinessListings() {
       </div>
 
       <div className="renderd-busines-listing-components">
-        {mountListingAll
-          ? business && <ListingAll business={business} />
-          : business && (
-              <ListingNew
-                business={business}
-                onCreated={() => setMountListingAll(true)}
-              />
-            )}
+        {mountListingAll && <ListingAll />}
+        {!mountListingAll && <ListingNew />}
       </div>
     </div>
   );
