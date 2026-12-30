@@ -20,23 +20,18 @@
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 0;                            /* padding moved to header/body */
+  padding: 0;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: var(--bm-text);
   background: var(--bm-bg);
   box-sizing: border-box;
 
-  /* Scroll the whole container. The header (title + tabs) is
-     sticky inside it — the body scrolls under. */
   max-height: 100vh;
   overflow-y: auto;
   overflow-x: hidden;
-
-  /* Nice smooth scroll on iOS */
   -webkit-overflow-scrolling: touch;
 }
 
-/* Dark theme overrides — driven by the dashboard's .is-dark class */
 .dash-shell.is-dark .overall-menu-container {
   --bm-bg: #0b0b0c;
   --bm-border: #2a2a2e;
@@ -46,7 +41,7 @@
 }
 
 /* ════════════════════════════════════════════════════════════
-   HEADER — sticky at the top, above the scrolling body
+   HEADER — sticky at the top
    ════════════════════════════════════════════════════════════ */
 
 .biz-menu-header {
@@ -58,15 +53,14 @@
   flex-direction: column;
   gap: 0;
 
-  /* Solid background so the content scrolling under it is hidden */
   background: var(--bm-bg);
-  padding: 2.75rem clamp(1.5rem, 4vw, 3rem) 0;
+  padding: 2.75rem 0 0;        /* no horizontal padding */
 }
 
 /* Title block */
 .biz-menu-heading {
   max-width: 860px;
-  padding-bottom: 1.75rem;
+  padding: 0 1.5rem 1.75rem;   /* horizontal padding only on the title block */
 }
 
 .biz-menu-title {
@@ -86,8 +80,7 @@
 }
 
 /* ════════════════════════════════════════════════════════════
-   TABS — underline style; sits at the bottom edge of the
-   sticky header, its hairline is the visual divider
+   TABS — underline style
    ════════════════════════════════════════════════════════════ */
 
 .biz-menu-tabs {
@@ -103,10 +96,8 @@
   overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
 
-  /* Small negative margin so the underline meets the header's
-     edge without a 1px gap */
-  margin: 0 calc(-1 * clamp(1.5rem, 4vw, 3rem));
-  padding: 0 clamp(1.5rem, 4vw, 3rem);
+  margin: 0;
+  padding: 0;
 }
 
 .biz-menu-tabs::-webkit-scrollbar {
@@ -179,7 +170,7 @@
    ════════════════════════════════════════════════════════════ */
 
 .biz-menu-body {
-  padding: 2.25rem clamp(1.5rem, 4vw, 3rem) 4rem;
+  padding: 2.25rem 0 4rem;     /* no horizontal padding */
   animation: biz-menu-fade-in 380ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
@@ -200,11 +191,11 @@
 
 @media (min-width: 1024px) {
   .biz-menu-header {
-    padding: 3.5rem clamp(2rem, 4vw, 3.5rem) 0;
+    padding: 3.5rem 0 0;
   }
 
   .biz-menu-heading {
-    padding-bottom: 2.25rem;
+    padding: 0 2rem 2.25rem;
   }
 
   .biz-menu-title {
@@ -213,11 +204,6 @@
 
   .biz-menu-subtitle {
     font-size: 1.6rem;
-  }
-
-  .biz-menu-tabs {
-    margin: 0 calc(-1 * clamp(2rem, 4vw, 3.5rem));
-    padding: 0 clamp(2rem, 4vw, 3.5rem);
   }
 
   .biz-menu-tab {
@@ -232,7 +218,7 @@
   }
 
   .biz-menu-body {
-    padding: 3rem clamp(2rem, 4vw, 3.5rem) 5rem;
+    padding: 3rem 0 5rem;
   }
 }
 
@@ -265,7 +251,11 @@
 
 @media (max-width: 1023px) {
   .biz-menu-header {
-    padding: 2.5rem clamp(1.5rem, 3vw, 2.5rem) 0;
+    padding: 2.5rem 0 0;
+  }
+
+  .biz-menu-heading {
+    padding: 0 1.5rem 1.5rem;
   }
 
   .biz-menu-title {
@@ -274,11 +264,6 @@
 
   .biz-menu-subtitle {
     font-size: 1.35rem;
-  }
-
-  .biz-menu-tabs {
-    margin: 0 calc(-1 * clamp(1.5rem, 3vw, 2.5rem));
-    padding: 0 clamp(1.5rem, 3vw, 2.5rem);
   }
 
   .biz-menu-tab {
@@ -293,7 +278,7 @@
   }
 
   .biz-menu-body {
-    padding: 2.25rem clamp(1.5rem, 3vw, 2.5rem) 3.75rem;
+    padding: 2.25rem 0 3.75rem;
   }
 }
 
@@ -303,11 +288,11 @@
 
 @media (max-width: 640px) {
   .biz-menu-header {
-    padding: 1.75rem 1.35rem 0;
+    padding: 1.75rem 0 0;
   }
 
   .biz-menu-heading {
-    padding-bottom: 1.5rem;
+    padding: 0 1rem 1.25rem;
   }
 
   .biz-menu-title {
@@ -320,12 +305,6 @@
   .biz-menu-subtitle {
     font-size: 1.25rem;
     line-height: 1.5;
-  }
-
-  .biz-menu-tabs {
-    overflow-x: visible;
-    margin: 0 -1.35rem;
-    padding: 0 1.35rem;
   }
 
   .biz-menu-tab {
@@ -343,7 +322,7 @@
   }
 
   .biz-menu-body {
-    padding: 1.75rem 1.35rem 3rem;
+    padding: 1.25rem 0 3rem;
   }
 }
 
@@ -353,7 +332,11 @@
 
 @media (max-width: 380px) {
   .biz-menu-header {
-    padding: 1.5rem 1.1rem 0;
+    padding: 1.5rem 0 0;
+  }
+
+  .biz-menu-heading {
+    padding: 0 0.85rem 1rem;
   }
 
   .biz-menu-title {
@@ -362,11 +345,6 @@
 
   .biz-menu-subtitle {
     font-size: 1.15rem;
-  }
-
-  .biz-menu-tabs {
-    margin: 0 -1.1rem;
-    padding: 0 1.1rem;
   }
 
   .biz-menu-tab {
@@ -379,7 +357,7 @@
   }
 
   .biz-menu-body {
-    padding: 1.5rem 1.1rem 2.5rem;
+    padding: 1.1rem 0 2.5rem;
   }
 }
 
