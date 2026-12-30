@@ -9,38 +9,37 @@ import ListingNew from "./ListingNew";
 import "./businesslistings.css";
 
 type Ctx = { business: Business | undefined };
-type Tab = "all" | "new";
 
 function BusinessListings() {
   const { business } = useOutletContext<Ctx>();
-  const [tab, setTab] = useState<Tab>("all");
+  const [mountListingAll, setMountListingAll] = useState(true);
 
   return (
     <div className="overall-business-listing-container">
       <div className="business-listing-header">
         <ul>
           <li
-            className={tab === "all" ? "is-active" : ""}
-            onClick={() => setTab("all")}
+            className={mountListingAll ? "is-active" : ""}
+            onClick={() => setMountListingAll(true)}
           >
             My listings
           </li>
           <li
-            className={tab === "new" ? "is-active" : ""}
-            onClick={() => setTab("new")}
+            className={!mountListingAll ? "is-active" : ""}
+            onClick={() => setMountListingAll(false)}
           >
             New Listing
           </li>
         </ul>
       </div>
 
-      <div className="renderd-busines-listing-components" key={tab}>
-        {tab === "all"
+      <div className="renderd-busines-listing-components">
+        {mountListingAll
           ? business && <ListingAll business={business} />
           : business && (
               <ListingNew
                 business={business}
-                onCreated={() => setTab("all")}
+                onCreated={() => setMountListingAll(true)}
               />
             )}
       </div>
