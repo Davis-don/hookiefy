@@ -15,7 +15,7 @@ type Tab = "all" | "new";
 export default function BusinessListings() {
   const { business } = useOutletContext<Ctx>();
   const [tab, setTab] = useState<Tab>("all");
-  const hidden = useHideOnScroll();  // true when the user scrolled down
+  const hidden = useHideOnScroll();
 
   if (!business) return null;
 
@@ -32,7 +32,7 @@ export default function BusinessListings() {
           className={`bizlist__tab${tab === "all" ? " is-active" : ""}`}
           onClick={() => setTab("all")}
         >
-          All Listings
+          All listings
         </button>
         <button
           type="button"
@@ -41,7 +41,7 @@ export default function BusinessListings() {
           className={`bizlist__tab${tab === "new" ? " is-active" : ""}`}
           onClick={() => setTab("new")}
         >
-          New Listing
+          New listing
         </button>
       </nav>
 
