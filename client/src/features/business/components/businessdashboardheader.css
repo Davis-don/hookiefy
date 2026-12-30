@@ -1,0 +1,327 @@
+/* src/components/business/businessdashboardheader.css
+ *
+ * Standalone stylesheet for BusinessDashboardHeader.tsx.
+ * Theme-aware via --dash-* variables (inherits from the
+ * dashboard shell). No 3-bars menu styles — that UI was removed.
+ */
+
+/* ════════════════════════════════════════════════════════
+   HEADER SHELL
+   ════════════════════════════════════════════════════════ */
+
+.bdash-header {
+  /* Light-theme tokens — fall back if --dash-* isn't set */
+  --bdash-bg: var(--dash-header-bg, var(--dash-bg, #ffffff));
+  --bdash-surface: var(--dash-rail-bg, #f8fafc);
+  --bdash-surface-2: var(--dash-search-bg, #f3f3f5);
+  --bdash-hover: var(--dash-rail-hover, #efeff1);
+  --bdash-border: var(--dash-border, #e5e5e8);
+  --bdash-text: var(--dash-text, #0f172a);
+  --bdash-text-strong: var(--dash-text, #0f172a);
+  --bdash-muted: var(--dash-muted, #6b6b72);
+  --bdash-danger: var(--dash-danger, #dc2626);
+  --bdash-danger-hover: #b91c1c;
+  --bdash-shadow: var(--dash-shadow, rgba(0, 0, 0, 0.12));
+  --bdash-focus: rgba(15, 23, 42, 0.15);
+
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 64px;
+  padding: 0 32px;
+  background: var(--bdash-bg);
+  border-bottom: 1px solid var(--bdash-border);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  color: var(--bdash-text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Dark-mode overrides — apply on either ancestor convention */
+.dash-shell.is-dark .bdash-header,
+.is-dark .bdash-header {
+  --bdash-bg: #111113;
+  --bdash-surface: #1a1a1c;
+  --bdash-surface-2: #1f1f22;
+  --bdash-hover: #26262a;
+  --bdash-border: #2a2a2e;
+  --bdash-text: #f5f5f5;
+  --bdash-text-strong: #ffffff;
+  --bdash-muted: #9a9aa0;
+  --bdash-danger: #f87171;
+  --bdash-danger-hover: #fca5a5;
+  --bdash-shadow: rgba(0, 0, 0, 0.55);
+  --bdash-focus: rgba(255, 255, 255, 0.16);
+}
+
+/* ── Title ──────────────────────────────────────────────── */
+.bdash-header-title {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0;
+  color: var(--bdash-text-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Actions cluster ──────────────────────────────────── */
+.bdash-header-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ── Icon buttons (theme toggle, logout) ──────────────── */
+.bdash-icon-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--bdash-border);
+  background: var(--bdash-surface-2);
+  color: var(--bdash-text);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, border-color 0.15s ease,
+              color 0.15s ease;
+}
+
+.bdash-icon-btn:hover {
+  background: var(--bdash-hover);
+  border-color: var(--bdash-text-strong);
+}
+
+.bdash-icon-btn:focus-visible {
+  outline: none;
+  border-color: var(--bdash-text-strong);
+  box-shadow: 0 0 0 3px var(--bdash-focus);
+}
+
+.bdash-icon-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ── Business logo button (right side of header) ──────── */
+.bdash-header-brand {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--bdash-border);
+  background: var(--bdash-surface-2);
+  color: var(--bdash-text-strong);
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  padding: 0;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.bdash-header-brand img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.bdash-header-brand:hover {
+  border-color: var(--bdash-text-strong);
+}
+
+.bdash-header-brand:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--bdash-focus);
+}
+
+/* ════════════════════════════════════════════════════════
+   LOGOUT BUTTON + CONFIRMATION POPOVER — bigger & clearer
+   ════════════════════════════════════════════════════════ */
+
+.bdash-logout {
+  position: relative;
+}
+
+.bdash-logout-btn {
+  color: var(--bdash-text);
+}
+
+.bdash-logout-btn:hover {
+  color: var(--bdash-danger);
+  border-color: var(--bdash-danger);
+  background: var(--bdash-hover);
+}
+
+/* Anchored confirmation dialog under the icon */
+.bdash-logout-pop {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  min-width: 320px;
+  padding: 1.5rem 1.5rem 1.35rem;
+  background: var(--bdash-surface);
+  border: 1px solid var(--bdash-border);
+  border-radius: 16px;
+  box-shadow: 0 18px 44px var(--bdash-shadow);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  animation: bdash-logout-in 0.16s ease-out both;
+}
+
+@keyframes bdash-logout-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.bdash-logout-msg {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--bdash-text-strong);
+  line-height: 1.45;
+}
+
+.bdash-logout-actions {
+  display: flex;
+  gap: 0.65rem;
+  justify-content: flex-end;
+}
+
+.bdash-logout-cancel,
+.bdash-logout-confirm {
+  padding: 0.75rem 1.35rem;
+  font-size: 1rem;
+  font-weight: 600;
+  font-family: inherit;
+  border-radius: 10px;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: background 0.15s ease, border-color 0.15s ease,
+              color 0.15s ease;
+}
+
+.bdash-logout-cancel {
+  background: var(--bdash-surface-2);
+  color: var(--bdash-text-strong);
+  border-color: var(--bdash-border);
+}
+
+.bdash-logout-cancel:hover {
+  background: var(--bdash-hover);
+}
+
+.bdash-logout-confirm {
+  background: var(--bdash-danger);
+  color: #ffffff;
+  min-width: 110px;
+}
+
+.bdash-logout-confirm:hover {
+  background: var(--bdash-danger-hover);
+}
+
+.bdash-logout-cancel:focus-visible,
+.bdash-logout-confirm:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--bdash-focus);
+}
+
+/* ════════════════════════════════════════════════════════
+   MOBILE (≤900px)
+   ════════════════════════════════════════════════════════ */
+
+@media (max-width: 900px) {
+  .bdash-header {
+    padding: 0 16px;
+    height: 60px;
+    gap: 12px;
+  }
+
+  .bdash-header-title {
+    font-size: 18px;
+    min-width: 0;
+  }
+
+  .bdash-icon-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  .bdash-header-brand {
+    width: 38px;
+    height: 38px;
+    font-size: 14px;
+  }
+
+  .bdash-logout-pop {
+    min-width: 280px;
+    right: -4px;
+    padding: 1.3rem 1.3rem 1.15rem;
+  }
+}
+
+/* ════════════════════════════════════════════════════════
+   VERY SMALL PHONES (≤380px)
+   ════════════════════════════════════════════════════════ */
+
+@media (max-width: 380px) {
+  .bdash-header {
+    padding: 0 12px;
+    gap: 10px;
+  }
+
+  .bdash-header-actions {
+    gap: 6px;
+  }
+
+  .bdash-icon-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .bdash-header-brand {
+    width: 36px;
+    height: 36px;
+  }
+
+  .bdash-logout-pop {
+    min-width: 240px;
+    right: -6px;
+    padding: 1.15rem 1.1rem 1rem;
+  }
+
+  .bdash-logout-msg {
+    font-size: 0.98rem;
+  }
+
+  .bdash-logout-cancel,
+  .bdash-logout-confirm {
+    padding: 0.65rem 0.95rem;
+    font-size: 0.92rem;
+  }
+}
+
+/* ════════════════════════════════════════════════════════
+   REDUCED MOTION
+   ════════════════════════════════════════════════════════ */
+
+@media (prefers-reduced-motion: reduce) {
+  .bdash-icon-btn,
+  .bdash-header-brand,
+  .bdash-logout-pop,
+  .bdash-logout-cancel,
+  .bdash-logout-confirm {
+    transition: none !important;
+    animation: none !important;
+  }
+}

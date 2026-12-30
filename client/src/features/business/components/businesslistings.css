@@ -5,6 +5,16 @@
    ════════════════════════════════════════════════════════ */
 
 .bizlist {
+  --bl-bg: var(--dash-bg, #ffffff);
+  --bl-surface: var(--dash-rail-bg, #f8fafc);
+  --bl-surface-2: var(--dash-search-bg, #f1f5f9);
+  --bl-border: var(--dash-border, #e2e8f0);
+  --bl-border-strong: var(--dash-border, #cbd5e1);
+  --bl-text: var(--dash-text, #0f172a);
+  --bl-text-strong: var(--dash-text, #0f172a);
+  --bl-muted: var(--dash-muted, #64748b);
+  --bl-subtle: var(--dash-muted, #94a3b8);
+
   display: flex;
   flex-direction: column;
   gap: 2rem;
@@ -13,8 +23,16 @@
   margin: 0 auto;
   padding: 0.5rem clamp(1.75rem, 4vw, 3.5rem) 4rem;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  color: #0f172a;
+  color: var(--bl-text);
+  background: var(--bl-bg);
   box-sizing: border-box;
+}
+
+/* Dark-mode refinements for values the dashboard vars don't cover */
+.dash-shell.is-dark .bizlist {
+  --bl-surface-2: #1f1f22;
+  --bl-border-strong: #3a3a3f;
+  --bl-subtle: #64748b;
 }
 
 /* ════════════════════════════════════════════════════════
@@ -29,8 +47,8 @@
   justify-content: flex-start;
   gap: 0;
 
-  background: #ffffff;
-  border-bottom: 3px solid #e2e8f0;
+  background: var(--bl-bg);
+  border-bottom: 3px solid var(--bl-border);
 
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
@@ -62,7 +80,7 @@
   font-family: inherit;
   font-size: clamp(1.35rem, 1.6vw, 1.6rem);
   font-weight: 500;
-  color: #64748b;
+  color: var(--bl-muted);
   background: transparent;
   border: none;
   border-bottom: 4px solid transparent;
@@ -72,19 +90,19 @@
 }
 
 .bizlist__tab:hover:not(.is-active) {
-  color: #0f172a;
+  color: var(--bl-text-strong);
 }
 
 .bizlist__tab.is-active {
-  color: #0f172a;
+  color: var(--bl-text-strong);
   font-weight: 700;
-  border-bottom-color: #0f172a;
+  border-bottom-color: var(--bl-text-strong);
 }
 
 .bizlist__tab:focus-visible {
   outline: none;
-  color: #0f172a;
-  border-bottom-color: #0f172a;
+  color: var(--bl-text-strong);
+  border-bottom-color: var(--bl-text-strong);
 }
 
 /* ════════════════════════════════════════════════════════
@@ -106,8 +124,8 @@
 
 @media (max-width: 640px) {
   .bizlist {
-    padding: 0 0 3rem;   /* ← no side padding on phones */
-    margin: 0;           /* ← no side margins either */
+    padding: 0 0 3rem;   /* no side padding on phones */
+    margin: 0;           /* no side margins either */
     gap: 1.5rem;
     max-width: 100%;
   }
@@ -116,8 +134,8 @@
     justify-content: flex-start;
     top: var(--bdash-header-h, 64px);
 
-    margin: 0;           /* ← remove the negative-margin hack */
-    padding-left: 0;     /* ← no side padding */
+    margin: 0;
+    padding-left: 0;
     padding-right: 0;
   }
 

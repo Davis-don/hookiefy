@@ -1,18 +1,11 @@
 // src/components/business/BusinessDashboardHeader.tsx
 import { useEffect, useRef, useState } from "react";
-import { NavLink, useLocation, useNavigate } from "react-router-dom";
-import {
-  FiSun,
-  FiMoon,
-  FiMenu,
-  FiList,
-  FiSettings,
-  FiUser,
-  FiPower,
-  FiArrowLeft,
-} from "react-icons/fi";
+import { useLocation, useNavigate } from "react-router-dom";
+import { FiSun, FiMoon, FiPower } from "react-icons/fi";
 
 import { useAuthStore } from "../../../store/authStore";
+
+import "./businessdashboardheader.css";
 
 type Theme = "light" | "dark";
 
@@ -41,24 +34,44 @@ export default function BusinessDashboardHeader({
   const navigate = useNavigate();
   const clearTokens = useAuthStore((s) => s.clearTokens);
 
-  const [menuOpen, setMenuOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement | null>(null);
+  const confirmBtnRef = useRef<HTMLButtonElement | null>(null);
 
-  // Close popover on outside click
+  // Focus the "Log out" button when the popover opens
   useEffect(() => {
-    if (!menuOpen) return;
+    if (confirmOpen) {
+      // defer to next tick so the popover has mounted
+      const t = window.setTimeout(() => confirmBtnRef.current?.focus(), 0);
+      return () => window.clearTimeout(t);
+    }
+  }, [confirmOpen]);
+
+  // Close on outside click
+  useEffect(() => {
+    if (!confirmOpen) return;
     const onClick = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setMenuOpen(false);
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
+        setConfirmOpen(false);
       }
     };
     document.addEventListener("mousedown", onClick);
     return () => document.removeEventListener("mousedown", onClick);
-  }, [menuOpen]);
+  }, [confirmOpen]);
 
-  // Close popover on route change
+  // Close on Escape
   useEffect(() => {
-    setMenuOpen(false);
+    if (!confirmOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setConfirmOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [confirmOpen]);
+
+  // Close on route change
+  useEffect(() => {
+    setConfirmOpen(false);
   }, [location.pathname]);
 
   // Resolve the current tab from the URL
@@ -68,8 +81,8 @@ export default function BusinessDashboardHeader({
     : "";
   const title = TITLES[sub] ?? "Listings";
 
-  const handleSignOut = () => {
-    setMenuOpen(false);
+  const doSignOut = () => {
+    setConfirmOpen(false);
     clearTokens();
     navigate("/signin", { replace: true });
   };
@@ -81,6 +94,7 @@ export default function BusinessDashboardHeader({
       <h1 className="bdash-header-title">{title}</h1>
 
       <div className="bdash-header-actions">
+        {/* Theme toggle */}
         <button
           type="button"
           className="bdash-icon-btn"
@@ -91,94 +105,52 @@ export default function BusinessDashboardHeader({
           {theme === "light" ? <FiMoon size={20} /> : <FiSun size={20} />}
         </button>
 
-        {/* Mobile-only 3-lines menu */}
-        <div className="bdash-menu" ref={menuRef}>
+        {/* Logout icon + confirmation popover */}
+        <div className="bdash-logout" ref={wrapRef}>
           <button
             type="button"
-            className="bdash-icon-btn bdash-menu-btn"
-            onClick={() => setMenuOpen((v) => !v)}
-            aria-label="Open menu"
-            aria-haspopup="menu"
-            aria-expanded={menuOpen}
-            title="Menu"
+            className="bdash-icon-btn bdash-logout-btn"
+            onClick={() => setConfirmOpen((v) => !v)}
+            aria-label="Log out"
+            aria-haspopup="dialog"
+            aria-expanded={confirmOpen}
+            title="Log out"
           >
-            <FiMenu size={20} />
+            <FiPower size={20} />
           </button>
 
-          {menuOpen && (
-            <div className="bdash-menu-popover" role="menu">
-              <NavLink
-                to={base}
-                end
-                className="bdash-menu-item"
-                onClick={() => setMenuOpen(false)}
-                role="menuitem"
-              >
-                <span className="bdash-menu-icon">
-                  <FiList size={18} />
-                </span>
-                Listings
-              </NavLink>
-
-              <NavLink
-                to={`${base}/settings`}
-                className="bdash-menu-item"
-                onClick={() => setMenuOpen(false)}
-                role="menuitem"
-              >
-                <span className="bdash-menu-icon">
-                  <FiSettings size={18} />
-                </span>
-                Settings
-              </NavLink>
-
-              <NavLink
-                to={`${base}/profile`}
-                className="bdash-menu-item"
-                onClick={() => setMenuOpen(false)}
-                role="menuitem"
-              >
-                <span className="bdash-menu-icon">
-                  <FiUser size={18} />
-                </span>
-                Profile
-              </NavLink>
-
-              <div className="bdash-menu-sep" />
-
-              <button
-                type="button"
-                className="bdash-menu-item"
-                onClick={() => {
-                  setMenuOpen(false);
-                  navigate("/account/individual/businesses");
-                }}
-                role="menuitem"
-              >
-                <span className="bdash-menu-icon">
-                  <FiArrowLeft size={18} />
-                </span>
-                All businesses
-              </button>
-
-              <div className="bdash-menu-sep" />
-
-              <button
-                type="button"
-                className="bdash-menu-item is-danger"
-                onClick={handleSignOut}
-                role="menuitem"
-              >
-                <span className="bdash-menu-icon">
-                  <FiPower size={18} />
-                </span>
-                Sign Out
-              </button>
+          {confirmOpen && (
+            <div
+              className="bdash-logout-pop"
+              role="dialog"
+              aria-modal="false"
+              aria-label="Confirm log out"
+            >
+              <p className="bdash-logout-msg">
+                Are you sure you want to log out?
+              </p>
+              <div className="bdash-logout-actions">
+                <button
+                  type="button"
+                  className="bdash-logout-cancel"
+                  onClick={() => setConfirmOpen(false)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  ref={confirmBtnRef}
+                  className="bdash-logout-confirm"
+                  onClick={doSignOut}
+                >
+                  Log out
+                </button>
+              </div>
             </div>
           )}
         </div>
 
-        {/* Business logo (not user avatar) — desktop only */}
+        {/* Business logo (far right) */}
         <button
           type="button"
           className="bdash-header-brand"
