@@ -2,16 +2,10 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useOutletContext } from "react-router-dom";
-import {
-  FiEdit2,
-  FiTrash2,
-  FiPlus,
-  FiX,
-  FiSave,
-  FiChevronLeft,
-  FiChevronRight,
-} from "react-icons/fi";
+import { FiPlus, FiX, FiSave } from "react-icons/fi";
 import { toast } from "sonner";
+
+import Businesslistingcard from "./Businesslistingcard";
 
 import type { Business } from "../../individual/api/businesses";
 import { ApiError } from "../../individual/api/businesses";
@@ -29,6 +23,7 @@ import type {
   ListingType,
 } from "../api/listings";
 
+import "./listingall.css";
 
 type Ctx = { business: Business | undefined };
 
@@ -64,19 +59,14 @@ function toEditState(l: Listing): EditState {
   };
 }
 
-// ── Skeleton card ────────────────────────────────────────
 function SkeletonCard() {
   return (
     <li className="listingall__card listingall__card--skeleton" aria-hidden="true">
-      <div className="listingall__media listingall__skeleton-media" />
-      <div className="listingall__body">
+      <div className="listingall__skeleton-media" />
+      <div className="listingall__skeleton-body">
         <div className="listingall__skeleton-line listingall__skeleton-line--title" />
         <div className="listingall__skeleton-line" />
         <div className="listingall__skeleton-line listingall__skeleton-line--short" />
-        <div className="listingall__skeleton-actions">
-          <div className="listingall__skeleton-btn" />
-          <div className="listingall__skeleton-btn" />
-        </div>
       </div>
     </li>
   );
@@ -94,32 +84,26 @@ export default function ListingAll() {
   const uploadMutation = useUploadListingImages();
   const deleteImageMutation = useDeleteListingImage();
 
-  // Delete modal
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [confirmTarget, setConfirmTarget] = useState<Listing | null>(null);
 
-  // Full-screen edit
   const [editingListing, setEditingListing] = useState<Listing | null>(null);
   const [draft, setDraft] = useState<EditState | null>(null);
   const [newImages, setNewImages] = useState<File[]>([]);
   const [removedImageIds, setRemovedImageIds] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
 
-  // Per-card carousel
   const [carouselIndex, setCarouselIndex] = useState<Record<string, number>>({});
-  // Per-card image loading (spinner while the next image loads)
   const [imageLoading, setImageLoading] = useState<Record<string, boolean>>({});
-  // Cache of preloaded image URLs so sliding is instant after the first visit
   const preloadedRef = useRef<Set<string>>(new Set());
 
-  const markLoading = (listingId: string, loading: boolean) => {
+  const markLoading = (id: string, loading: boolean) => {
     setImageLoading((prev) => {
-      if (!!prev[listingId] === loading) return prev;
-      return { ...prev, [listingId]: loading };
+      if (!!prev[id] === loading) return prev;
+      return { ...prev, [id]: loading };
     });
   };
 
-  // Preload a single URL and only flip the spinner off when ready.
   const goToImage = (listing: Listing, nextIdx: number) => {
     const images = listing.images;
     if (images.length === 0) return;
@@ -128,8 +112,7 @@ export default function ListingAll() {
     if (!url) return;
 
     setCarouselIndex((prev) => ({ ...prev, [listing.id]: clamped }));
-
-    if (preloadedRef.current.has(url)) return; // instant swap
+    if (preloadedRef.current.has(url)) return;
 
     markLoading(listing.id, true);
     const img = new Image();
@@ -141,14 +124,12 @@ export default function ListingAll() {
     img.src = url;
   };
 
-  // Keep editingListing in sync with fresh query data after save
   useEffect(() => {
     if (!editingListing) return;
     const fresh = listings.find((l) => l.id === editingListing.id);
     if (fresh) setEditingListing(fresh);
   }, [listings, editingListing]);
 
-  // Body scroll lock while edit or delete overlay is open
   useEffect(() => {
     const isOpen = !!editingListing || !!confirmTarget;
     if (!isOpen) return;
@@ -157,7 +138,6 @@ export default function ListingAll() {
     return () => { document.body.style.overflow = prev; };
   }, [editingListing, confirmTarget]);
 
-  // Escape closes whichever overlay is open
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
@@ -183,10 +163,7 @@ export default function ListingAll() {
     setRemovedImageIds([]);
   };
 
-  const updateDraft = <K extends keyof EditState>(
-    field: K,
-    value: EditState[K],
-  ) => {
+  const updateDraft = <K extends keyof EditState>(field: K, value: EditState[K]) => {
     setDraft((prev) => (prev ? { ...prev, [field]: value } : prev));
   };
 
@@ -245,9 +222,7 @@ export default function ListingAll() {
           files: newImages,
         });
         if (result.failed.length > 0) {
-          toast.error(
-            `${result.failed.length} image(s) failed to upload. Please retry.`,
-          );
+          toast.error(`${result.failed.length} image(s) failed to upload. Please retry.`);
         }
       }
 
@@ -276,10 +251,7 @@ export default function ListingAll() {
     } catch (err) {
       let message = "Could not save changes.";
       if (err instanceof ApiError) {
-        message =
-          Object.values(err.fieldErrors)[0]?.[0] ??
-          err.messages[0] ??
-          message;
+        message = Object.values(err.fieldErrors)[0]?.[0] ?? err.messages[0] ?? message;
       }
       toast.error(message);
     } finally {
@@ -300,10 +272,7 @@ export default function ListingAll() {
     } catch (err) {
       let message = "Could not delete the listing.";
       if (err instanceof ApiError) {
-        message =
-          Object.values(err.fieldErrors)[0]?.[0] ??
-          err.messages[0] ??
-          message;
+        message = Object.values(err.fieldErrors)[0]?.[0] ?? err.messages[0] ?? message;
       }
       toast.error(message);
     } finally {
@@ -311,10 +280,8 @@ export default function ListingAll() {
     }
   };
 
-  // Guard AFTER all hooks
   if (!business) return null;
 
-  // ── Loading (skeleton) ────────────────────────────────
   if (isLoading) {
     return (
       <ul className="listingall__grid" aria-busy="true">
@@ -352,7 +319,6 @@ export default function ListingAll() {
     );
   }
 
-  // ── Grid ──────────────────────────────────────────────
   return (
     <>
       <ul className="listingall__grid">
@@ -362,149 +328,29 @@ export default function ListingAll() {
             carouselIndex[listing.id] ?? 0,
             Math.max(0, images.length - 1),
           );
-          const cover = images[idx];
           const isDeleting = deletingId === listing.id;
           const editDisabled = isDeleting || !!editingListing;
-          const hasMultiple = images.length > 1;
-          const isImageLoading = !!imageLoading[listing.id];
 
           return (
-            <li key={listing.id} className="listingall__card">
-              <div className="listingall__media">
-                {cover ? (
-                  <img
-                    src={cover.image_url}
-                    alt={`${listing.title} — image ${idx + 1}`}
-                    className="listingall__img"
-                    draggable={false}
-                    onLoad={() => markLoading(listing.id, false)}
-                    onError={() => markLoading(listing.id, false)}
-                  />
-                ) : (
-                  <div
-                    className="listingall__media-placeholder"
-                    aria-hidden="true"
-                  >
-                    {listing.listing_type.charAt(0).toUpperCase()}
-                  </div>
-                )}
-
-                {isImageLoading && cover && (
-                  <div className="listingall__img-spinner" aria-hidden="true">
-                    <span className="listingall__img-spinner-ring" />
-                  </div>
-                )}
-
-                {hasMultiple && (
-                  <>
-                    <button
-                      type="button"
-                      className="listingall__carousel-btn listingall__carousel-btn--prev"
-                      aria-label="Previous image"
-                      onClick={() => goToImage(listing, idx - 1)}
-                    >
-                      <FiChevronLeft />
-                    </button>
-                    <button
-                      type="button"
-                      className="listingall__carousel-btn listingall__carousel-btn--next"
-                      aria-label="Next image"
-                      onClick={() => goToImage(listing, idx + 1)}
-                    >
-                      <FiChevronRight />
-                    </button>
-                    <div className="listingall__carousel-dots">
-                      {images.map((_, i) => (
-                        <button
-                          key={i}
-                          type="button"
-                          className={`listingall__carousel-dot${
-                            i === idx ? " is-active" : ""
-                          }`}
-                          aria-label={`Go to image ${i + 1}`}
-                          onClick={() => goToImage(listing, i)}
-                        />
-                      ))}
-                    </div>
-                    <span className="listingall__carousel-count">
-                      {idx + 1} / {images.length}
-                    </span>
-                  </>
-                )}
-              </div>
-
-              <div className="listingall__body">
-                <div className="listingall__row">
-                  <h3 className="listingall__title">{listing.title}</h3>
-                  <span
-                    className={`listingall__status listingall__status--${listing.status}`}
-                  >
-                    {listing.status}
-                  </span>
-                </div>
-
-                {listing.description && (
-                  <p className="listingall__desc">{listing.description}</p>
-                )}
-
-                <div className="listingall__meta">
-                  <span className="listingall__price">
-                    {listing.price_display}
-                  </span>
-                  <span className="listingall__type">
-                    {listing.listing_type}
-                  </span>
-                </div>
-
-                {listing.properties.length > 0 && (
-                  <div className="listingall__specs">
-                    <h4 className="listingall__specs-heading">
-                      Specifications
-                    </h4>
-                    <dl className="listingall__props">
-                      {listing.properties.map((p) => (
-                        <div key={p.id} className="listingall__prop">
-                          <dt className="listingall__prop-name">
-                            {p.name ?? "—"}
-                          </dt>
-                          <dd className="listingall__prop-value">
-                            {p.value ?? "—"}
-                          </dd>
-                        </div>
-                      ))}
-                    </dl>
-                  </div>
-                )}
-
-                <div className="listingall__actions">
-                  <button
-                    type="button"
-                    className="listingall__action listingall__action--edit"
-                    onClick={() => startEdit(listing)}
-                    aria-label={`Edit ${listing.title}`}
-                    disabled={editDisabled}
-                  >
-                    <FiEdit2 />
-                    <span>Edit</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="listingall__action listingall__action--delete"
-                    onClick={() => requestDelete(listing)}
-                    aria-label={`Delete ${listing.title}`}
-                    disabled={editDisabled}
-                  >
-                    <FiTrash2 />
-                    <span>{isDeleting ? "Deleting…" : "Delete"}</span>
-                  </button>
-                </div>
-              </div>
-            </li>
+            <Businesslistingcard
+              key={listing.id}
+              listing={listing}
+              imageIndex={idx}
+              isImageLoading={!!imageLoading[listing.id]}
+              isDeleting={isDeleting}
+              editDisabled={editDisabled}
+              onPrevImage={() => goToImage(listing, idx - 1)}
+              onNextImage={() => goToImage(listing, idx + 1)}
+              onGoToImage={(i) => goToImage(listing, i)}
+              onImageLoad={() => markLoading(listing.id, false)}
+              onImageError={() => markLoading(listing.id, false)}
+              onEdit={() => startEdit(listing)}
+              onDelete={() => requestDelete(listing)}
+            />
           );
         })}
       </ul>
 
-      {/* ── Full-screen EDIT overlay (portal) ─────────────── */}
       {editingListing &&
         draft &&
         createPortal(
@@ -516,10 +362,7 @@ export default function ListingAll() {
           >
             <div className="listingall__editor">
               <header className="listingall__editor-head">
-                <h2
-                  id="listingall-editor-title"
-                  className="listingall__editor-title"
-                >
+                <h2 id="listingall-editor-title" className="listingall__editor-title">
                   Edit listing
                 </h2>
                 <button
@@ -545,14 +388,11 @@ export default function ListingAll() {
                       maxLength={200}
                     />
                   </label>
-
                   <label className="listingall__edit-field">
                     <span>Status</span>
                     <select
                       value={draft.status}
-                      onChange={(e) =>
-                        updateDraft("status", e.target.value as ListingStatus)
-                      }
+                      onChange={(e) => updateDraft("status", e.target.value as ListingStatus)}
                       disabled={saving}
                     >
                       {LISTING_STATUSES.map((s) => (
@@ -560,29 +400,20 @@ export default function ListingAll() {
                       ))}
                     </select>
                   </label>
-
                   <label className="listingall__edit-field listingall__edit-field--full">
                     <span>Description</span>
                     <textarea
                       rows={3}
                       value={draft.description}
-                      onChange={(e) =>
-                        updateDraft("description", e.target.value)
-                      }
+                      onChange={(e) => updateDraft("description", e.target.value)}
                       disabled={saving}
                     />
                   </label>
-
                   <label className="listingall__edit-field">
                     <span>Type</span>
                     <select
                       value={draft.listing_type}
-                      onChange={(e) =>
-                        updateDraft(
-                          "listing_type",
-                          e.target.value as ListingType,
-                        )
-                      }
+                      onChange={(e) => updateDraft("listing_type", e.target.value as ListingType)}
                       disabled={saving}
                     >
                       {LISTING_TYPES.map((t) => (
@@ -590,20 +421,16 @@ export default function ListingAll() {
                       ))}
                     </select>
                   </label>
-
                   <label className="listingall__edit-field">
                     <span>Currency</span>
                     <input
                       type="text"
                       value={draft.currency}
                       maxLength={3}
-                      onChange={(e) =>
-                        updateDraft("currency", e.target.value.toUpperCase())
-                      }
+                      onChange={(e) => updateDraft("currency", e.target.value.toUpperCase())}
                       disabled={saving}
                     />
                   </label>
-
                   <label className="listingall__edit-field listingall__edit-field--full">
                     <span>Price (leave blank for “contact for price”)</span>
                     <input
@@ -631,9 +458,7 @@ export default function ListingAll() {
                     </button>
                   </div>
                   {draft.properties.length === 0 ? (
-                    <p className="listingall__edit-empty">
-                      No specifications yet.
-                    </p>
+                    <p className="listingall__edit-empty">No specifications yet.</p>
                   ) : (
                     <div className="listingall__edit-props">
                       {draft.properties.map((p, i) => (
@@ -642,18 +467,14 @@ export default function ListingAll() {
                             type="text"
                             placeholder="Name"
                             value={p.name ?? ""}
-                            onChange={(e) =>
-                              updateProperty(i, "name", e.target.value)
-                            }
+                            onChange={(e) => updateProperty(i, "name", e.target.value)}
                             disabled={saving}
                           />
                           <input
                             type="text"
                             placeholder="Value"
                             value={p.value ?? ""}
-                            onChange={(e) =>
-                              updateProperty(i, "value", e.target.value)
-                            }
+                            onChange={(e) => updateProperty(i, "value", e.target.value)}
                             disabled={saving}
                           />
                           <button
@@ -697,18 +518,13 @@ export default function ListingAll() {
                     {editingListing.images
                       .filter((img) => !removedImageIds.includes(img.id))
                       .map((img) => (
-                        <div
-                          key={img.id}
-                          className="listingall__edit-image"
-                        >
+                        <div key={img.id} className="listingall__edit-image">
                           <img src={img.image_url} alt="" />
                           <button
                             type="button"
                             className="listingall__edit-image-remove"
                             aria-label="Remove image"
-                            onClick={() =>
-                              setRemovedImageIds((prev) => [...prev, img.id])
-                            }
+                            onClick={() => setRemovedImageIds((prev) => [...prev, img.id])}
                             disabled={saving}
                           >
                             <FiX />
@@ -726,11 +542,7 @@ export default function ListingAll() {
                           type="button"
                           className="listingall__edit-image-remove"
                           aria-label="Remove image"
-                          onClick={() =>
-                            setNewImages((prev) =>
-                              prev.filter((_, j) => j !== i),
-                            )
-                          }
+                          onClick={() => setNewImages((prev) => prev.filter((_, j) => j !== i))}
                           disabled={saving}
                         >
                           <FiX />
@@ -738,8 +550,7 @@ export default function ListingAll() {
                       </div>
                     ))}
 
-                    {editingListing.images.length ===
-                      removedImageIds.length &&
+                    {editingListing.images.length === removedImageIds.length &&
                       newImages.length === 0 && (
                         <p className="listingall__edit-empty">No images.</p>
                       )}
@@ -771,7 +582,6 @@ export default function ListingAll() {
           document.body,
         )}
 
-      {/* ── Delete confirmation modal (portal) ────────────── */}
       {confirmTarget &&
         createPortal(
           <div
@@ -784,14 +594,8 @@ export default function ListingAll() {
               setConfirmTarget(null);
             }}
           >
-            <div
-              className="listingall__modal"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <h2
-                id="listingall-confirm-title"
-                className="listingall__modal-title"
-              >
+            <div className="listingall__modal" onClick={(e) => e.stopPropagation()}>
+              <h2 id="listingall-confirm-title" className="listingall__modal-title">
                 Delete this listing?
               </h2>
               <p className="listingall__modal-msg">
