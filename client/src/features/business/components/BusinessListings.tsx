@@ -15,51 +15,34 @@ function BusinessListings() {
   const { business } = useOutletContext<Ctx>();
   const [tab, setTab] = useState<Tab>("all");
 
-  if (!business) return null;
-
   return (
     <div className="overall-business-listing-container">
       <div className="business-listing-header">
-        <ul role="tablist" aria-label="Listings">
-          <li>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === "all"}
-              className={`business-listing-tab${
-                tab === "all" ? " is-active" : ""
-              }`}
-              onClick={() => setTab("all")}
-            >
-              My listings
-            </button>
+        <ul>
+          <li
+            className={tab === "all" ? "is-active" : ""}
+            onClick={() => setTab("all")}
+          >
+            My listings
           </li>
-
-          <li>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={tab === "new"}
-              className={`business-listing-tab${
-                tab === "new" ? " is-active" : ""
-              }`}
-              onClick={() => setTab("new")}
-            >
-              New Listing
-            </button>
+          <li
+            className={tab === "new" ? "is-active" : ""}
+            onClick={() => setTab("new")}
+          >
+            New Listing
           </li>
         </ul>
       </div>
 
-      <div className="business-listing-body" key={tab}>
-        {tab === "all" ? (
-          <ListingAll business={business} />
-        ) : (
-          <ListingNew
-            business={business}
-            onCreated={() => setTab("all")}
-          />
-        )}
+      <div className="renderd-busines-listing-components" key={tab}>
+        {tab === "all"
+          ? business && <ListingAll business={business} />
+          : business && (
+              <ListingNew
+                business={business}
+                onCreated={() => setTab("all")}
+              />
+            )}
       </div>
     </div>
   );
