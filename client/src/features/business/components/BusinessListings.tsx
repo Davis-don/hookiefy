@@ -1,13 +1,16 @@
-// import ListingAll from "./ListingAll"
-// import ListingNew from "./ListingNew"
+// src/features/business/components/BusinessListings.tsx
 import './businesslistings.css'
+
 function BusinessListings() {
   return (
-   <div className="overall-business-listing-container">
-    <div className="busienss-listing-header">
-      <h1>shshsjsjsj</h1>
+    <div className="overall-business-listing-container">
+      <div className="business-listing-header">
+        <ul>
+          <li>My listings</li>
+          <li>New Listing</li>
+        </ul>
+      </div>
     </div>
-   </div>
   )
 }
 
