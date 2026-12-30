@@ -6,7 +6,6 @@
 
 .bizlist {
   --bl-bg: var(--dash-bg, #ffffff);
-  --bl-surface: var(--dash-rail-bg, #f8fafc);
   --bl-border: var(--dash-border, #e2e8f0);
   --bl-text: var(--dash-text, #0f172a);
   --bl-text-strong: var(--dash-text, #0f172a);
@@ -25,16 +24,12 @@
   box-sizing: border-box;
 }
 
-/* ════════════════════════════════════════════════════════
-   DARK THEME — override the tab tokens explicitly
-   so both light and dark show the right contrast
-   ════════════════════════════════════════════════════════ */
-
+/* Dark theme — explicit overrides so contrast is guaranteed
+   regardless of which ancestor carries the .is-dark class */
 .dash-shell.is-dark .bizlist,
 .is-dark .bizlist,
 body.is-dark .bizlist {
   --bl-bg: #0b0b0c;
-  --bl-surface: #1a1a1c;
   --bl-border: #2a2a2e;
   --bl-text: #f5f5f5;
   --bl-text-strong: #ffffff;
@@ -78,7 +73,7 @@ body.is-dark .bizlist {
 }
 
 /* ════════════════════════════════════════════════════════
-   TAB — big bold text + thick visible underline
+   TAB — big, bold, thick underline
    ════════════════════════════════════════════════════════ */
 
 .bizlist__tab {
@@ -109,7 +104,6 @@ body.is-dark .bizlist {
   color: var(--bl-text-strong);
 }
 
-/* Active: bold white text (light: black) + thick underline */
 .bizlist__tab.is-active {
   color: var(--bl-text-strong);
   font-weight: 800;
