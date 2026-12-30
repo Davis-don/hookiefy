@@ -87,21 +87,37 @@ class ListingWriteSerializer(serializers.ModelSerializer):
     Create / update serializer.
 
     `business` is not writable — the view sets it.
-    `category` is not writable — inherited from `business.category`.
-    `subcategory_id` is optional; if provided it must belong to the
-    listing's category (i.e. the business's category).
+    `category` and `subcategory` are both required on create and must
+    be consistent with the business:
+
+      - category must match the business's category
+      - subcategory must belong to that category
 
     `properties` accepts an arbitrary-length list of {name, value}
     objects. On write it REPLACES all existing properties for the
     listing (full-replace semantics).
     """
 
-    subcategory_id = serializers.PrimaryKeyRelatedField(
+    category = serializers.PrimaryKeyRelatedField(
+        queryset=Category.objects.filter(is_active=True),
+        required=True,
+        error_messages={
+            "does_not_exist": "Category not found.",
+            "incorrect_type": "Category must be a valid UUID.",
+            "required": "Category is required.",
+            "null": "Category is required.",
+        },
+    )
+
+    subcategory = serializers.PrimaryKeyRelatedField(
         queryset=Subcategory.objects.filter(is_active=True),
-        source="subcategory",
-        write_only=True,
-        required=False,
-        allow_null=True,
+        required=True,
+        error_messages={
+            "does_not_exist": "Subcategory not found.",
+            "incorrect_type": "Subcategory must be a valid UUID.",
+            "required": "Subcategory is required.",
+            "null": "Subcategory is required.",
+        },
     )
 
     properties = ListingPropertySerializer(many=True, required=False)
@@ -111,7 +127,8 @@ class ListingWriteSerializer(serializers.ModelSerializer):
         fields = (
             "title",
             "description",
-            "subcategory_id",
+            "category",
+            "subcategory",
             "listing_type",
             "price",
             "currency",
@@ -151,22 +168,53 @@ class ListingWriteSerializer(serializers.ModelSerializer):
         return cleaned
 
     def validate(self, attrs):
-        # Subcategory must belong to the business's category.
-        # `business` is injected into the serializer by the view
-        # (either via `context["business"]` or directly on the
-        # instance during update).
+        """
+        Cross-field validation.
+
+        - Category must be present (already enforced by field-level
+          `required=True`, but we double-check for partial updates).
+        - Subcategory must belong to the category.
+        - Category must match the business's category.
+        """
         business = self.context.get("business")
         if business is None and self.instance is not None:
             business = self.instance.business
 
-        sub = attrs.get("subcategory")
-        if sub is not None and business is not None:
-            if sub.category_id != business.category_id:
-                raise serializers.ValidationError({
-                    "subcategory_id": (
-                        "Subcategory must belong to the business's category."
-                    )
-                })
+        # On PATCH, fall back to the instance's current values when
+        # the client didn't send a field.
+        category = attrs.get("category") or getattr(
+            self.instance, "category", None
+        )
+        subcategory = attrs.get("subcategory") or getattr(
+            self.instance, "subcategory", None
+        )
+
+        # Both must be present
+        if category is None:
+            raise serializers.ValidationError({
+                "category": "Category is required."
+            })
+        if subcategory is None:
+            raise serializers.ValidationError({
+                "subcategory": "Subcategory is required."
+            })
+
+        # Subcategory must belong to category
+        if subcategory.category_id != category.id:
+            raise serializers.ValidationError({
+                "subcategory": (
+                    "This subcategory does not belong to the "
+                    "selected category."
+                )
+            })
+
+        # Category must match the business's category
+        if business is not None and business.category_id != category.id:
+            raise serializers.ValidationError({
+                "category": (
+                    "Listing category must match the business category."
+                )
+            })
 
         return attrs
 
@@ -187,10 +235,11 @@ class ListingWriteSerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         properties_data = validated_data.pop("properties", [])
 
-        # `category` is inherited from the business, never sent by client.
+        # The view provides `business` via context. `category` and
+        # `subcategory` come straight from validated_data — both are
+        # required fields on this serializer.
         business = self.context["business"]
         validated_data["business"] = business
-        validated_data["category"] = business.category
 
         listing = Listing.objects.create(**validated_data)
 
@@ -203,9 +252,12 @@ class ListingWriteSerializer(serializers.ModelSerializer):
         has_properties = "properties" in validated_data
         properties_data = validated_data.pop("properties", None)
 
-        # Keep `category` locked to business.category — client can't move it.
-        validated_data["category"] = instance.business.category
-
+        # Category + subcategory come from validated_data (both required
+        # on the serializer, so they're always present unless the client
+        # only sent partial fields — in which case the field-level
+        # `required=True` still triggers on PATCH).
+        # To allow partial PATCH without re-sending category/subcategory,
+        # see the note below the file.
         listing = super().update(instance, validated_data)
 
         if has_properties:

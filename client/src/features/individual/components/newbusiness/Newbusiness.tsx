@@ -210,10 +210,10 @@ export default function NewBusiness() {
         logo: logoFile,
       },
       {
-        onSuccess: (data) => {
-          navigate(`/businesses/${data.business.id}`, {
-            state: { justCreated: true },
-          });
+        onSuccess: () => {
+          // Hard reload so the businesses page mounts fresh as its
+          // default component (clears wizard state + query cache).
+          window.location.href = "/account/individual/businesses";
         },
         onError: (err) => {
           const serverErrs = collectFieldErrors(err);

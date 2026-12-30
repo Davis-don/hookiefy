@@ -17,8 +17,8 @@ class Listing(models.Model):
     One business can have many listings.
 
     A listing carries a top-level `category` (same as its business's
-    category) and an optional `subcategory` that must belong to that
-    category — enforced in `clean()`.
+    category) and a `subcategory` that must belong to that category —
+    both are mandatory and enforced in `clean()`.
     """
 
     id = models.UUIDField(
@@ -36,13 +36,13 @@ class Listing(models.Model):
         help_text="The business that owns this listing.",
     )
 
-    # ── Classification ────────────────────────────────────────
+    # ── Classification — now REQUIRED ─────────────────────────
 
     category = models.ForeignKey(
         "categories.Category",
         on_delete=models.PROTECT,
-        null=True,
-        blank=True,
+        null=False,          # was True
+        blank=False,         # was True
         related_name="listings",
         help_text="Category this listing belongs to. "
                   "Must match the owning business's category.",
@@ -52,9 +52,9 @@ class Listing(models.Model):
         "categories.Subcategory",
         on_delete=models.PROTECT,
         related_name="listings",
-        null=True,
-        blank=True,
-        help_text="Optional subcategory under `category`.",
+        null=False,          # was True
+        blank=False,         # was True
+        help_text="Subcategory under `category`. Must belong to it.",
     )
 
     # ── Listing payload ───────────────────────────────────────
@@ -126,30 +126,37 @@ class Listing(models.Model):
     # ── Validation ────────────────────────────────────────────
 
     def clean(self):
-        # 1. Subcategory must belong to the listing's category.
+        errors = {}
+
+        # 1. Category is required.
+        if not self.category_id:
+            errors["category"] = "Category is required."
+
+        # 2. Subcategory is required.
+        if not self.subcategory_id:
+            errors["subcategory"] = "Subcategory is required."
+
+        # 3. Subcategory must belong to the listing's category.
         if self.subcategory_id and self.category_id:
             if self.subcategory.category_id != self.category_id:
-                raise ValidationError({
-                    "subcategory": (
-                        "This subcategory does not belong to the "
-                        "selected category."
-                    )
-                })
+                errors["subcategory"] = (
+                    "This subcategory does not belong to the "
+                    "selected category."
+                )
 
-        # 2. Listing's category must match its business's category.
+        # 4. Listing's category must match its business's category.
         if self.business_id and self.category_id:
             if self.business.category_id != self.category_id:
-                raise ValidationError({
-                    "category": (
-                        "Listing category must match the business category."
-                    )
-                })
+                errors["category"] = (
+                    "Listing category must match the business category."
+                )
+
+        if errors:
+            raise ValidationError(errors)
 
     def save(self, *args, **kwargs):
-        # Auto-inherit category from the business if not set.
-        if self.business_id and not self.category_id:
-            self.category_id = self.business.category_id
-
+        # No auto-inherit of category anymore — category + subcategory
+        # are now mandatory and must be supplied by the caller.
         self.full_clean()
         super().save(*args, **kwargs)
 
