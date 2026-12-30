@@ -1,17 +1,65 @@
-/* src/pages/newbusiness/CategorySelect.css */
+/* src/pages/newbusiness/categoryselect.css */
 
 .category-select {
+  /* Light theme tokens */
+  --cs-text: #0f172a;
+  --cs-text-strong: #0f172a;
+  --cs-text-soft: #475569;
+  --cs-muted: #64748b;
+  --cs-subtle: #94a3b8;
+  --cs-border: rgba(16, 32, 47, 0.14);
+  --cs-border-hover: #4f8bc0;
+  --cs-chip-bg: #ffffff;
+  --cs-chip-fg: #10202f;
+  --cs-chip-selected-bg: #0f172a;
+  --cs-chip-selected-fg: #ffffff;
+  --cs-chip-selected-hover-bg: #1e293b;
+  --cs-chip-hover-shadow: rgba(16, 32, 47, 0.08);
+  --cs-chip-selected-shadow: rgba(15, 23, 42, 0.25);
+  --cs-focus-ring: rgba(15, 23, 42, 0.15);
+
+  --cs-error: #dc2626;
+  --cs-warn-fg: #92400e;
+  --cs-warn-bg: #fef3c7;
+  --cs-warn-border: #fde68a;
+  --cs-link: #1d4ed8;
+
   display: flex;
   flex-direction: column;
   gap: 1.75rem;
   width: 100%;
 }
 
+/* Dark theme overrides */
+.dash-shell.is-dark .category-select {
+  --cs-text: #f5f5f5;
+  --cs-text-strong: #ffffff;
+  --cs-text-soft: #cbd5e1;
+  --cs-muted: #9a9aa0;
+  --cs-subtle: #64748b;
+  --cs-border: rgba(255, 255, 255, 0.14);
+  --cs-border-hover: #8b5cf6;
+  --cs-chip-bg: #1a1a1c;
+  --cs-chip-fg: #f5f5f5;
+  --cs-chip-selected-bg: #ffffff;
+  --cs-chip-selected-fg: #0b0b0c;
+  --cs-chip-selected-hover-bg: #e5e5e8;
+  --cs-chip-hover-shadow: rgba(0, 0, 0, 0.35);
+  --cs-chip-selected-shadow: rgba(255, 255, 255, 0.18);
+  --cs-focus-ring: rgba(255, 255, 255, 0.18);
+
+  --cs-error: #f87171;
+  --cs-warn-fg: #fbbf24;
+  --cs-warn-bg: rgba(251, 191, 36, 0.12);
+  --cs-warn-border: rgba(251, 191, 36, 0.35);
+  --cs-link: #60a5fa;
+}
+
 /* ── Intro line ────────────────────────────────────────── */
 .category-select__intro {
   margin: 0;
   font-size: 1.2rem;
-  color: #475569;
+  color: var(--cs-text-soft);
   line-height: 1.6;
   max-width: 58ch;
 }
@@ -27,34 +75,34 @@
 .category-select .nbiz-wizard-label {
   font-size: 1.35rem;
   font-weight: 600;
-  color: #0f172a;
+  color: var(--cs-text-strong);
   letter-spacing: -0.005em;
 }
 
 .category-select .nbiz-wizard-req {
-  color: #dc2626;
+  color: var(--cs-error);
   font-weight: 700;
 }
 
 /* ── Loading / error states ────────────────────────────── */
 .category-select__status {
   font-size: 1.1rem;
-  color: #64748b;
+  color: var(--cs-muted);
   padding: 1rem 0;
 }
 
 .category-select .nbiz-wizard-field-error {
   font-size: 1.1rem;
-  color: #dc2626;
+  color: var(--cs-error);
   font-weight: 500;
   margin-top: 0.4rem;
 }
 
 .category-select .nbiz-wizard-inline-error {
   font-size: 1.05rem;
-  color: #92400e;
-  background: #fef3c7;
-  border: 1px solid #fde68a;
+  color: var(--cs-warn-fg);
+  background: var(--cs-warn-bg);
+  border: 1px solid var(--cs-warn-border);
   border-radius: 12px;
   padding: 1rem 1.15rem;
 }
@@ -62,7 +110,7 @@
 .category-select .nbiz-wizard-link-btn {
   background: none;
   border: none;
-  color: #1d4ed8;
+  color: var(--cs-link);
   font-weight: 500;
   font-size: inherit;
   cursor: pointer;
@@ -99,9 +147,9 @@
   font-weight: 500;
   line-height: 1.25;
 
-  color: #10202f;
-  background-color: #ffffff;
-  border: 1.5px solid rgba(16, 32, 47, 0.14);
+  color: var(--cs-chip-fg);
+  background-color: var(--cs-chip-bg);
+  border: 1.5px solid var(--cs-border);
   border-radius: 999px;
 
   cursor: pointer;
@@ -116,15 +164,15 @@
 }
 
 .category-select__chip:hover:not(:disabled) {
-  border-color: #4f8bc0;
+  border-color: var(--cs-border-hover);
   transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(16, 32, 47, 0.08);
+  box-shadow: 0 6px 18px var(--cs-chip-hover-shadow);
 }
 
 .category-select__chip:focus-visible {
   outline: none;
-  border-color: #0f172a;
-  box-shadow: 0 0 0 4px rgba(15, 23, 42, 0.15);
+  border-color: var(--cs-text-strong);
+  box-shadow: 0 0 0 4px var(--cs-focus-ring);
 }
 
 .category-select__chip:disabled {
@@ -134,15 +182,15 @@
 
 /* Selected pill — dark, inverted, clearly picked */
 .category-select__chip.is-selected {
-  background-color: #0f172a;
-  color: #ffffff;
-  border-color: #0f172a;
-  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.25);
+  background-color: var(--cs-chip-selected-bg);
+  color: var(--cs-chip-selected-fg);
+  border-color: var(--cs-chip-selected-bg);
+  box-shadow: 0 6px 18px var(--cs-chip-selected-shadow);
 }
 
 .category-select__chip.is-selected:hover:not(:disabled) {
-  background-color: #1e293b;
-  border-color: #1e293b;
+  background-color: var(--cs-chip-selected-hover-bg);
+  border-color: var(--cs-chip-selected-hover-bg);
 }
 
 /* ════════════════════════════════════════════════════════════
