@@ -27,7 +27,7 @@
   gap: 1.5rem;
   width: 100%;
   max-width: 100%;
-  padding: 0 1rem;                /* keeps card outlines off the screen edge */
+  padding: 0 1rem;
   color: var(--ab-text);
 }
 
@@ -47,15 +47,16 @@
 
 .allbiz-title {
   margin: 0 0 0.3rem;
-  font-size: 1.75rem;
-  font-weight: 700;
+  font-size: 2.2rem;
+  font-weight: 800;
   color: var(--ab-text);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
 }
 
 .allbiz-subtitle {
   margin: 0;
-  font-size: 1rem;
+  font-size: 1.15rem;
   color: var(--ab-muted);
   line-height: 1.5;
 }
@@ -89,7 +90,7 @@
 .allbiz-card {
   display: flex;
   flex-direction: column;
-  gap: 1.1rem;
+  gap: 1.15rem;
   width: 100%;
   max-width: 100%;
   min-width: 0;
@@ -126,14 +127,14 @@
 .allbiz-card__head {
   display: flex;
   align-items: center;
-  gap: 0.9rem;
+  gap: 1rem;
   min-width: 0;
 }
 
 .allbiz-chip {
-  width: 46px;
-  height: 46px;
-  border-radius: 13px;
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
   background: var(--ab-accent-soft);
   color: var(--ab-accent);
   display: inline-flex;
@@ -141,8 +142,8 @@
   justify-content: center;
   overflow: hidden;
   flex-shrink: 0;
-  font-weight: 700;
-  font-size: 1rem;
+  font-weight: 800;
+  font-size: 1.25rem;
 }
 
 .allbiz-chip img {
@@ -154,26 +155,27 @@
 .allbiz-card__ident {
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
+  gap: 0.2rem;
   min-width: 0;
   flex: 1;
 }
 
 .allbiz-card__name {
-  font-size: 1.15rem;
-  font-weight: 700;
+  font-size: 1.6rem;
+  font-weight: 800;
   color: var(--ab-text);
-  line-height: 1.25;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .allbiz-card__slug {
-  font-size: 0.82rem;
+  font-size: 1rem;
   color: var(--ab-muted);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  line-height: 1.2;
+  line-height: 1.25;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -182,15 +184,15 @@
 /* ── Description — the hero text ─────────────────────── */
 .allbiz-card__desc {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 1.35rem;
   font-weight: 500;
   color: var(--ab-text-soft);
-  line-height: 1.6;
+  line-height: 1.55;
   display: -webkit-box;
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  min-height: 5em;
+  min-height: 4.65em;
   letter-spacing: -0.005em;
   overflow-wrap: anywhere;
 }
@@ -199,7 +201,7 @@
 .allbiz-stats {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
+  gap: 0.85rem;
   margin-top: 0.1rem;
   min-width: 0;
 }
@@ -207,8 +209,8 @@
 .allbiz-stat {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-  padding: 1rem 1.05rem;
+  gap: 0.3rem;
+  padding: 1.1rem 1.15rem;
   background: var(--ab-chip);
   border: 1px solid var(--ab-border);
   border-radius: 12px;
@@ -216,7 +218,7 @@
 }
 
 .allbiz-stat__value {
-  font-size: 1.9rem;
+  font-size: 2.4rem;
   font-weight: 800;
   color: var(--ab-text);
   line-height: 1.05;
@@ -228,7 +230,7 @@
 }
 
 .allbiz-stat__label {
-  font-size: 0.72rem;
+  font-size: 0.85rem;
   font-weight: 700;
   color: var(--ab-muted);
   text-transform: uppercase;
@@ -239,7 +241,7 @@
 /* ── Footer ──────────────────────────────────────────── */
 .allbiz-card__foot {
   margin-top: auto;
-  padding-top: 0.9rem;
+  padding-top: 1rem;
   border-top: 1px solid var(--ab-border);
   display: flex;
   align-items: center;
@@ -251,18 +253,18 @@
 .allbiz-pill {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.3rem 0.75rem;
+  gap: 0.45rem;
+  padding: 0.4rem 0.9rem;
   border-radius: 999px;
-  font-size: 0.78rem;
+  font-size: 0.95rem;
   font-weight: 700;
   text-transform: capitalize;
   white-space: nowrap;
 }
 
 .allbiz-pill__dot {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: currentColor;
   flex-shrink: 0;
@@ -279,7 +281,7 @@
 }
 
 .allbiz-card__foot-meta {
-  font-size: 0.85rem;
+  font-size: 1rem;
   font-weight: 500;
   color: var(--ab-muted);
   white-space: nowrap;
@@ -303,20 +305,20 @@
   animation: allbiz-shimmer 1.4s ease-in-out infinite;
 }
 
-.allbiz-skel-row { display: flex; align-items: center; gap: 0.9rem; }
-.allbiz-skel-col { display: flex; flex-direction: column; gap: 0.4rem; flex: 1; }
-.allbiz-skel--chip  { width: 46px; height: 46px; border-radius: 13px; flex-shrink: 0; }
-.allbiz-skel--title { height: 16px; width: 60%; }
-.allbiz-skel--slug  { height: 12px; width: 35%; }
-.allbiz-skel--desc  { height: 84px; width: 100%; }
+.allbiz-skel-row { display: flex; align-items: center; gap: 1rem; }
+.allbiz-skel-col { display: flex; flex-direction: column; gap: 0.45rem; flex: 1; }
+.allbiz-skel--chip  { width: 54px; height: 54px; border-radius: 14px; flex-shrink: 0; }
+.allbiz-skel--title { height: 20px; width: 60%; }
+.allbiz-skel--slug  { height: 14px; width: 35%; }
+.allbiz-skel--desc  { height: 96px; width: 100%; }
 
 .allbiz-skel-stats {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
+  gap: 0.85rem;
 }
-.allbiz-skel--stat { height: 82px; width: 100%; border-radius: 12px; }
-.allbiz-skel--foot { height: 28px; width: 100%; border-radius: 999px; }
+.allbiz-skel--stat { height: 96px; width: 100%; border-radius: 12px; }
+.allbiz-skel--foot { height: 32px; width: 100%; border-radius: 999px; }
 
 @keyframes allbiz-shimmer {
   0%   { background-position: 200% 0; }
@@ -349,14 +351,14 @@
 
 .allbiz-empty__title {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: 1.5rem;
   font-weight: 700;
   color: var(--ab-text);
 }
 
 .allbiz-empty__msg {
   margin: 0;
-  font-size: 1rem;
+  font-size: 1.15rem;
   color: var(--ab-muted);
   max-width: 40ch;
   line-height: 1.55;
@@ -375,12 +377,12 @@
   align-items: flex-start;
 }
 
-.allbiz-error__title { margin: 0; font-size: 1.05rem; font-weight: 700; }
-.allbiz-error__msg   { margin: 0; font-size: 0.95rem; line-height: 1.5; opacity: 0.9; }
+.allbiz-error__title { margin: 0; font-size: 1.2rem; font-weight: 700; }
+.allbiz-error__msg   { margin: 0; font-size: 1.05rem; line-height: 1.5; opacity: 0.9; }
 
 .allbiz-error__retry {
-  padding: 0.6rem 1.05rem;
-  font-size: 0.92rem;
+  padding: 0.65rem 1.1rem;
+  font-size: 1rem;
   font-weight: 600;
   color: var(--ab-danger);
   background: var(--ab-card-bg);
@@ -417,7 +419,19 @@
     border-radius: 14px;
   }
 
+  .allbiz-title {
+    font-size: 1.9rem;
+  }
+
+  .allbiz-card__name {
+    font-size: 1.4rem;
+  }
+
+  .allbiz-card__desc {
+    font-size: 1.2rem;
+  }
+
   .allbiz-stat__value {
-    font-size: 1.55rem;
+    font-size: 2rem;
   }
 }
