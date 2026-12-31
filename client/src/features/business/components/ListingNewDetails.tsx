@@ -4,10 +4,9 @@ import { FiPlus, FiX } from "react-icons/fi";
 import { toast } from "sonner";
 
 import type { Business } from "../../individual/api/businesses";
-import { ApiError } from "../../individual/api/businesses";
-import { useCreateListing, useListingChoices } from "../hooks/useListings";
+import { useListingChoices } from "../hooks/useListings";
 import type {
-  Listing,
+  CreateListingPayload,
   ListingPropertyInput,
   ListingType,
 } from "../api/listings";
@@ -16,33 +15,37 @@ import "./listingnewdetails.css";
 
 type Props = {
   business: Business;
-  onCreated: (listing: Listing) => void;
+  /** When coming back from the niche step, details are pre-filled. */
+  initial?: CreateListingPayload;
+  onNext: (payload: CreateListingPayload) => void;
 };
 
 const CURRENCIES = ["KES", "USD", "EUR", "GBP", "UGX", "TZS"];
 
-export default function ListingNewDetails({ business, onCreated }: Props) {
+export default function ListingNewDetails({ business, initial, onNext }: Props) {
   const { data: choices } = useListingChoices();
 
   const listingTypes = (choices?.listing_types ?? []).map(
     (c) => ({ value: c.value, label: c.label }),
   );
 
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [listingType, setListingType] = useState<ListingType>("product");
-  const [price, setPrice] = useState("");
-  const [currency, setCurrency] = useState("KES");
-
-  // Unlimited dynamic properties
-  const [properties, setProperties] = useState<ListingPropertyInput[]>([]);
-
+  const [title, setTitle] = useState(initial?.title ?? "");
+  const [description, setDescription] = useState(initial?.description ?? "");
+  const [listingType, setListingType] = useState<ListingType>(
+    initial?.listing_type ?? "product",
+  );
+  const [price, setPrice] = useState(
+    initial?.price != null ? String(initial.price) : "",
+  );
+  const [currency, setCurrency] = useState(initial?.currency ?? "KES");
+  const [properties, setProperties] = useState<ListingPropertyInput[]>(
+    initial?.properties ?? [],
+  );
   const [error, setError] = useState<string | null>(null);
 
-  const createMutation = useCreateListing();
-  const submitting = createMutation.isPending;
+  // Kept for future use; POST happens in the niche step.
+  void business;
 
-  // ── Property handlers ───────────────────────────────────
   const addProperty = () => {
     setProperties((prev) => [...prev, { name: "", value: "" }]);
   };
@@ -61,7 +64,7 @@ export default function ListingNewDetails({ business, onCreated }: Props) {
     );
   };
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     setError(null);
 
@@ -76,7 +79,6 @@ export default function ListingNewDetails({ business, onCreated }: Props) {
       return;
     }
 
-    // Drop completely empty rows; keep partially-filled ones.
     const cleanedProperties = properties
       .map((p) => ({
         name: (p.name ?? "").trim(),
@@ -84,36 +86,17 @@ export default function ListingNewDetails({ business, onCreated }: Props) {
       }))
       .filter((p) => p.name || p.value);
 
-    try {
-      const created = await createMutation.mutateAsync({
-        businessId: business.id,
-        payload: {
-          title: title.trim(),
-          description: description.trim() || undefined,
-          listing_type: listingType,
-          price: price ? Number(price) : null,
-          currency,
-          properties: cleanedProperties,
-        },
-      });
-
-      toast.success(`Listing "${created.title}" created.`, {
-        description: "Now add some photos to make it stand out.",
-      });
-
-      onCreated(created);
-    } catch (err) {
-      let message = "Could not create the listing.";
-      if (err instanceof ApiError) {
-        const firstFieldError =
-          Object.values(err.fieldErrors)[0]?.[0] ?? err.messages[0];
-        message = firstFieldError ?? message;
-      }
-      setError(message);
-      toast.error(message);
-    }
+    onNext({
+      title: title.trim(),
+      description: description.trim() || undefined,
+      listing_type: listingType,
+      price: price ? Number(price) : null,
+      currency,
+      properties: cleanedProperties,
+    });
   };
 
+  // ...rest of the JSX unchanged from your previous version...
   return (
     <form className="lndf" onSubmit={handleSubmit} noValidate>
       {error && (
@@ -134,7 +117,6 @@ export default function ListingNewDetails({ business, onCreated }: Props) {
           onChange={(e) => setTitle(e.target.value)}
           placeholder="e.g. Handmade leather wallet"
           maxLength={200}
-          disabled={submitting}
           autoFocus
         />
       </div>
@@ -150,11 +132,9 @@ export default function ListingNewDetails({ business, onCreated }: Props) {
           onChange={(e) => setDescription(e.target.value)}
           rows={5}
           placeholder="What are you offering?"
-          disabled={submitting}
         />
       </div>
 
-      {/* ── Properties (dynamic, unlimited) ─────────────── */}
       <div className="lndf__field">
         <label className="lndf__label">
           Properties <span className="lndf__opt">(optional)</span>
@@ -176,7 +156,6 @@ export default function ListingNewDetails({ business, onCreated }: Props) {
                   onChange={(e) =>
                     updateProperty(index, "name", e.target.value)
                   }
-                  disabled={submitting}
                 />
                 <input
                   className="lndf__input lndf__prop-value"
@@ -186,14 +165,12 @@ export default function ListingNewDetails({ business, onCreated }: Props) {
                   onChange={(e) =>
                     updateProperty(index, "value", e.target.value)
                   }
-                  disabled={submitting}
                 />
                 <button
                   type="button"
                   className="lndf__prop-remove"
                   aria-label={`Remove property ${index + 1}`}
                   onClick={() => removeProperty(index)}
-                  disabled={submitting}
                 >
                   <FiX size={18} />
                 </button>
@@ -206,7 +183,6 @@ export default function ListingNewDetails({ business, onCreated }: Props) {
           type="button"
           className="lndf__prop-add"
           onClick={addProperty}
-          disabled={submitting}
         >
           <FiPlus size={18} />
           <span>Add property</span>
@@ -223,7 +199,6 @@ export default function ListingNewDetails({ business, onCreated }: Props) {
             className="lndf__input"
             value={listingType}
             onChange={(e) => setListingType(e.target.value as ListingType)}
-            disabled={submitting}
           >
             {listingTypes.map((t) => (
               <option key={t.value} value={t.value}>
@@ -242,7 +217,6 @@ export default function ListingNewDetails({ business, onCreated }: Props) {
             className="lndf__input"
             value={currency}
             onChange={(e) => setCurrency(e.target.value)}
-            disabled={submitting}
           >
             {CURRENCIES.map((c) => (
               <option key={c} value={c}>
@@ -267,13 +241,12 @@ export default function ListingNewDetails({ business, onCreated }: Props) {
           value={price}
           onChange={(e) => setPrice(e.target.value)}
           placeholder="Leave blank for 'contact for price'"
-          disabled={submitting}
         />
       </div>
 
       <div className="lndf__actions">
-        <button type="submit" className="lndf__btn" disabled={submitting}>
-          {submitting ? "Creating…" : "Continue to images"}
+        <button type="submit" className="lndf__btn">
+          Continue to niche
         </button>
       </div>
     </form>

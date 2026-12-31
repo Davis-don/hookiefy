@@ -3,15 +3,22 @@ import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { FiPlus, FiX } from "react-icons/fi";
 import { toast } from "sonner";
 
+import type { Business } from "../../individual/api/businesses";
 import { ApiError } from "../../individual/api/businesses";
-import { useUploadListingImages } from "../hooks/useListings";
-import type { Listing, ListingImage } from "../api/listings";
+import {
+  useCreateListing,
+  useUploadListingImages,
+} from "../hooks/useListings";
+import type { CreateListingPayload } from "../api/listings";
 
 import "./listingnewimages.css";
 
 type Props = {
-  listing: Listing;
-  onDone: () => void;
+  business: Business;
+  draft: CreateListingPayload;
+  category: string;
+  subcategory: string;
+  onCreated: () => void;
   onSkip: () => void;
 };
 
@@ -21,25 +28,26 @@ type PendingFile = {
   previewUrl: string;
 };
 
-const MAX_BYTES = 8 * 1024 * 1024;
 const MAX_IMAGES = 10;
 const ALLOWED_MIME = ["image/jpeg", "image/jpg", "image/png", "image/webp"];
 
-export default function ListingNewImages({ listing, onDone, onSkip }: Props) {
+export default function ListingNewImages({
+  business,
+  draft,
+  category,
+  subcategory,
+  onCreated,
+  onSkip,
+}: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Images already saved (uploaded + persisted) on the server
-  const [images, setImages] = useState<ListingImage[]>(listing.images ?? []);
-
-  // Files chosen by the user that have NOT been uploaded yet
   const [pending, setPending] = useState<PendingFile[]>([]);
-
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
 
+  const createMutation = useCreateListing();
   const uploadMutation = useUploadListingImages();
 
-  // Revoke object URLs on unmount to avoid memory leaks
   useEffect(() => {
     return () => {
       pending.forEach((p) => URL.revokeObjectURL(p.previewUrl));
@@ -47,9 +55,7 @@ export default function ListingNewImages({ listing, onDone, onSkip }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const openFilePicker = () => {
-    fileInputRef.current?.click();
-  };
+  const openFilePicker = () => fileInputRef.current?.click();
 
   const onFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     setLocalError(null);
@@ -57,7 +63,7 @@ export default function ListingNewImages({ listing, onDone, onSkip }: Props) {
     if (fileInputRef.current) fileInputRef.current.value = "";
     if (files.length === 0) return;
 
-    const remaining = MAX_IMAGES - images.length - pending.length;
+    const remaining = MAX_IMAGES - pending.length;
     if (remaining <= 0) {
       setLocalError(`You've reached the limit of ${MAX_IMAGES} images.`);
       return;
@@ -70,13 +76,8 @@ export default function ListingNewImages({ listing, onDone, onSkip }: Props) {
         setLocalError(`"${f.name}" must be PNG, JPEG, or WEBP.`);
         return;
       }
-      if (f.size > MAX_BYTES) {
-        setLocalError(`"${f.name}" is too large. Max 8 MB.`);
-        return;
-      }
     }
 
-    // Just add to local pending state — NO upload yet.
     const next: PendingFile[] = batch.map((file) => ({
       id: `${file.name}-${file.size}-${Date.now()}-${Math.random()}`,
       file,
@@ -93,57 +94,59 @@ export default function ListingNewImages({ listing, onDone, onSkip }: Props) {
     });
   };
 
-  const handleDone = async () => {
+  const cleanupPreviews = () => {
+    pending.forEach((p) => URL.revokeObjectURL(p.previewUrl));
+    setPending([]);
+  };
+
+  const persistAll = async () => {
     if (isSubmitting) return;
     setLocalError(null);
-
-    // Nothing new to upload → just finish
-    if (pending.length === 0) {
-      onDone();
-      return;
-    }
-
     setIsSubmitting(true);
+
     try {
-      const result = await uploadMutation.mutateAsync({
-        listingId: listing.id,
-        files: pending.map((p) => p.file),
+      // 1. Create the listing.
+      const created = await createMutation.mutateAsync({
+        businessId: business.id,
+        payload: { ...draft, category, subcategory },
       });
 
-      if (result.uploaded.length > 0) {
-        setImages((prev) => [...prev, ...result.uploaded]);
+      // 2. Upload images (if any).
+      if (pending.length > 0) {
+        const result = await uploadMutation.mutateAsync({
+          listingId: created.id,
+          files: pending.map((p) => p.file),
+        });
+
+        if (result.failed.length > 0) {
+          // Listing WAS created — warn, but don't block the flow.
+          toast.error(
+            `${result.failed.length} image(s) failed to upload, but the listing was created.`,
+          );
+        } else {
+          const uploadedCount = result.uploaded.length;
+          if (uploadedCount > 0) {
+            toast.success(
+              uploadedCount === 1
+                ? "Listing created with 1 image."
+                : `Listing created with ${uploadedCount} images.`,
+            );
+          } else {
+            toast.success(`Listing "${created.title}" created.`);
+          }
+        }
+      } else {
+        toast.success(`Listing "${created.title}" created.`);
       }
 
-      if (result.failed.length > 0) {
-        // Keep failed files around so the user can retry
-        const failedNames = new Set(result.failed.map((f) => f.name));
-        setPending((prev) => prev.filter((p) => failedNames.has(p.file.name)));
-
-        const msg = `${result.failed.length} image(s) failed to upload.`;
-        toast.error(msg);
-        setLocalError(msg);
-        return; // stay on the page so they can retry
-      }
-
-      // ✅ Success toast (this was missing before)
-      const uploadedCount = result.uploaded.length;
-      if (uploadedCount > 0) {
-        toast.success(
-          uploadedCount === 1
-            ? "Image uploaded."
-            : `${uploadedCount} images uploaded.`,
-        );
-      }
-
-      // All good — clear pending and finish
-      pending.forEach((p) => URL.revokeObjectURL(p.previewUrl));
-      setPending([]);
-      onDone();
+      // 3. Always finish: cleanup + notify parent (parent flips to "My listings").
+      cleanupPreviews();
+      onCreated();
     } catch (err) {
       const message =
         err instanceof ApiError
           ? Object.values(err.fieldErrors)[0]?.[0] ?? err.messages[0]
-          : "Could not upload images. Please try again.";
+          : "Could not create the listing. Please try again.";
       toast.error(message);
       setLocalError(message);
     } finally {
@@ -151,7 +154,7 @@ export default function ListingNewImages({ listing, onDone, onSkip }: Props) {
     }
   };
 
-  const totalCount = images.length + pending.length;
+  const totalCount = pending.length;
   const canAddMore = totalCount < MAX_IMAGES;
 
   return (
@@ -159,8 +162,7 @@ export default function ListingNewImages({ listing, onDone, onSkip }: Props) {
       <header className="lni__header">
         <h2 className="lni__title">Add images</h2>
         <p className="lni__subtitle">
-          Add photos for <strong>{listing.title}</strong>. You can add up to{" "}
-          {MAX_IMAGES} images.
+          Add photos for your listing. You can add up to {MAX_IMAGES} images.
         </p>
       </header>
 
@@ -180,15 +182,6 @@ export default function ListingNewImages({ listing, onDone, onSkip }: Props) {
       />
 
       <div className="lni__grid">
-        {/* Already-saved images (from server) */}
-        {images.map((img) => (
-          <div key={img.id} className="lni__tile lni__tile--done">
-            <img src={img.image_url} alt="" />
-            <span className="lni__tile-badge" aria-hidden="true">✓</span>
-          </div>
-        ))}
-
-        {/* Newly-picked files — shown from local preview, NOT uploaded yet */}
         {pending.map((p) => (
           <div key={p.id} className="lni__tile lni__tile--pending">
             <img src={p.previewUrl} alt="" />
@@ -204,7 +197,6 @@ export default function ListingNewImages({ listing, onDone, onSkip }: Props) {
           </div>
         ))}
 
-        {/* + tile — visible until limit reached */}
         {canAddMore && (
           <button
             type="button"
@@ -222,7 +214,7 @@ export default function ListingNewImages({ listing, onDone, onSkip }: Props) {
       </div>
 
       <p className="lni__hint">
-        PNG, JPEG, or WEBP · max 8 MB per image · {totalCount} of {MAX_IMAGES} added
+        PNG, JPEG, or WEBP · {totalCount} of {MAX_IMAGES} added
       </p>
 
       <div className="lni__actions">
@@ -237,10 +229,10 @@ export default function ListingNewImages({ listing, onDone, onSkip }: Props) {
         <button
           type="button"
           className="lni__btn lni__btn--primary"
-          onClick={handleDone}
+          onClick={persistAll}
           disabled={isSubmitting}
         >
-          {isSubmitting ? "Saving…" : "Done"}
+          {isSubmitting ? "Creating…" : "Create listing"}
         </button>
       </div>
     </div>

@@ -51,6 +51,11 @@ export type Listing = {
   status: ListingStatus;
   images: ListingImage[];
   properties: ListingProperty[];
+
+  // ── Niche ──
+  category: string | null;       // category UUID
+  subcategory: string | null;    // subcategory UUID
+
   created_at: string;
   updated_at: string;
 };
@@ -73,6 +78,10 @@ export type CreateListingPayload = {
   currency?: string;
   status?: ListingStatus;
   properties?: ListingPropertyInput[];
+
+  // ── Niche ──
+  category?: string;
+  subcategory?: string | null;
 };
 
 export type UpdateListingPayload = Partial<CreateListingPayload>;

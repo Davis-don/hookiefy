@@ -30,7 +30,9 @@ function BusinessListings() {
 
       <div className="renderd-busines-listing-components">
         {mountListingAll && <ListingAll />}
-        {!mountListingAll && <ListingNew />}
+        {!mountListingAll && (
+          <ListingNew onListingCreated={() => setMountListingAll(true)} />
+        )}
       </div>
     </div>
   );

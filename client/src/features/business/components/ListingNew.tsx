@@ -3,25 +3,32 @@ import { useState } from "react";
 import { useOutletContext } from "react-router-dom";
 
 import type { Business } from "../../individual/api/businesses";
-import type { Listing } from "../api/listings";
+import type { CreateListingPayload } from "../api/listings";
 import ListingNewDetails from "./ListingNewDetails";
+import ListingNewNiche from "./ListingNewNiche";
 import ListingNewImages from "./ListingNewImages";
 
 import "./listingnew.css";
 
 type Ctx = {
   business: Business | undefined;
-  /** Optional — BusinessListings can pass this via context if it
-   *  wants to be notified when a new listing is created. */
+};
+
+type Props = {
   onListingCreated?: () => void;
 };
 
-type Step = "details" | "images";
+type Step = "details" | "niche" | "images";
 
-export default function ListingNew() {
-  const { business, onListingCreated } = useOutletContext<Ctx>();
+export default function ListingNew({ onListingCreated }: Props) {
+  const { business } = useOutletContext<Ctx>();
+
   const [step, setStep] = useState<Step>("details");
-  const [createdListing, setCreatedListing] = useState<Listing | null>(null);
+  const [draft, setDraft] = useState<CreateListingPayload | null>(null);
+  const [niche, setNiche] = useState<{
+    category: string;
+    subcategory: string;
+  } | null>(null);
 
   if (!business) return null;
 
@@ -30,17 +37,32 @@ export default function ListingNew() {
       {step === "details" && (
         <ListingNewDetails
           business={business}
-          onCreated={(listing) => {
-            setCreatedListing(listing);
-            setStep("images");
+          initial={draft ?? undefined}
+          onNext={(payload) => {
+            setDraft(payload);
+            setStep("niche");
           }}
         />
       )}
 
-      {step === "images" && createdListing && (
+      {step === "niche" && draft && (
+        <ListingNewNiche
+          business={business}
+          onNext={(category, subcategory) => {
+            setNiche({ category, subcategory });
+            setStep("images");
+          }}
+          onBack={() => setStep("details")}
+        />
+      )}
+
+      {step === "images" && draft && niche && (
         <ListingNewImages
-          listing={createdListing}
-          onDone={() => onListingCreated?.()}
+          business={business}
+          draft={draft}
+          category={niche.category}
+          subcategory={niche.subcategory}
+          onCreated={() => onListingCreated?.()}
           onSkip={() => onListingCreated?.()}
         />
       )}
