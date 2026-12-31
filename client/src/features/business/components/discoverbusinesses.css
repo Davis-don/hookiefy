@@ -1,0 +1,352 @@
+/* src/features/business/components/discoverbusinesses.css */
+
+.discover-businesses {
+  --db-bg: var(--bc-bg, var(--bdash-bg, #ffffff));
+  --db-border: var(--bc-border, var(--bdash-border, #e2e8f0));
+  --db-text: var(--bc-text, var(--bdash-text, #0f172a));
+  --db-text-strong: var(--bc-text-strong, var(--bdash-text, #0f172a));
+  --db-muted: var(--bc-muted, var(--bdash-muted, #64748b));
+  --db-row-hover: rgba(15, 23, 42, 0.04);
+  --db-btn-bg: #111827;
+  --db-btn-text: #ffffff;
+
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.25rem, 2.5vw, 1.75rem);
+  width: 100%;
+}
+
+/* ── dark theme ─────────────────────────────────────────── */
+.dash-shell.is-dark .discover-businesses,
+.bdash-shell.is-dark .discover-businesses,
+.is-dark .discover-businesses,
+body.is-dark .discover-businesses {
+  --db-bg: #0b0b0c;
+  --db-border: #2a2a2e;
+  --db-text: #f5f5f5;
+  --db-text-strong: #ffffff;
+  --db-muted: #9a9aa0;
+  --db-row-hover: rgba(255, 255, 255, 0.05);
+  --db-btn-bg: #ffffff;
+  --db-btn-text: #0b0b0c;
+}
+
+/* ── header ─────────────────────────────────────────────── */
+.discover-businesses__header {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.3rem, 0.7vw, 0.5rem);
+}
+
+.discover-businesses__title {
+  margin: 0;
+  font-size: clamp(2.1rem, 4vw, 3.4rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  color: var(--db-text-strong);
+}
+
+.discover-businesses__subtitle {
+  margin: 0;
+  font-size: clamp(1.15rem, 2.1vw, 1.7rem);
+  line-height: 1.35;
+  color: var(--db-muted);
+}
+
+/* ── states ─────────────────────────────────────────────── */
+.discover-businesses__state {
+  padding: clamp(1.75rem, 4vw, 2.75rem);
+  text-align: center;
+  font-size: clamp(1.2rem, 2.2vw, 1.85rem);
+  color: var(--db-muted);
+  border: 1px dashed var(--db-border);
+  border-radius: 0.75rem;
+}
+
+.discover-businesses__state--error {
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
+.is-dark .discover-businesses__state--error {
+  color: #fca5a5;
+  border-color: #7f1d1d;
+}
+
+.discover-businesses__retry {
+  margin-top: 0.85rem;
+  padding: 0.7rem 1.6rem;
+  font-size: clamp(1.05rem, 1.7vw, 1.5rem);
+  border: 1px solid currentColor;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* ── list ───────────────────────────────────────────────── */
+.discover-businesses__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── row ────────────────────────────────────────────────── */
+.discover-businesses__card {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.95rem, 2vw, 1.5rem);
+  padding: clamp(1rem, 1.8vw, 1.3rem) 0.25rem;
+  border-bottom: 1px solid var(--db-border);
+  background: transparent;
+  transition: background-color 0.15s ease;
+  min-height: 84px;
+}
+
+.discover-businesses__card:last-child {
+  border-bottom: none;
+}
+
+.discover-businesses__card:hover {
+  background: var(--db-row-hover);
+}
+
+/* ── avatar ─────────────────────────────────────────────── */
+.discover-businesses__avatar {
+  flex-shrink: 0;
+  width: clamp(60px, 8.5vw, 84px);
+  height: clamp(60px, 8.5vw, 84px);
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--db-border);
+  color: var(--db-muted);
+  font-weight: 700;
+  font-size: clamp(1.55rem, 2.6vw, 2.15rem);
+}
+
+.discover-businesses__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ── body ───────────────────────────────────────────────── */
+.discover-businesses__body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.discover-businesses__name {
+  margin: 0;
+  font-size: clamp(1.5rem, 2.5vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--db-text-strong);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* `.handle` carries the description — large, single line on
+   desktop with ellipsis, 2 lines on phones. */
+.discover-businesses__handle {
+  margin: 0;
+  font-size: clamp(1.1rem, 1.75vw, 1.7rem);
+  line-height: 1.3;
+  color: var(--db-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* legacy `.desc` — unused but kept so older markup doesn't break */
+.discover-businesses__desc {
+  margin: 0.2rem 0 0;
+  font-size: clamp(1rem, 1.5vw, 1.45rem);
+  line-height: 1.4;
+  color: var(--db-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ── connect button ─────────────────────────────────────── */
+.discover-businesses__connect {
+  flex-shrink: 0;
+  min-height: 54px;
+  padding: 0.95rem 2rem;
+  font-size: clamp(1.15rem, 1.8vw, 1.7rem);
+  font-weight: 700;
+  line-height: 1;
+  border: none;
+  border-radius: 0.75rem;
+  background: var(--db-btn-bg);
+  color: var(--db-btn-text);
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.1s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.discover-businesses__connect:hover:not(:disabled) {
+  opacity: 0.85;
+}
+
+.discover-businesses__connect:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.discover-businesses__connect:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ════════════════════════════════════════════════════════
+   TABLET (≤900px)
+   ════════════════════════════════════════════════════════ */
+@media (max-width: 900px) {
+  .discover-businesses__card {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+}
+
+/* ════════════════════════════════════════════════════════
+   PHONE (≤640px) — LinkedIn-style inline Connect
+   avatar | name + description (2 lines) | [Connect]
+   ════════════════════════════════════════════════════════ */
+@media (max-width: 640px) {
+  .discover-businesses {
+    gap: 1.25rem;
+  }
+
+  .discover-businesses__title {
+    font-size: 2.1rem;
+  }
+
+  .discover-businesses__subtitle {
+    font-size: 1.25rem;
+  }
+
+  .discover-businesses__card {
+    display: flex;
+    align-items: center;
+    gap: 0.95rem;
+    padding: 0.95rem 0.15rem;
+    min-height: 0;
+  }
+
+  .discover-businesses__avatar {
+    width: 58px;
+    height: 58px;
+    font-size: 1.5rem;
+  }
+
+  .discover-businesses__body {
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: 0.15rem;
+  }
+
+  .discover-businesses__name {
+    font-size: 1.4rem;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Description — allow 2 lines on phones */
+  .discover-businesses__handle {
+    font-size: 1.1rem;
+    line-height: 1.3;
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .discover-businesses__desc {
+    display: none;
+  }
+
+  /* LinkedIn "Connect" pill — outlined, compact, one line */
+  .discover-businesses__connect {
+    flex-shrink: 0;
+    min-height: 0;
+    padding: 0.65rem 1.25rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+    line-height: 1;
+    border-radius: 999px;
+    border: 1.5px solid var(--db-btn-bg);
+    background: transparent;
+    color: var(--db-btn-bg);
+    white-space: nowrap;
+  }
+
+  .discover-businesses__connect:hover:not(:disabled) {
+    opacity: 1;
+    background: var(--db-btn-bg);
+    color: var(--db-btn-text);
+  }
+
+  .discover-businesses__connect:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .discover-businesses__state {
+    padding: 1.5rem;
+    font-size: 1.2rem;
+  }
+}
+
+/* ════════════════════════════════════════════════════════
+   SMALL PHONE (≤380px)
+   ════════════════════════════════════════════════════════ */
+@media (max-width: 380px) {
+  .discover-businesses__title {
+    font-size: 1.85rem;
+  }
+
+  .discover-businesses__avatar {
+    width: 50px;
+    height: 50px;
+    font-size: 1.3rem;
+  }
+
+  .discover-businesses__name {
+    font-size: 1.25rem;
+  }
+
+  .discover-businesses__handle {
+    font-size: 1rem;
+  }
+
+  .discover-businesses__connect {
+    padding: 0.55rem 0.95rem;
+    font-size: 0.98rem;
+  }
+}
+
+/* ════════════════════════════════════════════════════════
+   REDUCED MOTION
+   ════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  .discover-businesses__card,
+  .discover-businesses__connect {
+    transition: none !important;
+  }
+}
