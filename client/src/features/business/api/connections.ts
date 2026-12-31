@@ -7,7 +7,7 @@ import { ApiError } from "../../../features/individual/api/businesses";
 // TYPES
 // ════════════════════════════════════════════════════════
 
-export type SuggestionMatch = {
+export type BusinessSummary = {
   id: string;
   name: string;
   description: string;
@@ -31,7 +31,9 @@ export type SuggestionMatch = {
   follows_count: number;
 
   created_at: string | null;
+};
 
+export type SuggestionMatch = BusinessSummary & {
   match_score: number;
   match_reasons: string[];
 };
@@ -67,6 +69,23 @@ export type ConnectionMessage = {
   sender_name: string;
   message: string;
   created_at: string;
+};
+
+export type PendingConnection = {
+  id: string;
+  status: ConnectionStatus;
+  created_at: string;
+  updated_at: string;
+  requester: BusinessSummary;
+  receiver: {
+    id: string;
+    name: string;
+  };
+};
+
+export type PendingConnectionsResponse = {
+  count: number;
+  results: PendingConnection[];
 };
 
 // ════════════════════════════════════════════════════════
@@ -127,6 +146,17 @@ export async function fetchSuggestions(
     { method: "GET", headers: authHeaders(), cache: "no-store" },
   );
   return handleJson<SuggestionsResponse>(res);
+}
+
+/** GET /businessConnections/businesses/<businessId>/connections/pending/ */
+export async function fetchPendingConnections(
+  businessId: string,
+): Promise<PendingConnectionsResponse> {
+  const res = await fetch(
+    `${API_BASE}/businessConnections/businesses/${businessId}/connections/pending/`,
+    { method: "GET", headers: authHeaders(), cache: "no-store" },
+  );
+  return handleJson<PendingConnectionsResponse>(res);
 }
 
 /** POST /businessConnections/businesses/<businessId>/connections/create/ */

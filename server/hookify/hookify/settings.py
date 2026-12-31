@@ -104,6 +104,7 @@ INSTALLED_APPS = [
     "engagements",
     "search",
     "UserInterest",
+    "notifications",
 
     "rest_framework_simplejwt",
     "rest_framework_simplejwt.token_blacklist",

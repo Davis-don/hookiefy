@@ -48,16 +48,16 @@ body.is-dark .discover-businesses {
 
 .discover-businesses__title {
   margin: 0;
-  font-size: clamp(2.1rem, 4vw, 3.4rem);
+  font-size: clamp(1.6rem, 2.2vw, 2.1rem);
   font-weight: 800;
   letter-spacing: -0.02em;
-  line-height: 1.08;
+  line-height: 1.1;
   color: var(--db-text-strong);
 }
 
 .discover-businesses__subtitle {
   margin: 0;
-  font-size: clamp(1.15rem, 2.1vw, 1.7rem);
+  font-size: clamp(0.95rem, 1.25vw, 1.15rem);
   line-height: 1.35;
   color: var(--db-muted);
 }
@@ -66,7 +66,7 @@ body.is-dark .discover-businesses {
 .discover-businesses__state {
   padding: clamp(1.75rem, 4vw, 2.75rem);
   text-align: center;
-  font-size: clamp(1.2rem, 2.2vw, 1.85rem);
+  font-size: clamp(1rem, 1.4vw, 1.2rem);
   color: var(--db-muted);
   border: 1px dashed var(--db-border);
   border-radius: 0.75rem;
@@ -84,8 +84,8 @@ body.is-dark .discover-businesses {
 
 .discover-businesses__retry {
   margin-top: 0.85rem;
-  padding: 0.7rem 1.6rem;
-  font-size: clamp(1.05rem, 1.7vw, 1.5rem);
+  padding: 0.6rem 1.3rem;
+  font-size: clamp(0.95rem, 1.2vw, 1.1rem);
   border: 1px solid currentColor;
   border-radius: 0.5rem;
   background: transparent;
@@ -109,7 +109,10 @@ body.is-dark .discover-businesses {
   min-height: 0;
   border-bottom: 1px solid var(--db-border);
   background: transparent;
+  overflow: hidden;
   transition: background-color 0.15s ease;
+  will-change: max-height, opacity, transform;
+  max-height: 300px; /* allow smooth collapse animation */
 }
 
 .discover-businesses__card:last-child {
@@ -119,8 +122,8 @@ body.is-dark .discover-businesses {
 .discover-businesses__row {
   display: flex;
   align-items: center;
-  gap: clamp(0.95rem, 2vw, 1.5rem);
-  padding: clamp(1rem, 1.8vw, 1.3rem) 0.25rem;
+  gap: clamp(0.85rem, 1.4vw, 1.15rem);
+  padding: clamp(0.75rem, 1.1vw, 1rem) 0.25rem;
   cursor: pointer;
   transition: background-color 0.15s ease;
   -webkit-tap-highlight-color: transparent;
@@ -136,11 +139,37 @@ body.is-dark .discover-businesses {
   border-radius: 0.5rem;
 }
 
+/* ── removal animation ─────────────────────────────────── */
+.discover-businesses__card--removing {
+  animation: discover-businesses-card-remove 0.32s ease forwards;
+  pointer-events: none;
+}
+
+@keyframes discover-businesses-card-remove {
+  0% {
+    opacity: 1;
+    max-height: 300px;
+    transform: translateX(0) scale(1);
+  }
+  60% {
+    opacity: 0;
+    transform: translateX(40px) scale(0.98);
+  }
+  100% {
+    opacity: 0;
+    max-height: 0;
+    transform: translateX(40px) scale(0.96);
+    padding-top: 0;
+    padding-bottom: 0;
+    border-bottom-color: transparent;
+  }
+}
+
 /* ── avatar ─────────────────────────────────────────────── */
 .discover-businesses__avatar {
   flex-shrink: 0;
-  width: clamp(60px, 8.5vw, 84px);
-  height: clamp(60px, 8.5vw, 84px);
+  width: clamp(48px, 6vw, 64px);
+  height: clamp(48px, 6vw, 64px);
   border-radius: 50%;
   overflow: hidden;
   display: flex;
@@ -149,7 +178,7 @@ body.is-dark .discover-businesses {
   background: var(--db-border);
   color: var(--db-muted);
   font-weight: 700;
-  font-size: clamp(1.55rem, 2.6vw, 2.15rem);
+  font-size: clamp(1.25rem, 1.8vw, 1.5rem);
 }
 
 .discover-businesses__avatar img {
@@ -164,14 +193,14 @@ body.is-dark .discover-businesses {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.15rem;
 }
 
 .discover-businesses__name {
   margin: 0;
-  font-size: clamp(1.5rem, 2.5vw, 2.5rem);
+  font-size: clamp(1.15rem, 1.6vw, 1.35rem);
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.2;
   color: var(--db-text-strong);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -180,8 +209,8 @@ body.is-dark .discover-businesses {
 
 .discover-businesses__handle {
   margin: 0;
-  font-size: clamp(1.1rem, 1.75vw, 1.7rem);
-  line-height: 1.3;
+  font-size: clamp(0.85rem, 1.05vw, 1rem);
+  line-height: 1.35;
   color: var(--db-muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -191,7 +220,7 @@ body.is-dark .discover-businesses {
 /* legacy `.desc` — kept for older markup */
 .discover-businesses__desc {
   margin: 0.2rem 0 0;
-  font-size: clamp(1rem, 1.5vw, 1.45rem);
+  font-size: clamp(0.85rem, 1.05vw, 1rem);
   line-height: 1.4;
   color: var(--db-muted);
   display: -webkit-box;
@@ -203,13 +232,13 @@ body.is-dark .discover-businesses {
 /* ── connect button ─────────────────────────────────────── */
 .discover-businesses__connect {
   flex-shrink: 0;
-  min-height: 54px;
-  padding: 0.95rem 2rem;
-  font-size: clamp(1.15rem, 1.8vw, 1.7rem);
+  min-height: 40px;
+  padding: 0.65rem 1.35rem;
+  font-size: clamp(0.9rem, 1.15vw, 1.05rem);
   font-weight: 700;
   line-height: 1;
   border: none;
-  border-radius: 0.75rem;
+  border-radius: 0.6rem;
   background: var(--db-btn-bg);
   color: var(--db-btn-text);
   cursor: pointer;
@@ -222,7 +251,7 @@ body.is-dark .discover-businesses {
 }
 
 .discover-businesses__connect:active:not(:disabled) {
-  transform: scale(0.97);
+  transform: scale(0.95);
 }
 
 .discover-businesses__connect:disabled {
@@ -263,27 +292,27 @@ body.is-dark .discover-businesses {
 }
 
 .discover-businesses__skeleton--avatar {
-  width: clamp(60px, 8.5vw, 84px);
-  height: clamp(60px, 8.5vw, 84px);
+  width: clamp(48px, 6vw, 64px);
+  height: clamp(48px, 6vw, 64px);
   border-radius: 50%;
   flex-shrink: 0;
 }
 
 .discover-businesses__skeleton--name {
   width: 55%;
-  height: clamp(1.3rem, 2.2vw, 2.1rem);
-  margin-bottom: 0.5rem;
+  height: clamp(1rem, 1.3vw, 1.25rem);
+  margin-bottom: 0.4rem;
 }
 
 .discover-businesses__skeleton--handle {
   width: 80%;
-  height: clamp(1rem, 1.5vw, 1.4rem);
+  height: clamp(0.8rem, 1vw, 0.95rem);
 }
 
 .discover-businesses__skeleton--button {
-  width: clamp(84px, 10vw, 130px);
-  height: clamp(44px, 5vw, 54px);
-  border-radius: 0.75rem;
+  width: clamp(72px, 8vw, 100px);
+  height: clamp(36px, 4vw, 42px);
+  border-radius: 0.6rem;
   flex-shrink: 0;
 }
 
@@ -306,22 +335,22 @@ body.is-dark .discover-businesses {
   }
 
   .discover-businesses__title {
-    font-size: 2.1rem;
+    font-size: 1.85rem;
   }
 
   .discover-businesses__subtitle {
-    font-size: 1.25rem;
+    font-size: 1.1rem;
   }
 
   .discover-businesses__row {
-    padding: 0.95rem 0.15rem;
+    padding: 0.85rem 0.15rem;
     gap: 0.85rem;
   }
 
   .discover-businesses__avatar {
-    width: 58px;
-    height: 58px;
-    font-size: 1.5rem;
+    width: 54px;
+    height: 54px;
+    font-size: 1.4rem;
   }
 
   .discover-businesses__body {
@@ -329,13 +358,13 @@ body.is-dark .discover-businesses {
   }
 
   .discover-businesses__name {
-    font-size: 1.4rem;
+    font-size: 1.25rem;
     font-weight: 700;
     line-height: 1.2;
   }
 
   .discover-businesses__handle {
-    font-size: 1.1rem;
+    font-size: 0.95rem;
     line-height: 1.3;
     white-space: normal;
     display: -webkit-box;
@@ -351,8 +380,8 @@ body.is-dark .discover-businesses {
 
   .discover-businesses__connect {
     min-height: 0;
-    padding: 0.65rem 1.25rem;
-    font-size: 1.1rem;
+    padding: 0.6rem 1.1rem;
+    font-size: 0.95rem;
     font-weight: 600;
     border-radius: 999px;
     border: 1.5px solid var(--db-btn-bg);
@@ -369,26 +398,26 @@ body.is-dark .discover-businesses {
 
   .discover-businesses__state {
     padding: 1.5rem;
-    font-size: 1.2rem;
+    font-size: 1.05rem;
   }
 
   /* Skeleton phone sizing */
   .discover-businesses__skeleton--avatar {
-    width: 58px;
-    height: 58px;
+    width: 54px;
+    height: 54px;
   }
 
   .discover-businesses__skeleton--name {
-    height: 1.25rem;
+    height: 1.1rem;
   }
 
   .discover-businesses__skeleton--handle {
-    height: 1rem;
+    height: 0.85rem;
   }
 
   .discover-businesses__skeleton--button {
-    width: 88px;
-    height: 36px;
+    width: 78px;
+    height: 34px;
     border-radius: 999px;
   }
 }
@@ -398,26 +427,26 @@ body.is-dark .discover-businesses {
    ════════════════════════════════════════════════════════ */
 @media (max-width: 380px) {
   .discover-businesses__title {
-    font-size: 1.85rem;
+    font-size: 1.65rem;
   }
 
   .discover-businesses__avatar {
-    width: 50px;
-    height: 50px;
-    font-size: 1.3rem;
-  }
-
-  .discover-businesses__name {
+    width: 48px;
+    height: 48px;
     font-size: 1.25rem;
   }
 
+  .discover-businesses__name {
+    font-size: 1.15rem;
+  }
+
   .discover-businesses__handle {
-    font-size: 1rem;
+    font-size: 0.9rem;
   }
 
   .discover-businesses__connect {
-    padding: 0.55rem 0.95rem;
-    font-size: 0.98rem;
+    padding: 0.5rem 0.9rem;
+    font-size: 0.9rem;
   }
 }
 
@@ -433,7 +462,14 @@ body.is-dark .discover-businesses {
   .discover-businesses__skeleton::after {
     animation: none;
   }
+
+  .discover-businesses__card--removing {
+    animation: none;
+    opacity: 0;
+    max-height: 0;
+  }
 }
+
 /* ── infinite scroll ───────────────────────────────────── */
 .discover-businesses__sentinel {
   height: 1px;

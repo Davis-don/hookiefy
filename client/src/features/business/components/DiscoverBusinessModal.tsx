@@ -30,6 +30,18 @@ export default function DiscoverBusinessModal({
 
   if (!biz && !loading) return null;
 
+  const contactRows = biz
+    ? [
+        { label: "Location", value: biz.location?.trim() },
+        { label: "Address", value: biz.address?.trim() },
+        { label: "Phone", value: biz.phone_number?.trim() },
+        { label: "Email", value: biz.email?.trim() },
+        { label: "Website", value: biz.website?.trim() },
+      ].filter((row): row is { label: string; value: string } =>
+        Boolean(row.value),
+      )
+    : [];
+
   return (
     <div
       className="discover-business-modal__overlay"
@@ -115,33 +127,29 @@ export default function DiscoverBusinessModal({
                 </p>
               </section>
 
-              <section className="discover-business-modal__section">
-                <h3 className="discover-business-modal__section-title">
-                  Contact &amp; location
-                </h3>
+              {contactRows.length > 0 && (
+                <section className="discover-business-modal__section">
+                  <h3 className="discover-business-modal__section-title">
+                    Contact &amp; location
+                  </h3>
 
-                <ul className="discover-business-modal__info-list">
-                  {[
-                    { label: "Location", value: biz.location?.trim() || "—" },
-                    { label: "Address", value: biz.address?.trim() || "—" },
-                    { label: "Phone", value: biz.phone_number?.trim() || "—" },
-                    { label: "Email", value: biz.email?.trim() || "—" },
-                    { label: "Website", value: biz.website?.trim() || "—" },
-                  ].map(({ label, value }) => (
-                    <li
-                      key={label}
-                      className="discover-business-modal__info-row"
-                    >
-                      <span className="discover-business-modal__info-label">
-                        {label}
-                      </span>
-                      <span className="discover-business-modal__info-value">
-                        {value}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
+                  <ul className="discover-business-modal__info-list">
+                    {contactRows.map(({ label, value }) => (
+                      <li
+                        key={label}
+                        className="discover-business-modal__info-row"
+                      >
+                        <span className="discover-business-modal__info-label">
+                          {label}
+                        </span>
+                        <span className="discover-business-modal__info-value">
+                          {value}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
             </div>
           </>
         )}

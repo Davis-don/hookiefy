@@ -9,14 +9,22 @@ import {
 import {
   createConnection,
   deleteConnection,
+  fetchPendingConnections,
   fetchSuggestions,
   updateConnectionStatus,
   type ConnectionStatus,
+  type PendingConnectionsResponse,
   type SuggestionsResponse,
-  type SuggestionMatch,
 } from "../api/connections";
 
-export type { ConnectionStatus, SuggestionsResponse, SuggestionMatch };
+export type {
+  BusinessSummary,
+  ConnectionStatus,
+  PendingConnection,
+  PendingConnectionsResponse,
+  SuggestionsResponse,
+  SuggestionMatch,
+} from "../api/connections";
 
 export const connectionKeys = {
   all: ["business-connections"] as const,
@@ -24,6 +32,8 @@ export const connectionKeys = {
     [...connectionKeys.all, "suggestions", businessId, page] as const,
   suggestionsAll: (businessId: string) =>
     [...connectionKeys.all, "suggestions", businessId] as const,
+  pending: (businessId: string) =>
+    [...connectionKeys.all, "pending", businessId] as const,
 };
 
 export function useSuggestions(
@@ -40,6 +50,15 @@ export function useSuggestions(
   });
 }
 
+export function usePendingConnections(businessId: string | undefined) {
+  return useQuery<PendingConnectionsResponse>({
+    queryKey: connectionKeys.pending(businessId ?? ""),
+    queryFn: () => fetchPendingConnections(businessId!),
+    enabled: !!businessId,
+    staleTime: 15_000,
+  });
+}
+
 export function useCreateConnection(
   businessId: string,
   options?: UseMutationOptions<
@@ -49,17 +68,20 @@ export function useCreateConnection(
   >,
 ) {
   const qc = useQueryClient();
+
   return useMutation({
     mutationFn: (payload: { receiver: string; message?: string }) =>
       createConnection(businessId, payload),
+
+    ...options,
+
     onSuccess: (...args) => {
-      // Invalidate every page of suggestions for this business
       qc.invalidateQueries({
         queryKey: connectionKeys.suggestionsAll(businessId),
       });
+
       options?.onSuccess?.(...args);
     },
-    ...options,
   });
 }
 
@@ -74,11 +96,11 @@ export function useUpdateConnectionStatus(
   return useMutation({
     mutationFn: ({ connectionId, status, message }) =>
       updateConnectionStatus(connectionId, { status, message }),
+    ...options,
     onSuccess: (...args) => {
       qc.invalidateQueries({ queryKey: connectionKeys.all });
       options?.onSuccess?.(...args);
     },
-    ...options,
   });
 }
 
@@ -88,10 +110,10 @@ export function useDeleteConnection(
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (connectionId: string) => deleteConnection(connectionId),
+    ...options,
     onSuccess: (...args) => {
       qc.invalidateQueries({ queryKey: connectionKeys.all });
       options?.onSuccess?.(...args);
     },
-    ...options,
   });
 }

@@ -1,5 +1,5 @@
 // src/features/business/components/Discoverbusinesses.tsx
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { toast } from "sonner";
 
@@ -12,81 +12,30 @@ import {
 import DiscoverBusinessModal from "./DiscoverBusinessModal";
 
 import "./discoverbusinesses.css";
-import Spinner from "../../../components/Spinner/Spinner";
 
 type Ctx = { business: Business | undefined };
-
-const PAGE_SIZE = 10;
 
 export default function Discoverbusinesses() {
   const { business } = useOutletContext<Ctx>();
 
   const [pendingId, setPendingId] = useState<string | null>(null);
+  const [removingId, setRemovingId] = useState<string | null>(null);
+  const [hiddenIds, setHiddenIds] = useState<Set<string>>(new Set());
   const [modalBiz, setModalBiz] = useState<SuggestionMatch | null>(null);
   const [modalLoading, setModalLoading] = useState(false);
 
-  const [page, setPage] = useState(1);
-
-  // Accumulated items across pages
-  const [items, setItems] = useState<SuggestionMatch[]>([]);
-  const [hasNext, setHasNext] = useState(true);
-
-  const sentinelRef = useRef<HTMLDivElement | null>(null);
-
-  const { data, isLoading, isError, error, refetch, isFetching } =
-    useSuggestions(business?.id, page, PAGE_SIZE);
+  const { data, isLoading, isError, error, refetch } = useSuggestions(
+    business?.id,
+  );
 
   const createMutation = useCreateConnection(business?.id ?? "");
-
-  // Append each page's results as they arrive
-  useEffect(() => {
-    if (!data) return;
-
-    setItems((prev) => {
-      // On page 1 (fresh load / refetch) replace; otherwise append
-      if (page === 1) return data.results;
-
-      const existingIds = new Set(prev.map((b) => b.id));
-      const fresh = data.results.filter((b) => !existingIds.has(b.id));
-      return [...prev, ...fresh];
-    });
-
-    setHasNext(data.has_next);
-  }, [data, page]);
-
-  // Infinite scroll observer — fires when the sentinel is visible
-  useEffect(() => {
-    const node = sentinelRef.current;
-    if (!node) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (
-          entry.isIntersecting &&
-          hasNext &&
-          !isFetching &&
-          !isLoading
-        ) {
-          setPage((p) => p + 1);
-        }
-      },
-      { rootMargin: "200px" },
-    );
-
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [hasNext, isFetching, isLoading]);
 
   if (!business) return null;
 
   const openModal = (biz: SuggestionMatch) => {
     setModalBiz(biz);
     setModalLoading(true);
-
-    window.setTimeout(() => {
-      setModalLoading(false);
-    }, 600);
+    window.setTimeout(() => setModalLoading(false), 600);
   };
 
   const closeModal = () => {
@@ -101,30 +50,60 @@ export default function Discoverbusinesses() {
   ) => {
     e.stopPropagation();
 
+    if (removingId) return; // one at a time
+
     setPendingId(receiverId);
+
+    // Immediately start the removal animation
+    setRemovingId(receiverId);
 
     createMutation.mutate(
       { receiver: receiverId },
       {
-        onSuccess: () => {
-          toast.success(`Connection request sent to ${receiverName}.`);
+        onSuccess: (response) => {
+          const msg = response?.message ?? "";
+          if (msg.toLowerCase().includes("already exists")) {
+            toast.info(`You're already connected with ${receiverName}.`);
+          } else {
+            toast.success(`Connection request sent to ${receiverName}.`);
+          }
+
+          // Keep hidden permanently until refetch arrives
+          setHiddenIds((prev) => new Set(prev).add(receiverId));
+
+          // Refresh suggestions only now (after success)
+          refetch();
         },
-        onError: () => {
-          toast.error("Could not send the connection request.");
+        onError: (err) => {
+          const message =
+            err instanceof Error
+              ? err.message
+              : "Could not send the connection request.";
+          toast.error(message);
+
+          // Bring the card back (undo optimistic removal)
+          setHiddenIds((prev) => {
+            const next = new Set(prev);
+            next.delete(receiverId);
+            return next;
+          });
         },
         onSettled: () => {
           setPendingId(null);
+
+          // After the animation duration, clear removingId so the row unmounts
+          window.setTimeout(() => setRemovingId(null), 250);
         },
       },
     );
   };
 
-  const showInitialSkeleton = isLoading && page === 1;
+  const visibleResults =
+    data?.results.filter((biz) => !hiddenIds.has(biz.id)) ?? [];
 
   return (
     <div className="discover-businesses">
-      {/* Initial loading skeleton — first page only */}
-      {showInitialSkeleton && (
+      {isLoading && (
         <ul
           className="discover-businesses__list"
           aria-busy="true"
@@ -148,7 +127,7 @@ export default function Discoverbusinesses() {
         </ul>
       )}
 
-      {isError && page === 1 && (
+      {isError && (
         <div className="discover-businesses__state discover-businesses__state--error">
           <p>
             Could not load suggestions
@@ -165,16 +144,21 @@ export default function Discoverbusinesses() {
         </div>
       )}
 
-      {!isLoading && !isError && data && data.count === 0 && (
-        <div className="discover-businesses__state">
-          No suggestions right now.
-        </div>
-      )}
+      {!isLoading &&
+        !isError &&
+        data &&
+        data.count === 0 &&
+        visibleResults.length === 0 && (
+          <div className="discover-businesses__state">
+            No suggestions right now.
+          </div>
+        )}
 
-      {items.length > 0 && (
+      {!isLoading && !isError && visibleResults.length > 0 && (
         <ul className="discover-businesses__list">
-          {items.map((biz) => {
+          {visibleResults.map((biz) => {
             const isPending = pendingId === biz.id;
+            const isRemoving = removingId === biz.id;
 
             const secondary =
               biz.description?.trim() ||
@@ -182,7 +166,15 @@ export default function Discoverbusinesses() {
               "Suggested business";
 
             return (
-              <li key={biz.id} className="discover-businesses__card">
+              <li
+                key={biz.id}
+                className={
+                  "discover-businesses__card" +
+                  (isRemoving
+                    ? " discover-businesses__card--removing"
+                    : "")
+                }
+              >
                 <div
                   className="discover-businesses__row"
                   onClick={() => openModal(biz)}
@@ -218,7 +210,9 @@ export default function Discoverbusinesses() {
                   <button
                     type="button"
                     className="discover-businesses__connect"
-                    onClick={(e) => handleConnect(e, biz.id, biz.name)}
+                    onClick={(e) =>
+                      handleConnect(e, biz.id, biz.name)
+                    }
                     disabled={isPending || createMutation.isPending}
                   >
                     {isPending ? "Sending…" : "Connect"}
@@ -228,27 +222,6 @@ export default function Discoverbusinesses() {
             );
           })}
         </ul>
-      )}
-
-      {/* Sentinel + spinner for infinite scroll */}
-      {hasNext && (
-        <div
-          ref={sentinelRef}
-          className="discover-businesses__sentinel"
-          aria-hidden
-        />
-      )}
-
-      {isFetching && page > 1 && (
-        <div className="discover-businesses__loading-more">
-          <Spinner />
-        </div>
-      )}
-
-      {!hasNext && items.length > 0 && (
-        <div className="discover-businesses__end">
-          You&apos;ve reached the end.
-        </div>
       )}
 
       <DiscoverBusinessModal
