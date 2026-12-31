@@ -19,6 +19,7 @@ export default function Discoverbusinesses() {
   const { business } = useOutletContext<Ctx>();
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [modalBiz, setModalBiz] = useState<SuggestionMatch | null>(null);
+  const [modalLoading, setModalLoading] = useState(false);
 
   const { data, isLoading, isError, error, refetch } = useSuggestions(
     business?.id,
@@ -27,6 +28,20 @@ export default function Discoverbusinesses() {
   const createMutation = useCreateConnection(business?.id ?? "");
 
   if (!business) return null;
+
+  const openModal = (biz: SuggestionMatch) => {
+    setModalBiz(biz);
+    setModalLoading(true);
+
+    window.setTimeout(() => {
+      setModalLoading(false);
+    }, 600);
+  };
+
+  const closeModal = () => {
+    setModalBiz(null);
+    setModalLoading(false);
+  };
 
   const handleConnect = (
     e: React.MouseEvent,
@@ -55,10 +70,31 @@ export default function Discoverbusinesses() {
 
   return (
     <div className="discover-businesses">
+      {/* Loading skeleton list — no text */}
       {isLoading && (
-        <div className="discover-businesses__state">
-          Loading suggestions…
-        </div>
+        <ul
+          className="discover-businesses__list"
+          aria-busy="true"
+          aria-label="Loading suggestions"
+        >
+          {Array.from({ length: 5 }).map((_, i) => (
+            <li
+              key={i}
+              className="discover-businesses__card discover-businesses__card--skeleton"
+            >
+              <div className="discover-businesses__row">
+                <div className="discover-businesses__skeleton discover-businesses__skeleton--avatar" />
+
+                <div className="discover-businesses__body">
+                  <div className="discover-businesses__skeleton discover-businesses__skeleton--name" />
+                  <div className="discover-businesses__skeleton discover-businesses__skeleton--handle" />
+                </div>
+
+                <div className="discover-businesses__skeleton discover-businesses__skeleton--button" />
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
 
       {isError && (
@@ -98,13 +134,13 @@ export default function Discoverbusinesses() {
               <li key={biz.id} className="discover-businesses__card">
                 <div
                   className="discover-businesses__row"
-                  onClick={() => setModalBiz(biz)}
+                  onClick={() => openModal(biz)}
                   role="button"
                   tabIndex={0}
                   onKeyDown={(e) => {
                     if (e.key === "Enter" || e.key === " ") {
                       e.preventDefault();
-                      setModalBiz(biz);
+                      openModal(biz);
                     }
                   }}
                 >
@@ -145,7 +181,8 @@ export default function Discoverbusinesses() {
 
       <DiscoverBusinessModal
         biz={modalBiz}
-        onClose={() => setModalBiz(null)}
+        loading={modalLoading}
+        onClose={closeModal}
       />
     </div>
   );

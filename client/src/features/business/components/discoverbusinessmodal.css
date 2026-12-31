@@ -25,6 +25,8 @@
   --dbm-badge-active-bg: #dcfce7;
   --dbm-badge-active-text: #166534;
   --dbm-divider: #eef0f3;
+  --dbm-skeleton-bg: #eef0f3;
+  --dbm-skeleton-shine: rgba(255, 255, 255, 0.9);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -50,6 +52,8 @@
     --dbm-badge-active-bg: rgba(22, 101, 52, 0.25);
     --dbm-badge-active-text: #86efac;
     --dbm-divider: #24272e;
+    --dbm-skeleton-bg: #23262c;
+    --dbm-skeleton-shine: rgba(255, 255, 255, 0.08);
   }
 }
 
@@ -308,6 +312,95 @@
 }
 
 /* ============================================================
+   SKELETON LOADING
+   ============================================================ */
+.discover-business-modal__skeleton {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--dbm-skeleton-bg);
+}
+
+.discover-business-modal__skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--dbm-skeleton-shine) 50%,
+    transparent 100%
+  );
+  animation: discover-business-modal-shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes discover-business-modal-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Size variants matching real elements */
+.discover-business-modal__skeleton--avatar {
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.discover-business-modal__skeleton--title {
+  width: 65%;
+  height: 2.4rem;
+}
+
+.discover-business-modal__skeleton--subtitle {
+  width: 40%;
+  height: 1.4rem;
+  margin-top: 0.4rem;
+}
+
+.discover-business-modal__skeleton--stat {
+  width: 110px;
+  height: 1.3rem;
+  margin-top: 0.5rem;
+}
+
+.discover-business-modal__skeleton--badge {
+  width: 100px;
+  height: 1.6rem;
+  border-radius: 999px;
+  margin-top: 0.5rem;
+}
+
+.discover-business-modal__skeleton--section-title {
+  width: 30%;
+  height: 1.2rem;
+  margin-bottom: 1rem;
+}
+
+.discover-business-modal__skeleton--line {
+  width: 100%;
+  height: 1.3rem;
+  margin-bottom: 0.75rem;
+}
+
+.discover-business-modal__skeleton--line-short {
+  width: 55%;
+  margin-bottom: 0;
+}
+
+.discover-business-modal__skeleton--label {
+  width: 70%;
+  height: 1.1rem;
+}
+
+.discover-business-modal__skeleton--value {
+  width: 85%;
+  height: 1.4rem;
+}
+
+/* ============================================================
    RESPONSIVE
    ============================================================ */
 @media (max-width: 640px) {
@@ -365,6 +458,53 @@
 
   .discover-business-modal__info-value {
     font-size: 1.3rem;
+  }
+
+  /* Skeleton responsive sizing */
+  .discover-business-modal__skeleton--avatar {
+    width: 88px;
+    height: 88px;
+  }
+
+  .discover-business-modal__skeleton--title {
+    height: 1.8rem;
+  }
+
+  .discover-business-modal__skeleton--subtitle {
+    height: 1.1rem;
+  }
+
+  .discover-business-modal__skeleton--stat {
+    height: 1.05rem;
+  }
+
+  .discover-business-modal__skeleton--badge {
+    height: 1.3rem;
+  }
+
+  .discover-business-modal__skeleton--section-title {
+    height: 1rem;
+  }
+
+  .discover-business-modal__skeleton--line {
+    height: 1.05rem;
+  }
+
+  .discover-business-modal__skeleton--label {
+    height: 0.95rem;
+  }
+
+  .discover-business-modal__skeleton--value {
+    height: 1.15rem;
+  }
+}
+
+/* ============================================================
+   REDUCED MOTION
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  .discover-business-modal__skeleton::after {
+    animation: none;
   }
 }
 
