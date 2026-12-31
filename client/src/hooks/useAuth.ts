@@ -108,7 +108,7 @@ function isPrivileged(user?: AuthUser): boolean {
  *   { "non_field_errors": ["..."] }
  *   { "password2": ["Passwords do not match..."] }
  *
- * All messages are joined with " " so the toast shows every
+ * All messages are joined with " " so the UI shows every
  * rule that failed (e.g. all password-strength rules at once).
  */
 function extractError(data: unknown, fallback: string): string {
@@ -219,17 +219,17 @@ export function useAuth() {
   }
 
   // ── Email login ──────────────────────────────────────────
+  // No onError toast — Signin.tsx renders the error inline.
   const loginMutation = useMutation({
     mutationFn: loginUser,
     onSuccess: onAuthSuccess,
-    onError: (err: Error) => error(err.message),
   })
 
   // ── Email signup ─────────────────────────────────────────
   const registerMutation = useMutation({
     mutationFn: registerUser,
     onSuccess: (data) => {
-      // Backend now returns a strength confirmation in `message`.
+      // Backend returns a confirmation in `message`.
       success(data.message || 'Account created successfully.')
       navigate('/signin', { replace: true })
     },

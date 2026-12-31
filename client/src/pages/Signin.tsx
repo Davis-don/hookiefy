@@ -45,7 +45,7 @@ function GoogleLogo() {
 function Signin() {
   const navigate = useNavigate()
   const {
-    login,
+    loginMutation,
     googleSignIn,
     isLoggingIn,
     isGooglePending,
@@ -58,12 +58,10 @@ function Signin() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    login({ email: email.trim(), password })
+    loginMutation.mutate({ email: email.trim(), password })
   }
 
   // Google sign-in — same auth-code flow as Join.
-  // Client only ever receives a short-lived `code`;
-  // the backend exchanges it for an ID token using its secret.
   const googleLogin = useGoogleLogin({
     flow: 'auth-code',
     scope: 'openid email profile',
@@ -74,6 +72,11 @@ function Signin() {
       console.error('[Google] Authentication failed', err.error)
     },
   })
+
+  // Inline error from the last login attempt (not a toast).
+  const inlineError = loginMutation.isError
+    ? (loginMutation.error as Error).message
+    : null
 
   return (
     <div className="overall-signin-page">
@@ -97,6 +100,12 @@ function Signin() {
               onSubmit={handleSubmit}
               noValidate
             >
+              {inlineError && (
+                <div className="signin-inline-error" role="alert">
+                  {inlineError}
+                </div>
+              )}
+
               {/* Google sign-in — custom button, no iframe */}
               <button
                 type="button"

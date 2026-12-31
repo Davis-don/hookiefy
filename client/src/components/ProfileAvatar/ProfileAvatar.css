@@ -1,7 +1,8 @@
 /* src/components/ProfileAvatar/ProfileAvatar.css
  *
  * Self-contained circular avatar.
- * Size and font scale via CSS variables set inline.
+ * Size scales via CSS variable set inline.
+ * Renders a user icon (profile image feature removed).
  */
 
 .pa-root {
@@ -41,14 +42,10 @@ button.pa-root:active {
   transform: scale(0.96);
 }
 
-.pa-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.pa-icon {
+  width: 55%;
+  height: 55%;
   display: block;
-}
-
-.pa-initials {
-  display: inline-block;
-  letter-spacing: 0.02em;
+  color: currentColor;
+  flex-shrink: 0;
 }

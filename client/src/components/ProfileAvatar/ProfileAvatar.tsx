@@ -1,12 +1,10 @@
 // src/components/ProfileAvatar/ProfileAvatar.tsx
 //
 // Self-contained circular avatar.
-// Fetches its own data:
-//   - image URL from useCurrentProfile()
-//   - initials fallback from useCurrentUser()
+// Renders a user icon — profile image fetching has been removed
+// because the profile-image feature no longer exists.
 // Renders a <button> so callers control what happens on click.
 
-import { useCurrentProfile } from '../../hooks/useCurrentProfile'
 import { useCurrentUser } from '../../hooks/useCurrentUser'
 import './ProfileAvatar.css'
 
@@ -28,21 +26,25 @@ type ProfileAvatarProps = {
 }
 
 // ════════════════════════════════════════════════════════
-// Helpers
+// User icon
 // ════════════════════════════════════════════════════════
 
-function initialsFrom(
-  first?: string | null,
-  last?: string | null,
-  email?: string | null,
-): string {
-  const f = (first ?? '').trim()
-  const l = (last ?? '').trim()
-  if (f || l) {
-    return ((f[0] ?? '') + (l[0] ?? '')).toUpperCase() || '?'
-  }
-  if (email) return email[0]?.toUpperCase() ?? '?'
-  return '?'
+function UserIcon() {
+  return (
+    <svg
+      className="pa-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4 20c0-4 3.6-7 8-7s8 3 8 7" />
+    </svg>
+  )
 }
 
 // ════════════════════════════════════════════════════════
@@ -56,34 +58,14 @@ function ProfileAvatar({
   title,
   className,
 }: ProfileAvatarProps) {
-  const { data: user } = useCurrentUser()
-  const { data: profile } = useCurrentProfile()
-
-  const initials = initialsFrom(
-    user?.first_name,
-    user?.last_name,
-    user?.email,
-  )
-
-  const imageUrl = profile?.profile_image_url ?? null
+  // Keeps the hook mounted so callers that rely on the
+  // user query cache still trigger a fetch if not already fetched.
+  useCurrentUser()
 
   const styleVars = {
     '--pa-size': `${size}px`,
     '--pa-font': `${Math.round(size * 0.36)}px`,
   } as React.CSSProperties
-
-  const inner = imageUrl ? (
-    <img
-      src={imageUrl}
-      alt=""
-      className="pa-img"
-      onError={(e) => {
-        ;(e.currentTarget as HTMLImageElement).style.display = 'none'
-      }}
-    />
-  ) : (
-    <span className="pa-initials">{initials}</span>
-  )
 
   const baseClass = `pa-root${className ? ` ${className}` : ''}`
 
@@ -97,14 +79,14 @@ function ProfileAvatar({
         aria-label={ariaLabel}
         title={title ?? ariaLabel}
       >
-        {inner}
+        <UserIcon />
       </button>
     )
   }
 
   return (
     <div className={baseClass} style={styleVars} aria-hidden="true">
-      {inner}
+      <UserIcon />
     </div>
   )
 }
