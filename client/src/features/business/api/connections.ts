@@ -38,6 +38,12 @@ export type SuggestionMatch = {
 
 export type SuggestionsResponse = {
   count: number;
+  page: number;
+  page_size: number;
+  has_next: boolean;
+  has_previous: boolean;
+  next_page: number | null;
+  previous_page: number | null;
   results: SuggestionMatch[];
 };
 
@@ -108,10 +114,16 @@ async function handleJson<T>(res: Response): Promise<T> {
 /** GET /businessConnections/businesses/<businessId>/connections/suggestions/ */
 export async function fetchSuggestions(
   businessId: string,
-  limit = 20,
+  page = 1,
+  pageSize = 10,
 ): Promise<SuggestionsResponse> {
+  const params = new URLSearchParams({
+    page: String(page),
+    page_size: String(pageSize),
+  });
+
   const res = await fetch(
-    `${API_BASE}/businessConnections/businesses/${businessId}/connections/suggestions/?limit=${limit}`,
+    `${API_BASE}/businessConnections/businesses/${businessId}/connections/suggestions/?${params.toString()}`,
     { method: "GET", headers: authHeaders(), cache: "no-store" },
   );
   return handleJson<SuggestionsResponse>(res);

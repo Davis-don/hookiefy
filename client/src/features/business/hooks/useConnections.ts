@@ -20,16 +20,23 @@ export type { ConnectionStatus, SuggestionsResponse, SuggestionMatch };
 
 export const connectionKeys = {
   all: ["business-connections"] as const,
-  suggestions: (businessId: string) =>
+  suggestions: (businessId: string, page: number) =>
+    [...connectionKeys.all, "suggestions", businessId, page] as const,
+  suggestionsAll: (businessId: string) =>
     [...connectionKeys.all, "suggestions", businessId] as const,
 };
 
-export function useSuggestions(businessId: string | undefined, limit = 20) {
+export function useSuggestions(
+  businessId: string | undefined,
+  page = 1,
+  pageSize = 10,
+) {
   return useQuery<SuggestionsResponse>({
-    queryKey: connectionKeys.suggestions(businessId ?? ""),
-    queryFn: () => fetchSuggestions(businessId!, limit),
+    queryKey: connectionKeys.suggestions(businessId ?? "", page),
+    queryFn: () => fetchSuggestions(businessId!, page, pageSize),
     enabled: !!businessId,
     staleTime: 30_000,
+    placeholderData: (previous) => previous,
   });
 }
 
@@ -46,8 +53,9 @@ export function useCreateConnection(
     mutationFn: (payload: { receiver: string; message?: string }) =>
       createConnection(businessId, payload),
     onSuccess: (...args) => {
+      // Invalidate every page of suggestions for this business
       qc.invalidateQueries({
-        queryKey: connectionKeys.suggestions(businessId),
+        queryKey: connectionKeys.suggestionsAll(businessId),
       });
       options?.onSuccess?.(...args);
     },

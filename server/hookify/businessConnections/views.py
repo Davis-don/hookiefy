@@ -27,12 +27,19 @@ def suggest_connections(request, business_id):
             status=status.HTTP_404_NOT_FOUND,
         )
 
-    # 2. Parse limit
+    # 2. Parse pagination params
+    #    ?page=1&page_size=10   (page_size capped at 50)
     try:
-        limit = int(request.query_params.get("limit", 20))
+        page = int(request.query_params.get("page", 1))
     except (TypeError, ValueError):
-        limit = 20
-    limit = max(1, min(limit, 50))
+        page = 1
+    page = max(1, page)
+
+    try:
+        page_size = int(request.query_params.get("page_size", 10))
+    except (TypeError, ValueError):
+        page_size = 10
+    page_size = max(1, min(page_size, 50))
 
     # 3. Exclude businesses already connected (either direction)
     connected = (
@@ -42,17 +49,37 @@ def suggest_connections(request, business_id):
     )
     exclude_ids = {x for pair in connected for x in pair}
 
-    # 4. Run the suggestion algorithm
-    suggestions = suggest_businesses(
+    # 4. Run the suggestion algorithm.
+    #    Ask for one extra page worth so we can tell if there are more
+    #    results beyond the current page without a separate count query.
+    fetch_limit = page * page_size + 1
+    all_suggestions = suggest_businesses(
         business,
-        limit=limit,
+        limit=fetch_limit,
         exclude_ids=exclude_ids,
     )
+    all_suggestions = list(all_suggestions)
 
-    # 5. Return everything a user needs to learn about each business
+    total = len(all_suggestions)
+
+    # 5. Slice the requested page
+    start = (page - 1) * page_size
+    end = start + page_size
+    page_items = all_suggestions[start:end]
+
+    has_next = total > end
+    has_previous = page > 1
+
+    # 6. Return everything a user needs to learn about each business
     return Response(
         {
-            "count": len(suggestions),
+            "count": total,
+            "page": page,
+            "page_size": page_size,
+            "has_next": has_next,
+            "has_previous": has_previous,
+            "next_page": page + 1 if has_next else None,
+            "previous_page": page - 1 if has_previous else None,
             "results": [
                 {
                     "id": str(b.id),
@@ -90,7 +117,7 @@ def suggest_connections(request, business_id):
                     "match_score": getattr(b, "match_score", 0),
                     "match_reasons": getattr(b, "match_reasons", []),
                 }
-                for b in suggestions
+                for b in page_items
             ],
         },
         status=status.HTTP_200_OK,

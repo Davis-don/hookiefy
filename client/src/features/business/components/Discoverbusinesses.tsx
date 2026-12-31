@@ -1,5 +1,5 @@
 // src/features/business/components/Discoverbusinesses.tsx
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { toast } from "sonner";
 
@@ -12,20 +12,71 @@ import {
 import DiscoverBusinessModal from "./DiscoverBusinessModal";
 
 import "./discoverbusinesses.css";
+import Spinner from "../../../components/Spinner/Spinner";
 
 type Ctx = { business: Business | undefined };
 
+const PAGE_SIZE = 10;
+
 export default function Discoverbusinesses() {
   const { business } = useOutletContext<Ctx>();
+
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [modalBiz, setModalBiz] = useState<SuggestionMatch | null>(null);
   const [modalLoading, setModalLoading] = useState(false);
 
-  const { data, isLoading, isError, error, refetch } = useSuggestions(
-    business?.id,
-  );
+  const [page, setPage] = useState(1);
+
+  // Accumulated items across pages
+  const [items, setItems] = useState<SuggestionMatch[]>([]);
+  const [hasNext, setHasNext] = useState(true);
+
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+
+  const { data, isLoading, isError, error, refetch, isFetching } =
+    useSuggestions(business?.id, page, PAGE_SIZE);
 
   const createMutation = useCreateConnection(business?.id ?? "");
+
+  // Append each page's results as they arrive
+  useEffect(() => {
+    if (!data) return;
+
+    setItems((prev) => {
+      // On page 1 (fresh load / refetch) replace; otherwise append
+      if (page === 1) return data.results;
+
+      const existingIds = new Set(prev.map((b) => b.id));
+      const fresh = data.results.filter((b) => !existingIds.has(b.id));
+      return [...prev, ...fresh];
+    });
+
+    setHasNext(data.has_next);
+  }, [data, page]);
+
+  // Infinite scroll observer — fires when the sentinel is visible
+  useEffect(() => {
+    const node = sentinelRef.current;
+    if (!node) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (
+          entry.isIntersecting &&
+          hasNext &&
+          !isFetching &&
+          !isLoading
+        ) {
+          setPage((p) => p + 1);
+        }
+      },
+      { rootMargin: "200px" },
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [hasNext, isFetching, isLoading]);
 
   if (!business) return null;
 
@@ -68,10 +119,12 @@ export default function Discoverbusinesses() {
     );
   };
 
+  const showInitialSkeleton = isLoading && page === 1;
+
   return (
     <div className="discover-businesses">
-      {/* Loading skeleton list — no text */}
-      {isLoading && (
+      {/* Initial loading skeleton — first page only */}
+      {showInitialSkeleton && (
         <ul
           className="discover-businesses__list"
           aria-busy="true"
@@ -84,12 +137,10 @@ export default function Discoverbusinesses() {
             >
               <div className="discover-businesses__row">
                 <div className="discover-businesses__skeleton discover-businesses__skeleton--avatar" />
-
                 <div className="discover-businesses__body">
                   <div className="discover-businesses__skeleton discover-businesses__skeleton--name" />
                   <div className="discover-businesses__skeleton discover-businesses__skeleton--handle" />
                 </div>
-
                 <div className="discover-businesses__skeleton discover-businesses__skeleton--button" />
               </div>
             </li>
@@ -97,7 +148,7 @@ export default function Discoverbusinesses() {
         </ul>
       )}
 
-      {isError && (
+      {isError && page === 1 && (
         <div className="discover-businesses__state discover-businesses__state--error">
           <p>
             Could not load suggestions
@@ -120,9 +171,9 @@ export default function Discoverbusinesses() {
         </div>
       )}
 
-      {!isLoading && !isError && data && data.count > 0 && (
+      {items.length > 0 && (
         <ul className="discover-businesses__list">
-          {data.results.map((biz) => {
+          {items.map((biz) => {
             const isPending = pendingId === biz.id;
 
             const secondary =
@@ -177,6 +228,27 @@ export default function Discoverbusinesses() {
             );
           })}
         </ul>
+      )}
+
+      {/* Sentinel + spinner for infinite scroll */}
+      {hasNext && (
+        <div
+          ref={sentinelRef}
+          className="discover-businesses__sentinel"
+          aria-hidden
+        />
+      )}
+
+      {isFetching && page > 1 && (
+        <div className="discover-businesses__loading-more">
+          <Spinner />
+        </div>
+      )}
+
+      {!hasNext && items.length > 0 && (
+        <div className="discover-businesses__end">
+          You&apos;ve reached the end.
+        </div>
       )}
 
       <DiscoverBusinessModal
