@@ -6,7 +6,7 @@
 //   - initials fallback from useCurrentUser()
 // Renders a <button> so callers control what happens on click.
 
-import { useCurrentProfile } from '../../features/shared/hooks/useCurrentProfile'
+import { useCurrentProfile } from '../../hooks/useCurrentProfile'
 import { useCurrentUser } from '../../hooks/useCurrentUser'
 import './ProfileAvatar.css'
 

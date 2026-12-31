@@ -3,7 +3,7 @@
 // Handles ONLY the UserProfile model + profile image.
 // Requires the token from the Zustand auth store.
 
-import { useAuthStore } from '../../../store/authStore'
+import { useAuthStore } from '../store/authStore'
 
 // ════════════════════════════════════════════════════════
 // Types

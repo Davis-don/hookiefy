@@ -1,46 +1,44 @@
 // src/hooks/useCurrentUser.ts
+//
+// Handles ONLY the auth_user (Accounts) table.
+// Profile hooks live in src/hooks/useCurrentProfile.ts — separate file.
 
-import { useQuery } from '@tanstack/react-query'
-import { useAuthStore } from '../store/authStore'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-export type AuthUser = {
-  id: string
-  email: string
-  first_name: string
-  last_name: string
-  full_name: string
-  role: string
-  phone_number: string | null
-  bio: string | null
-  location: string | null
-  profile_image_url: string | null
-  profile_image_public_id: string | null
-  auth_provider: string
-  is_google_user: boolean
-  is_active: boolean
-  date_joined: string
-  last_login: string | null
-}
+import {
+  fetchUser,
+  patchUser,
+  type UpdateUserPayload,
+  type UserInfo,
+} from '../api/currentUser'
 
-const API_BASE = import.meta.env.VITE_API_URL
+// Shared cache key
+const USER_KEY = ['current-user'] as const
 
-async function fetchCurrentUser(access: string): Promise<AuthUser> {
-  const res = await fetch(`${API_BASE}/account/auth-check/`, {
-    headers: { Authorization: `Bearer ${access}` },
-  })
-  if (!res.ok) throw new Error('Not authenticated')
-  const data = await res.json()
-  return data.user as AuthUser
-}
+// ════════════════════════════════════════════════════════
+// Query
+// ════════════════════════════════════════════════════════
 
 export function useCurrentUser() {
-  const access = useAuthStore((s) => s.access)
+  return useQuery<UserInfo>({
+    queryKey: USER_KEY,
+    queryFn: fetchUser,
+    staleTime: 1000 * 60 * 5,
+    retry: 1,
+  })
+}
 
-  return useQuery({
-    queryKey: ['currentUser', access],
-    queryFn: () => fetchCurrentUser(access as string),
-    enabled: !!access,
-    staleTime: 5 * 60 * 1000,
-    retry: false,
+// ════════════════════════════════════════════════════════
+// Mutation
+// ════════════════════════════════════════════════════════
+
+export function useUpdateUser() {
+  const qc = useQueryClient()
+
+  return useMutation<UserInfo, unknown, UpdateUserPayload>({
+    mutationFn: (payload) => patchUser(payload),
+    onSuccess: (user) => {
+      qc.setQueryData(USER_KEY, user)
+    },
   })
 }

@@ -2,7 +2,7 @@
 
 import Currentuser from '../../shared/components/currentuser/Currentuser'
 import Passwordupdate from '../../shared/components/passwordupdate/Passwordupdate'
-import { useCurrentUser } from '../../shared/hooks/useCurrentUser'
+import { useCurrentUser } from '../../../hooks/useCurrentUser'
 import './profile.css'
 
 function CardSkeleton({

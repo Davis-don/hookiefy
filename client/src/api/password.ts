@@ -2,7 +2,7 @@
 //
 // Change the authenticated user's password.
 
-import { useAuthStore } from '../../../store/authStore'
+import { useAuthStore } from '../store/authStore'
 
 // ════════════════════════════════════════════════════════
 // Types

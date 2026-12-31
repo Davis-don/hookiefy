@@ -2,8 +2,8 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import Spinner from '../../../../components/Spinner/Spinner'
 
-import { ApiError } from '../../api/currentUser'
-import { useCurrentUser, useUpdateUser } from '../../hooks/useCurrentUser'
+import { ApiError } from '../../../../api/currentUser'
+import { useCurrentUser, useUpdateUser } from '../../../../hooks/useCurrentUser'
 import './currentuser.css'
 
 // ════════════════════════════════════════════════════════

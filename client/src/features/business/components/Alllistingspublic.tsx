@@ -4,9 +4,9 @@ import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useInfiniteQuery } from "@tanstack/react-query";
 
-import { fetchPublicBusinessListings } from "../../shared/api/public";
+import { fetchPublicBusinessListings } from "../../../api/public";
 import { useViewStore } from "../../../store/viewStore";
-import type { PublicListing } from "../../shared/api/public";
+import type { PublicListing } from "../../../api/public";
 import "./alllistingspublic.css";
 import Spinner from "../../../components/Spinner/Spinner";
 

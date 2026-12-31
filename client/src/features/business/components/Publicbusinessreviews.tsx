@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { usePublicBusiness } from "../../shared/hooks/usePublic";
+import { usePublicBusiness } from "../../../hooks/usePublic";
 import { useFollows } from "../../engagements/hooks/useFollows";
 import { useViewStore } from "../../../store/viewStore";
 import FollowButton from "../../homefeed/components/follow/FollowButton";

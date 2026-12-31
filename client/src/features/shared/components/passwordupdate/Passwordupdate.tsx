@@ -1,8 +1,8 @@
 // src/pages/Passwordupdate.tsx
 import { useMemo, useState, type FormEvent } from 'react'
 
-import { ApiError } from '../../api/password'
-import { useUpdatePassword } from '../../hooks/useUpdatePassword'
+import { ApiError } from '../../../../api/password'
+import { useUpdatePassword } from '../../../../hooks/useUpdatePassword'
 import Spinner from '../../../../components/Spinner/Spinner'
 import './passwordupdate.css'
 

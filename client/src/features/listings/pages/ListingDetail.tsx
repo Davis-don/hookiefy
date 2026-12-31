@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 
-import { usePublicListing } from "../../shared/hooks/usePublic";
+import { usePublicListing } from "../../../hooks/usePublic";
 import { useViewStore } from "../../../store/viewStore";
 import { recordListingView } from "../api/listingViews";
 import "./ListingDetail.css";

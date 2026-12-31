@@ -4,7 +4,7 @@
 // Token is read from the Zustand auth store (persisted
 // under localStorage key "yp-auth").
 
-import { useAuthStore } from '../../../store/authStore'
+import { useAuthStore } from '../store/authStore'
 
 // ════════════════════════════════════════════════════════
 // Types

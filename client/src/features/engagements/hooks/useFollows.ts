@@ -16,7 +16,7 @@ import {
   type UserFollow,
 } from "../api/follows";
 
-import type { PublicBusiness } from "../../shared/api/public";
+import type { PublicBusiness } from "../../../api/public";
 
 // ════════════════════════════════════════════════════════
 // QUERIES

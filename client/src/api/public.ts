@@ -1,6 +1,6 @@
 // src/features/public/api/public.ts
 
-import { ApiError } from "../../individual/api/businesses";
+import { ApiError } from "../features/individual/api/businesses";
 
 // ════════════════════════════════════════════════════════
 // TYPES
