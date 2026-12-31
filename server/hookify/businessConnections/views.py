@@ -12,20 +12,6 @@ from .models import BusinessConnection
 from .services.suggestions import suggest_businesses
 
 
-# ============================================================
-# SUGGEST CONNECTIONS FOR A BUSINESS
-# GET /businessConnections/businesses/<business_id>/connections/suggestions/
-#
-# The authenticated user must own `business_id`.
-# Returns businesses in the same category ranked by taxonomy
-# overlap (shared subcategories + listing types).
-#
-# Query params:
-#   ?limit=20   (1–50)
-# ============================================================
-
-# businessConnections/views.py
-
 @api_view(["GET"])
 @permission_classes([IsAuthenticated])
 def suggest_connections(request, business_id):
@@ -63,6 +49,7 @@ def suggest_connections(request, business_id):
         exclude_ids=exclude_ids,
     )
 
+    # 5. Return everything a user needs to learn about each business
     return Response(
         {
             "count": len(suggestions),
@@ -72,9 +59,34 @@ def suggest_connections(request, business_id):
                     "name": b.name,
                     "description": b.description,
                     "logo_url": b.logo_url,
+
+                    # taxonomy
                     "category_id": str(b.category_id) if b.category_id else None,
+                    "category_name": (
+                        b.category.name if b.category_id and b.category else None
+                    ),
+
+                    # contact / location
+                    "location": b.location,
+                    "address": b.address,
+                    "phone_number": b.phone_number,
+                    "email": b.email,
+                    "website": b.website,
+
+                    # state
                     "verification_status": b.verification_status,
                     "status": b.status,
+                    "status_display": b.status_display,
+                    "verification_status_display": b.verification_status_display,
+
+                    # social proof
+                    "likes_count": b.likes_count,
+                    "follows_count": b.follows_count,
+
+                    # timestamps
+                    "created_at": b.created_at.isoformat() if b.created_at else None,
+
+                    # ranking
                     "match_score": getattr(b, "match_score", 0),
                     "match_reasons": getattr(b, "match_reasons", []),
                 }

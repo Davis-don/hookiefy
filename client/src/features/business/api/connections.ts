@@ -12,9 +12,26 @@ export type SuggestionMatch = {
   name: string;
   description: string;
   logo_url: string | null;
+
   category_id: string | null;
+  category_name: string | null;
+
+  location: string | null;
+  address: string | null;
+  phone_number: string | null;
+  email: string | null;
+  website: string | null;
+
   verification_status: "pending" | "verified" | "rejected";
   status: "active" | "paused" | "draft" | "closed" | "suspended";
+  status_display: string;
+  verification_status_display: string;
+
+  likes_count: number;
+  follows_count: number;
+
+  created_at: string | null;
+
   match_score: number;
   match_reasons: string[];
 };

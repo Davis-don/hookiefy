@@ -1,0 +1,376 @@
+/* src/features/business/components/discoverbusinessmodal.css */
+
+/* ============================================================
+   THEME TOKENS
+   ============================================================ */
+.discover-business-modal__overlay,
+.discover-business-modal {
+  --dbm-bg: #ffffff;
+  --dbm-bg-subtle: #f8f9fa;
+  --dbm-border: #e9ecef;
+  --dbm-text: #111827;
+  --dbm-text-muted: #6b7280;
+  --dbm-text-faint: #9ca3af;
+  --dbm-avatar-bg: #e5e7eb;
+  --dbm-avatar-text: #374151;
+  --dbm-close-bg: rgba(17, 24, 39, 0.06);
+  --dbm-close-bg-hover: rgba(17, 24, 39, 0.12);
+  --dbm-close-text: #374151;
+  --dbm-close-text-hover: #111827;
+  --dbm-overlay-bg: rgba(0, 0, 0, 0.5);
+  --dbm-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+  --dbm-focus: #4263eb;
+  --dbm-badge-bg: #f3f4f6;
+  --dbm-badge-text: #4b5563;
+  --dbm-badge-active-bg: #dcfce7;
+  --dbm-badge-active-text: #166534;
+  --dbm-divider: #eef0f3;
+}
+
+@media (prefers-color-scheme: dark) {
+  .discover-business-modal__overlay,
+  .discover-business-modal {
+    --dbm-bg: #16181d;
+    --dbm-bg-subtle: #1d2026;
+    --dbm-border: #2a2e35;
+    --dbm-text: #f3f4f6;
+    --dbm-text-muted: #a1a7b3;
+    --dbm-text-faint: #7b828e;
+    --dbm-avatar-bg: #2a2e35;
+    --dbm-avatar-text: #d1d5db;
+    --dbm-close-bg: rgba(255, 255, 255, 0.08);
+    --dbm-close-bg-hover: rgba(255, 255, 255, 0.16);
+    --dbm-close-text: #d1d5db;
+    --dbm-close-text-hover: #ffffff;
+    --dbm-overlay-bg: rgba(0, 0, 0, 0.7);
+    --dbm-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    --dbm-focus: #748ffc;
+    --dbm-badge-bg: #2a2e35;
+    --dbm-badge-text: #a1a7b3;
+    --dbm-badge-active-bg: rgba(22, 101, 52, 0.25);
+    --dbm-badge-active-text: #86efac;
+    --dbm-divider: #24272e;
+  }
+}
+
+/* ============================================================
+   OVERLAY
+   ============================================================ */
+.discover-business-modal__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  background: var(--dbm-overlay-bg);
+  backdrop-filter: blur(3px);
+}
+
+/* ============================================================
+   PANEL
+   ============================================================ */
+.discover-business-modal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 640px;
+  max-height: min(90vh, 860px);
+  overflow: hidden;
+  border-radius: 22px;
+  background: var(--dbm-bg);
+  color: var(--dbm-text);
+  border: 1px solid var(--dbm-border);
+  box-shadow: var(--dbm-shadow);
+  animation: discover-business-modal-in 0.18s ease-out;
+}
+
+@keyframes discover-business-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ============================================================
+   CLOSE BUTTON
+   ============================================================ */
+.discover-business-modal__close {
+  position: absolute;
+  top: 1.1rem;
+  right: 1.1rem;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--dbm-close-bg);
+  color: var(--dbm-close-text);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.discover-business-modal__close:hover {
+  background: var(--dbm-close-bg-hover);
+  color: var(--dbm-close-text-hover);
+}
+
+.discover-business-modal__close:focus-visible {
+  outline: 3px solid var(--dbm-focus);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   PROFILE-STYLE HEADER
+   ============================================================ */
+.discover-business-modal__header {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  padding: 2.25rem 2.25rem 1.6rem;
+  padding-right: 4.5rem; /* room for close button */
+  border-bottom: 1px solid var(--dbm-divider);
+}
+
+.discover-business-modal__avatar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 128px;
+  height: 128px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--dbm-avatar-bg);
+  color: var(--dbm-avatar-text);
+  font-weight: 700;
+  font-size: 3rem;
+  box-shadow: 0 0 0 4px var(--dbm-bg), 0 0 0 5px var(--dbm-border);
+}
+
+.discover-business-modal__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.discover-business-modal__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+}
+
+.discover-business-modal__name {
+  margin: 0;
+  font-size: 2.6rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--dbm-text);
+  word-break: break-word;
+}
+
+.discover-business-modal__category {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 500;
+  color: var(--dbm-text-muted);
+  line-height: 1.3;
+}
+
+/* Stats row */
+.discover-business-modal__stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.6rem;
+  margin-top: 0.5rem;
+}
+
+.discover-business-modal__stat {
+  font-size: 1.35rem;
+  color: var(--dbm-text-muted);
+  white-space: nowrap;
+}
+
+.discover-business-modal__stat strong {
+  color: var(--dbm-text);
+  font-weight: 700;
+}
+
+/* Badge */
+.discover-business-modal__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  background: var(--dbm-badge-bg);
+  color: var(--dbm-badge-text);
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.discover-business-modal__badge--active {
+  background: var(--dbm-badge-active-bg);
+  color: var(--dbm-badge-active-text);
+}
+
+/* ============================================================
+   BODY
+   ============================================================ */
+.discover-business-modal__body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 2rem 2.25rem 2.25rem;
+}
+
+/* ============================================================
+   SECTIONS
+   ============================================================ */
+.discover-business-modal__section {
+  margin-bottom: 2.25rem;
+}
+
+.discover-business-modal__section:last-child {
+  margin-bottom: 0;
+}
+
+.discover-business-modal__section-title {
+  margin: 0 0 1rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--dbm-text-faint);
+}
+
+.discover-business-modal__desc {
+  margin: 0;
+  font-size: 1.65rem;
+  line-height: 1.6;
+  color: var(--dbm-text-muted);
+  white-space: pre-wrap;
+}
+
+/* ============================================================
+   INFO LIST (label / value rows)
+   ============================================================ */
+.discover-business-modal__info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: 16px;
+  background: var(--dbm-bg-subtle);
+  border: 1px solid var(--dbm-divider);
+  overflow: hidden;
+}
+
+.discover-business-modal__info-row {
+  display: grid;
+  grid-template-columns: 160px minmax(0, 1fr);
+  gap: 1rem;
+  align-items: baseline;
+  padding: 1rem 1.35rem;
+  border-bottom: 1px solid var(--dbm-divider);
+}
+
+.discover-business-modal__info-row:last-child {
+  border-bottom: none;
+}
+
+.discover-business-modal__info-label {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--dbm-text-faint);
+  line-height: 1.4;
+}
+
+.discover-business-modal__info-value {
+  font-size: 1.6rem;
+  color: var(--dbm-text);
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 640px) {
+  .discover-business-modal {
+    max-width: 100%;
+    max-height: 94vh;
+    border-radius: 18px;
+  }
+
+  .discover-business-modal__header {
+    padding: 1.6rem 1.5rem 1.2rem;
+    padding-right: 4rem;
+    gap: 1rem;
+  }
+
+  .discover-business-modal__avatar {
+    width: 88px;
+    height: 88px;
+    font-size: 2.1rem;
+  }
+
+  .discover-business-modal__name {
+    font-size: 1.9rem;
+  }
+
+  .discover-business-modal__category {
+    font-size: 1.2rem;
+  }
+
+  .discover-business-modal__stat {
+    font-size: 1.1rem;
+  }
+
+  .discover-business-modal__body {
+    padding: 1.5rem 1.5rem 1.75rem;
+  }
+
+  .discover-business-modal__section-title {
+    font-size: 1.05rem;
+  }
+
+  .discover-business-modal__desc {
+    font-size: 1.3rem;
+  }
+
+  .discover-business-modal__info-row {
+    grid-template-columns: 110px minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+  }
+
+  .discover-business-modal__info-label {
+    font-size: 1.05rem;
+  }
+
+  .discover-business-modal__info-value {
+    font-size: 1.3rem;
+  }
+}
+
+/* ============================================================
+   LOCK PAGE SCROLL WHILE OPEN
+   ============================================================ */
+body:has(.discover-business-modal__overlay) {
+  overflow: hidden;
+}

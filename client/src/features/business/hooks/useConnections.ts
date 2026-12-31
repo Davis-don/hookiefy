@@ -13,7 +13,10 @@ import {
   updateConnectionStatus,
   type ConnectionStatus,
   type SuggestionsResponse,
+  type SuggestionMatch,
 } from "../api/connections";
+
+export type { ConnectionStatus, SuggestionsResponse, SuggestionMatch };
 
 export const connectionKeys = {
   all: ["business-connections"] as const,

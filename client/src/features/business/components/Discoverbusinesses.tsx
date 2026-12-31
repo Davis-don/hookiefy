@@ -7,7 +7,9 @@ import type { Business } from "../../individual/api/businesses";
 import {
   useSuggestions,
   useCreateConnection,
+  type SuggestionMatch,
 } from "../hooks/useConnections";
+import DiscoverBusinessModal from "./DiscoverBusinessModal";
 
 import "./discoverbusinesses.css";
 
@@ -16,6 +18,7 @@ type Ctx = { business: Business | undefined };
 export default function Discoverbusinesses() {
   const { business } = useOutletContext<Ctx>();
   const [pendingId, setPendingId] = useState<string | null>(null);
+  const [modalBiz, setModalBiz] = useState<SuggestionMatch | null>(null);
 
   const { data, isLoading, isError, error, refetch } = useSuggestions(
     business?.id,
@@ -25,8 +28,15 @@ export default function Discoverbusinesses() {
 
   if (!business) return null;
 
-  const handleConnect = (receiverId: string, receiverName: string) => {
+  const handleConnect = (
+    e: React.MouseEvent,
+    receiverId: string,
+    receiverName: string,
+  ) => {
+    e.stopPropagation();
+
     setPendingId(receiverId);
+
     createMutation.mutate(
       { receiver: receiverId },
       {
@@ -45,15 +55,10 @@ export default function Discoverbusinesses() {
 
   return (
     <div className="discover-businesses">
-      <header className="discover-businesses__header">
-        <h2 className="discover-businesses__title">Discover Businesses</h2>
-        <p className="discover-businesses__subtitle">
-          Businesses in your category you might want to connect with.
-        </p>
-      </header>
-
       {isLoading && (
-        <div className="discover-businesses__state">Loading suggestions…</div>
+        <div className="discover-businesses__state">
+          Loading suggestions…
+        </div>
       )}
 
       {isError && (
@@ -62,6 +67,7 @@ export default function Discoverbusinesses() {
             Could not load suggestions
             {error instanceof Error ? `: ${error.message}` : "."}
           </p>
+
           <button
             type="button"
             className="discover-businesses__retry"
@@ -83,43 +89,64 @@ export default function Discoverbusinesses() {
           {data.results.map((biz) => {
             const isPending = pendingId === biz.id;
 
-            // Short description — fall back to the first match reason
-            // if the business has no description set.
             const secondary =
               biz.description?.trim() ||
-              biz.match_reasons[0] ||
+              biz.location?.trim() ||
               "Suggested business";
 
             return (
               <li key={biz.id} className="discover-businesses__card">
-                <div className="discover-businesses__avatar">
-                  {biz.logo_url ? (
-                    <img src={biz.logo_url} alt="" />
-                  ) : (
-                    <span aria-hidden>
-                      {biz.name.charAt(0).toUpperCase()}
-                    </span>
-                  )}
-                </div>
-
-                <div className="discover-businesses__body">
-                  <h3 className="discover-businesses__name">{biz.name}</h3>
-                  <p className="discover-businesses__handle">{secondary}</p>
-                </div>
-
-                <button
-                  type="button"
-                  className="discover-businesses__connect"
-                  onClick={() => handleConnect(biz.id, biz.name)}
-                  disabled={isPending || createMutation.isPending}
+                <div
+                  className="discover-businesses__row"
+                  onClick={() => setModalBiz(biz)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setModalBiz(biz);
+                    }
+                  }}
                 >
-                  {isPending ? "Sending…" : "Connect"}
-                </button>
+                  <div className="discover-businesses__avatar">
+                    {biz.logo_url ? (
+                      <img src={biz.logo_url} alt="" />
+                    ) : (
+                      <span aria-hidden>
+                        {biz.name.charAt(0).toUpperCase()}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="discover-businesses__body">
+                    <h3 className="discover-businesses__name">
+                      {biz.name}
+                    </h3>
+
+                    <p className="discover-businesses__handle">
+                      {secondary}
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="discover-businesses__connect"
+                    onClick={(e) => handleConnect(e, biz.id, biz.name)}
+                    disabled={isPending || createMutation.isPending}
+                  >
+                    {isPending ? "Sending…" : "Connect"}
+                  </button>
+                </div>
               </li>
             );
           })}
         </ul>
       )}
+
+      <DiscoverBusinessModal
+        biz={modalBiz}
+        onClose={() => setModalBiz(null)}
+      />
     </div>
   );
 }
