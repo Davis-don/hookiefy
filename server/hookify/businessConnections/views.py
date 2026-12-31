@@ -290,6 +290,9 @@ def create_connection(request, business_id):
                 message=request.data["message"],
             )
 
+        # Only the PENDING request notification is created — sent to
+        # the receiver. Acceptance/rejection/blocking do NOT create
+        # notifications for the requester.
         _notify(
             recipient=receiver.owner,
             actor_business=requester,
@@ -316,6 +319,12 @@ def create_connection(request, business_id):
 # UPDATE CONNECTION STATUS
 # PATCH /businessConnections/connections/<connection_id>/status/
 # Body: { "status": "accepted" | "rejected" | "blocked", "message": "optional" }
+#
+# NOTE: No notification is created for the requester here.
+# The only notification in the connection flow is the PENDING
+# request sent to the receiver (created in create_connection).
+# This view only clears the receiver's pending notification
+# (marks it read) once they respond.
 # ============================================================
 
 @api_view(["PATCH"])
@@ -364,31 +373,9 @@ def update_connection_status(request, connection_id):
                 message=request.data["message"],
             )
 
+        # Clear the receiver's pending notification — no new
+        # notification is created for the requester.
         _resolve_connection_notifications(conn, new_status)
-
-        verb_map = {
-            "accepted": (
-                "connection_accepted",
-                f"{conn.receiver.name} accepted your connection request.",
-            ),
-            "rejected": (
-                "connection_rejected",
-                f"{conn.receiver.name} rejected your connection request.",
-            ),
-            "blocked": (
-                "connection_removed",
-                f"{conn.receiver.name} blocked the connection.",
-            ),
-        }
-        verb, message = verb_map[new_status]
-
-        _notify(
-            recipient=conn.requester.owner,
-            actor_business=conn.receiver,
-            target_business=conn.requester,
-            verb=verb,
-            message=message,
-        )
 
     return Response(
         {
@@ -407,6 +394,10 @@ def update_connection_status(request, connection_id):
 # ============================================================
 # DELETE CONNECTION
 # DELETE /businessConnections/connections/<connection_id>/delete/
+#
+# NOTE: No notification is created on delete either.
+# Any unread notifications between the two businesses are
+# simply marked read.
 # ============================================================
 
 @api_view(["DELETE"])
@@ -434,15 +425,6 @@ def delete_connection(request, connection_id):
             status=status.HTTP_403_FORBIDDEN,
         )
 
-    if conn.requester.owner_id == user_id:
-        other_owner = conn.receiver.owner
-        actor_business = conn.requester
-        target_business = conn.receiver
-    else:
-        other_owner = conn.requester.owner
-        actor_business = conn.receiver
-        target_business = conn.requester
-
     with transaction.atomic():
         Notification.objects.filter(
             Q(
@@ -457,14 +439,6 @@ def delete_connection(request, connection_id):
             ),
             is_read=False,
         ).update(is_read=True)
-
-        _notify(
-            recipient=other_owner,
-            actor_business=actor_business,
-            target_business=target_business,
-            verb="connection_removed",
-            message=f"{actor_business.name} removed the connection.",
-        )
 
         conn.delete()
 

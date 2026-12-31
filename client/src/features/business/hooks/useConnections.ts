@@ -39,13 +39,16 @@ export const connectionKeys = {
 export function useSuggestions(
   businessId: string | undefined,
   page = 1,
-  pageSize = 10,
+  pageSize = 20,
 ) {
   return useQuery<SuggestionsResponse>({
     queryKey: connectionKeys.suggestions(businessId ?? "", page),
     queryFn: () => fetchSuggestions(businessId!, page, pageSize),
     enabled: !!businessId,
-    staleTime: 30_000,
+    staleTime: 10_000,          // considered fresh for 10s
+    refetchInterval: 20_000,    // poll every 20s while mounted
+    refetchOnWindowFocus: true, // refetch when the tab regains focus
+    refetchOnReconnect: true,   // refetch when the network comes back
     placeholderData: (previous) => previous,
   });
 }
@@ -55,7 +58,10 @@ export function usePendingConnections(businessId: string | undefined) {
     queryKey: connectionKeys.pending(businessId ?? ""),
     queryFn: () => fetchPendingConnections(businessId!),
     enabled: !!businessId,
-    staleTime: 15_000,
+    staleTime: 10_000,
+    refetchInterval: 20_000,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: true,
   });
 }
 
@@ -78,6 +84,9 @@ export function useCreateConnection(
     onSuccess: (...args) => {
       qc.invalidateQueries({
         queryKey: connectionKeys.suggestionsAll(businessId),
+      });
+      qc.invalidateQueries({
+        queryKey: connectionKeys.pending(businessId),
       });
 
       options?.onSuccess?.(...args);
