@@ -1,9 +1,9 @@
 // src/components/dashboard/DashboardHeader.tsx
 import { useEffect, useRef, useState } from 'react'
-import { NavLink, useLocation, useNavigate } from 'react-router-dom'
+import {  useLocation, useNavigate } from 'react-router-dom'
 import {
   FiSun, FiMoon, FiMenu,
-  FiUser, FiPower,
+  FiPower,
 } from 'react-icons/fi'
 
 import ProfileAvatar from '../ProfileAvatar/ProfileAvatar'
@@ -22,11 +22,6 @@ const TITLES: Record<string, string> = {
   listing: 'Discover',
   business: 'Discover',
 }
-
-/* Account menu — shown in the mobile 3-lines popover */
-const ACCOUNT = [
-  { label: 'Profile', to: '/account/individual/profile', icon: <FiUser size={18} /> },
-]
 
 function DashboardHeader({ theme, onToggleTheme }: HeaderProps) {
   const location = useLocation()
@@ -96,21 +91,6 @@ function DashboardHeader({ theme, onToggleTheme }: HeaderProps) {
 
           {menuOpen && (
             <div className="dash-menu-popover" role="menu">
-              {ACCOUNT.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  className="dash-menu-item"
-                  onClick={() => setMenuOpen(false)}
-                  role="menuitem"
-                >
-                  <span className="dash-menu-icon">{item.icon}</span>
-                  {item.label}
-                </NavLink>
-              ))}
-
-              <div className="dash-menu-sep" />
-
               <button
                 type="button"
                 className="dash-menu-item is-danger"
