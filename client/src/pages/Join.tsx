@@ -6,6 +6,7 @@ import { useGoogleLogin } from '@react-oauth/google'
 
 import Reveal from '../components/reveal/Reveal'
 import Spinner from '../components/Spinner/Spinner'
+import Appopennerspinner from '../components/appopener/Appopennerspinner'
 import { useAuth } from '../hooks/useAuth'
 import './join.css'
 
@@ -21,6 +22,30 @@ function GoogleIcon() {
       <path fill="#FF3D00" d="M6.306 14.691l6.571 4.819C14.655 15.108 18.961 12 24 12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 16.318 4 9.656 8.337 6.306 14.691z" />
       <path fill="#4CAF50" d="M24 44c5.166 0 9.86-1.977 13.409-5.192l-6.19-5.238C29.211 35.091 26.715 36 24 36c-5.202 0-9.619-3.317-11.283-7.946l-6.522 5.025C9.505 39.556 16.227 44 24 44z" />
       <path fill="#1976D2" d="M43.611 20.083H42V20H24v8h11.303c-1.649 4.657-6.08 8-11.303 8-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z" />
+    </svg>
+  )
+}
+
+
+// ============================================================
+// SUCCESS CHECK
+// ============================================================
+
+function SuccessCheck() {
+  return (
+    <svg className="google-success-check" viewBox="0 0 52 52" aria-hidden="true">
+      <circle
+        className="google-success-circle"
+        cx="26"
+        cy="26"
+        r="24"
+        fill="none"
+      />
+      <path
+        className="google-success-mark"
+        fill="none"
+        d="M14 27l8 8 16-16"
+      />
     </svg>
   )
 }
@@ -88,6 +113,9 @@ function Join() {
   const [password, setPassword] = useState('')
   const [password2, setPassword2] = useState('')
 
+  // ── Google success state ─────────────────────────────────
+  const [googleSuccess, setGoogleSuccess] = useState(false)
+
   // ── Live rule checks ─────────────────────────────────────
   const ruleResults = useMemo(
     () =>
@@ -108,6 +136,7 @@ function Join() {
     onSuccess: async ({ code }) => {
       try {
         await googleSignIn(code)
+        setGoogleSuccess(true)
       } catch {
         // useAuth surfaces the error; nothing extra needed here
       }
@@ -120,9 +149,6 @@ function Join() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
 
-    // Both password fields are always sent to the backend.
-    // The server is the single source of truth for strength
-    // and match validation — do not short-circuit here.
     register({
       first_name: first_name.trim(),
       last_name: last_name.trim(),
@@ -159,7 +185,7 @@ function Join() {
                 type="button"
                 className="join-google-btn"
                 onClick={() => googleLogin()}
-                disabled={isSubmitting || isGooglePending}
+                disabled={isSubmitting || isGooglePending || googleSuccess}
               >
                 <span className="join-google-icon">
                   <GoogleIcon />
@@ -327,7 +353,12 @@ function Join() {
               <button
                 type="submit"
                 className="join-submit-btn"
-                disabled={isSubmitting || !allRulesPassed || !passwordsMatch}
+                disabled={
+                  isSubmitting ||
+                  !allRulesPassed ||
+                  !passwordsMatch ||
+                  googleSuccess
+                }
               >
                 {isRegistering ? (
                   <span className="join-btn-loading">
@@ -349,7 +380,7 @@ function Join() {
                   type="button"
                   className="join-signin-link"
                   onClick={() => navigate('/signin')}
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || googleSuccess}
                 >
                   Sign in
                 </button>
@@ -359,13 +390,20 @@ function Join() {
         </div>
       </div>
 
-      {isGooglePending && (
-        <Spinner
-          size="xl"
-          variant="brand"
-          label="Signing you in with Google…"
-          fullscreen
-        />
+      {/* Google loading — Appopennerspinner replaces the blue Spinner */}
+      {isGooglePending && <Appopennerspinner />}
+
+      {/* Google success overlay */}
+      {googleSuccess && (
+        <div className="google-success-overlay" role="status" aria-live="polite">
+          <div className="google-success-card">
+            <SuccessCheck />
+            <p className="google-success-title">Google sign-in successful</p>
+            <p className="google-success-subtitle">
+              Taking you to your dashboard…
+            </p>
+          </div>
+        </div>
       )}
     </div>
   )

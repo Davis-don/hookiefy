@@ -215,6 +215,7 @@ def _ensure_profile(user):
 
 
 def _serialize_user_only(user):
+    profile = getattr(user, "profile", None)
     return {
         "id": str(user.id),
         "email": user.email,
@@ -224,6 +225,7 @@ def _serialize_user_only(user):
             f"{user.first_name} {user.last_name}".strip()
             or user.email
         ),
+        "role": profile.role if profile else "individual",
         "is_active": user.is_active,
         "date_joined": user.date_joined,
         "last_login": user.last_login,

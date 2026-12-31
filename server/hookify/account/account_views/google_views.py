@@ -112,6 +112,12 @@ def google_auth(request):
 
     Request body: {"code": "<google-auth-code>"}
     The client never handles or sees an ID token.
+
+    Rules:
+      - If the Google ID is already linked → login.
+      - If the email exists as a LOCAL account → reject with a
+        clear message (no silent linking).
+      - If the email does not exist → create a new account.
     """
 
     code = request.data.get("code")
@@ -153,6 +159,7 @@ def google_auth(request):
     # ── 2. Lookup / link / create ────────────────────────────
     try:
         with transaction.atomic():
+            # 2a. Existing Google-linked profile → login
             profile = (
                 UserProfile.objects
                 .select_related("user")
@@ -168,6 +175,7 @@ def google_auth(request):
                         status=status.HTTP_403_FORBIDDEN,
                     )
             else:
+                # 2b. No Google link — check the email
                 user = (
                     Accounts.objects
                     .select_related("profile")
@@ -181,6 +189,22 @@ def google_auth(request):
                         defaults={"role": "individual"},
                     )
 
+                    # ⚠️ Email exists but was NOT created via Google
+                    if existing_profile.auth_provider == "local":
+                        return Response(
+                            {
+                                "message": (
+                                    "This email is already registered with "
+                                    "a password. Please sign in with your "
+                                    "email and password instead. "
+                                    "If you want to use Google, first "
+                                    "sign in and link it from your account."
+                                )
+                            },
+                            status=status.HTTP_409_CONFLICT,
+                        )
+
+                    # Email exists via Google but different google_id
                     if (
                         existing_profile.google_id
                         and existing_profile.google_id != google_id
@@ -193,24 +217,26 @@ def google_auth(request):
                             status=status.HTTP_409_CONFLICT,
                         )
 
+                    # Existing Google profile with a different id — link
                     existing_profile.google_id = google_id
                     existing_profile.auth_provider = "google"
+                    profile_fields = ["google_id", "auth_provider"]
 
-                    update_fields = ["google_id", "auth_provider"]
-
+                    user_fields = []
                     if not user.first_name:
                         user.first_name = google_data["first_name"]
-                        update_fields.append("first_name")
+                        user_fields.append("first_name")
 
                     if not user.last_name:
                         user.last_name = google_data["last_name"]
-                        update_fields.append("last_name")
+                        user_fields.append("last_name")
 
-                    user.save(update_fields=update_fields)
-                    existing_profile.save(
-                        update_fields=["google_id", "auth_provider"]
-                    )
+                    if user_fields:
+                        user.save(update_fields=user_fields)
+
+                    existing_profile.save(update_fields=profile_fields)
                 else:
+                    # 2c. Brand new account — create
                     user = Accounts.objects.create_user(
                         email=email,
                         first_name=google_data["first_name"] or "User",

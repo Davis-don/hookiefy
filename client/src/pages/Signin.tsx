@@ -6,6 +6,7 @@ import { useGoogleLogin } from '@react-oauth/google'
 
 import Reveal from '../components/reveal/Reveal'
 import Spinner from '../components/Spinner/Spinner'
+import Appopennerspinner from '../components/appopener/Appopennerspinner'
 import { useAuth } from '../hooks/useAuth'
 import './signin.css'
 
@@ -39,6 +40,30 @@ function GoogleLogo() {
 
 
 // ============================================================
+// SUCCESS CHECK
+// ============================================================
+
+function SuccessCheck() {
+  return (
+    <svg className="google-success-check" viewBox="0 0 52 52" aria-hidden="true">
+      <circle
+        className="google-success-circle"
+        cx="26"
+        cy="26"
+        r="24"
+        fill="none"
+      />
+      <path
+        className="google-success-mark"
+        fill="none"
+        d="M14 27l8 8 16-16"
+      />
+    </svg>
+  )
+}
+
+
+// ============================================================
 // COMPONENT
 // ============================================================
 
@@ -56,6 +81,9 @@ function Signin() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
 
+  // ── Google success state ─────────────────────────────────
+  const [googleSuccess, setGoogleSuccess] = useState(false)
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     loginMutation.mutate({ email: email.trim(), password })
@@ -65,8 +93,13 @@ function Signin() {
   const googleLogin = useGoogleLogin({
     flow: 'auth-code',
     scope: 'openid email profile',
-    onSuccess: ({ code }) => {
-      googleSignIn(code)
+    onSuccess: async ({ code }) => {
+      try {
+        await googleSignIn(code)
+        setGoogleSuccess(true)
+      } catch {
+        // useAuth surfaces the error; nothing extra needed here
+      }
     },
     onError: (err) => {
       console.error('[Google] Authentication failed', err.error)
@@ -111,12 +144,14 @@ function Signin() {
                 type="button"
                 className="signin-google-btn"
                 onClick={() => googleLogin()}
-                disabled={isSubmitting || isGooglePending}
+                disabled={isSubmitting || isGooglePending || googleSuccess}
               >
                 <span className="signin-google-icon">
                   <GoogleLogo />
                 </span>
-                {isGooglePending ? 'Signing you in…' : 'Sign in with Google'}
+                {isGooglePending
+                  ? 'Signing you in…'
+                  : 'Sign in with Google'}
               </button>
 
               <div className="signin-divider">
@@ -187,7 +222,7 @@ function Signin() {
               <button
                 type="submit"
                 className="signin-submit-btn"
-                disabled={isSubmitting}
+                disabled={isSubmitting || googleSuccess}
               >
                 {isLoggingIn ? (
                   <span className="signin-btn-loading">
@@ -209,7 +244,7 @@ function Signin() {
                   type="button"
                   className="signin-join-link"
                   onClick={() => navigate('/join')}
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || googleSuccess}
                 >
                   Join now
                 </button>
@@ -219,13 +254,20 @@ function Signin() {
         </div>
       </div>
 
-      {isGooglePending && (
-        <Spinner
-          size="xl"
-          variant="brand"
-          label="Signing you in with Google…"
-          fullscreen
-        />
+      {/* Google loading — Appopennerspinner replaces the blue Spinner */}
+      {isGooglePending && <Appopennerspinner />}
+
+      {/* Google success overlay */}
+      {googleSuccess && (
+        <div className="google-success-overlay" role="status" aria-live="polite">
+          <div className="google-success-card">
+            <SuccessCheck />
+            <p className="google-success-title">Google sign-in successful</p>
+            <p className="google-success-subtitle">
+              Taking you to your dashboard…
+            </p>
+          </div>
+        </div>
       )}
     </div>
   )

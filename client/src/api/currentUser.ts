@@ -16,6 +16,7 @@ export type UserInfo = {
   first_name: string
   last_name: string
   full_name: string
+  role: string
   is_active: boolean
   date_joined: string
   last_login: string | null
@@ -48,8 +49,6 @@ const API_BASE = import.meta.env.VITE_API_URL
 // ════════════════════════════════════════════════════════
 
 function getAccessToken(): string | null {
-  // Zustand persist rehydrates localStorage on module load,
-  // so this is always the current in-memory value.
   return useAuthStore.getState().access
 }
 
