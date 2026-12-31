@@ -98,14 +98,42 @@ function isPrivileged(user?: AuthUser): boolean {
 // FETCH HELPERS
 // ============================================================
 
+/**
+ * Flatten a DRF error payload into a single human-readable string.
+ *
+ * DRF error shapes we handle:
+ *   { "message": "..." }
+ *   { "email": ["..."] }
+ *   { "password": ["rule 1", "rule 2", ...] }
+ *   { "non_field_errors": ["..."] }
+ *   { "password2": ["Passwords do not match..."] }
+ *
+ * All messages are joined with " " so the toast shows every
+ * rule that failed (e.g. all password-strength rules at once).
+ */
 function extractError(data: unknown, fallback: string): string {
   if (typeof data !== 'object' || data === null) return fallback
+
   const obj = data as Record<string, unknown>
-  return String(
-    obj.message ||
-    Object.values(obj).flat()[0] ||
-    fallback
-  )
+
+  // Preferred: explicit top-level message
+  if (typeof obj.message === 'string' && obj.message.trim()) {
+    return obj.message
+  }
+
+  const parts: string[] = []
+
+  for (const value of Object.values(obj)) {
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        if (typeof item === 'string' && item.trim()) parts.push(item)
+      }
+    } else if (typeof value === 'string' && value.trim()) {
+      parts.push(value)
+    }
+  }
+
+  return parts.length ? parts.join(' ') : fallback
 }
 
 async function loginUser(payload: LoginPayload): Promise<AuthResponse> {
@@ -120,10 +148,22 @@ async function loginUser(payload: LoginPayload): Promise<AuthResponse> {
 }
 
 async function registerUser(payload: RegisterPayload): Promise<AuthResponse> {
+  // Defensive: both password fields must reach the server so it can
+  // run its own strength + match validation.
+  if (!payload.password || !payload.password2) {
+    throw new Error('Password and confirmation are both required.')
+  }
+
   const res = await fetch(`${API_BASE}/account/register/`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
+    body: JSON.stringify({
+      first_name: payload.first_name,
+      last_name: payload.last_name,
+      email: payload.email,
+      password: payload.password,
+      password2: payload.password2,
+    }),
   })
   const data = await res.json()
   if (!res.ok) throw new Error(extractError(data, 'Registration failed.'))
@@ -189,6 +229,7 @@ export function useAuth() {
   const registerMutation = useMutation({
     mutationFn: registerUser,
     onSuccess: (data) => {
+      // Backend now returns a strength confirmation in `message`.
       success(data.message || 'Account created successfully.')
       navigate('/signin', { replace: true })
     },

@@ -30,6 +30,9 @@ CLOUDINARY_FOLDER = "seed_listings"
 CLOUDINARY_PREFIX = "seed_listing"
 IMAGE_EXTENSIONS = (".jpg", ".jpeg", ".png", ".webp")
 
+# Password for every seeded user — ten zeros.
+SEED_PASSWORD = "0000000000"
+
 
 # ============================================================
 # STATIC POOLS
@@ -94,9 +97,6 @@ LOCAL_STREETS = [
 
 # ============================================================
 # LISTING TEMPLATES — keyed by CATEGORY SLUG
-# (unchanged — each template has an optional `subcategory` slug
-#  preference; if that slug doesn't exist in the DB, we fall back
-#  to a random active subcategory of the same category.)
 # ============================================================
 
 LISTING_TEMPLATES = {
@@ -1272,14 +1272,6 @@ def _pick_template(category_slug: str | None):
 
 
 def _pick_subcategory(category: Category, template: dict) -> Subcategory | None:
-    """
-    Pick an active subcategory that BELONGS to `category`.
-    Preference: template['subcategory'] slug (if it exists under this
-    category). Otherwise: a random active subcategory of the category.
-    Returns None ONLY if the category has no active subcategories —
-    callers should skip listing creation in that case (the model
-    requires a subcategory, and it must be a child of `category`).
-    """
     preferred_slug = template.get("subcategory")
     if preferred_slug:
         sub = (
@@ -1308,16 +1300,6 @@ def _pick_logo(image_pool):
 # ============================================================
 
 def _create_listing(idx, offset, business, image_pool):
-    """
-    Create one seeded listing under `business`.
-
-    - `category` is always `business.category` (backend requires
-      business.category == listing.category).
-    - `subcategory` is always a child of that category (backend
-      requires subcategory.category_id == category.id).
-    Returns (listing, prop_count, img_count) or None if the business's
-    category has no active subcategories.
-    """
     category = business.category
     if category is None:
         return None
@@ -1326,7 +1308,6 @@ def _create_listing(idx, offset, business, image_pool):
 
     subcategory = _pick_subcategory(category, template)
     if subcategory is None:
-        # Model requires subcategory; skip this business silently.
         return None
 
     title = f"{template['title']} #{offset + idx + 1}"
@@ -1415,6 +1396,180 @@ def _seed_interests(users, categories, self):
 
 
 # ============================================================
+# CONNECTIONS + NOTIFICATIONS
+# ============================================================
+
+def _seed_connections_and_notifications(businesses, self):
+    """
+    Seed realistic BusinessConnection rows between the seeded
+    businesses, plus the matching notifications.
+
+    Behaviour mirrored from the real API:
+      - A `pending` connection creates ONE notification:
+        connection_request, sent to the receiver's owner, with
+        actor_business=requester and target_business=receiver.
+        That notification stays unread (the receiver hasn't responded yet).
+      - `accepted` / `rejected` / `blocked` rows do NOT create any
+        notification — only the pending request ever did. We still mark
+        the original pending notification as read to simulate the
+        receiver having responded.
+      - A small number of connections are created in the "blocked"
+        state to make the UI exercise every status.
+    """
+    from businessConnections.models import BusinessConnection, ConnectionMessage
+    from notifications.models import Notification
+
+    if len(businesses) < 2:
+        return {"connections": 0, "pending": 0, "messages": 0, "notifications": 0}
+
+    # Target roughly 1 connection per 2 businesses, capped at 200.
+    desired = min(200, max(1, len(businesses) // 2))
+
+    # Build unique unordered pairs so we never create duplicates.
+    seen_pairs: set[tuple[str, str]] = set()
+    connections_created = 0
+    pending_created = 0
+    messages_created = 0
+    notifications_created = 0
+
+    # Status distribution — realistic app: mostly accepted, some pending,
+    # a few rejected/blocked.
+    status_weights = [
+        ("accepted", 60),
+        ("pending", 25),
+        ("rejected", 10),
+        ("blocked", 5),
+    ]
+    statuses = [s for s, _ in status_weights]
+    weights = [w for _, w in status_weights]
+
+    # Deterministic-ish pairing so re-runs don't cascade-create infinite rows.
+    attempts = 0
+    max_attempts = desired * 4
+
+    while connections_created < desired and attempts < max_attempts:
+        attempts += 1
+
+        a = random.choice(businesses)
+        b = random.choice(businesses)
+        if a.id == b.id:
+            continue
+
+        # Canonical unordered pair key
+        key = tuple(sorted((str(a.id), str(b.id))))
+        if key in seen_pairs:
+            continue
+
+        # Don't connect businesses owned by the same user (realistic)
+        if a.owner_id == b.owner_id:
+            continue
+
+        seen_pairs.add(key)
+
+        # Randomly choose direction — requester / receiver
+        if random.random() < 0.5:
+            requester, receiver = a, b
+        else:
+            requester, receiver = b, a
+
+        # Skip if a connection already exists in either direction
+        if BusinessConnection.objects.filter(
+            requester=requester, receiver=receiver
+        ).exists() or BusinessConnection.objects.filter(
+            requester=receiver, receiver=requester
+        ).exists():
+            continue
+
+        status_choice = random.choices(statuses, weights=weights, k=1)[0]
+
+        conn = BusinessConnection.objects.create(
+            requester=requester,
+            receiver=receiver,
+            status=status_choice,
+        )
+
+        # Backdate so the timeline looks natural
+        days_ago = random.randint(0, 60)
+        hours_ago = random.randint(0, 23)
+        ts = timezone.now() - timedelta(days=days_ago, hours=hours_ago)
+        BusinessConnection.objects.filter(id=conn.id).update(
+            created_at=ts,
+            updated_at=ts if status_choice == "pending"
+            else ts + timedelta(hours=random.randint(1, 72)),
+        )
+
+        connections_created += 1
+
+        # Optional opening message on the request (~30% of the time)
+        if random.random() < 0.3:
+            ConnectionMessage.objects.create(
+                connection=conn,
+                sender=requester,
+                message=random.choice([
+                    "Hi, would love to collaborate with you.",
+                    "We think our businesses could work well together.",
+                    "Let's connect — we have a service you might need.",
+                    "Reaching out to explore a partnership.",
+                    "Hello! Interested in working with you.",
+                ]),
+            )
+            messages_created += 1
+
+        # ── Notification: ONLY for pending requests, ONLY to the receiver ──
+        if status_choice == "pending":
+            # Make sure we don't create duplicates if the pair was
+            # previously seeded as pending.
+            notif = Notification.objects.create(
+                recipient=receiver.owner,
+                actor_business=requester,
+                target_business=receiver,
+                verb="connection_request",
+                message=(
+                    f"{requester.name} wants to connect with {receiver.name}."
+                ),
+                is_read=False,
+            )
+            Notification.objects.filter(id=notif.id).update(
+                created_at=ts,
+                read_at=None,
+            )
+            notifications_created += 1
+            pending_created += 1
+        else:
+            # Simulate the receiver having already responded:
+            # create the original request notification, then mark it read.
+            notif = Notification.objects.create(
+                recipient=receiver.owner,
+                actor_business=requester,
+                target_business=receiver,
+                verb="connection_request",
+                message=(
+                    f"{requester.name} wants to connect with {receiver.name}."
+                ),
+                is_read=True,
+            )
+            Notification.objects.filter(id=notif.id).update(
+                created_at=ts,
+                read_at=ts + timedelta(hours=random.randint(1, 48)),
+            )
+            notifications_created += 1
+
+    self.stdout.write(
+        f"  OK {connections_created} connections "
+        f"({pending_created} pending, {connections_created - pending_created} responded)"
+    )
+    self.stdout.write(f"  OK {messages_created} connection messages")
+    self.stdout.write(f"  OK {notifications_created} notifications")
+
+    return {
+        "connections": connections_created,
+        "pending": pending_created,
+        "messages": messages_created,
+        "notifications": notifications_created,
+    }
+
+
+# ============================================================
 # COMMAND
 # ============================================================
 
@@ -1469,9 +1624,6 @@ class Command(BaseCommand):
                 "Run the categories seed migration first."
             )
 
-        # Only categories that have at least one active subcategory can
-        # back listings (the model requires a subcategory). We still seed
-        # businesses under all categories, but listings need a usable one.
         usable_categories = [
             c for c in categories
             if c.subcategories.filter(is_active=True).exists()
@@ -1527,7 +1679,7 @@ class Command(BaseCommand):
                 },
             )
             if created:
-                user.set_password("SamplePass123!")
+                user.set_password(SEED_PASSWORD)
                 user.save()
             UserProfile.objects.get_or_create(
                 user=user, defaults={"role": "user"},
@@ -1536,7 +1688,9 @@ class Command(BaseCommand):
             if (i + 1) % 10 == 0 or (i + 1) == num_users:
                 self.stdout.write(f"    users: {i + 1}/{num_users}")
 
-        self.stdout.write(f"  OK {len(users)} users (password: SamplePass123!)")
+        self.stdout.write(
+            f"  OK {len(users)} users (password: {SEED_PASSWORD})"
+        )
 
         # ── Businesses ──────────────────────────────────────
         self.stdout.write(f"Creating {num_businesses} businesses...")
@@ -1544,8 +1698,6 @@ class Command(BaseCommand):
         logo_count = 0
 
         for i in range(num_businesses):
-            # Prefer usable categories so listings can be created under
-            # the business. Fall back to the full list if we run out.
             category = usable_categories[i % len(usable_categories)]
             owner = random.choice(users)
             prefix = random.choice(BUSINESS_PREFIXES)
@@ -1634,14 +1786,22 @@ class Command(BaseCommand):
                 )
             )
 
+        # ── Connections + notifications ─────────────────────
+        self.stdout.write("Seeding business connections and notifications...")
+        conn_stats = _seed_connections_and_notifications(businesses, self)
+
         self.stdout.write(
             self.style.SUCCESS(
                 f"\nSeed complete!\n"
-                f"  {len(users)} users (password: SamplePass123!)\n"
+                f"  {len(users)} users (password: {SEED_PASSWORD})\n"
                 f"  {len(businesses)} businesses ({logo_count} with logos)\n"
                 f"  {listing_count} listings\n"
                 f"  {property_count} properties\n"
                 f"  {image_count} images (from pool of {len(image_pool)})\n"
+                f"  {conn_stats['connections']} connections "
+                f"({conn_stats['pending']} pending)\n"
+                f"  {conn_stats['messages']} connection messages\n"
+                f"  {conn_stats['notifications']} notifications\n"
             )
         )
 

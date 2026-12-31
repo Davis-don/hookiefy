@@ -67,21 +67,6 @@ urlpatterns = [
     ),
 
     # ========================================================
-    # PROFILE IMAGE
-    # ========================================================
-
-    path(
-        "profile/image/upload/",
-        profile_views.upload_profile_image,
-        name="account-profile-image-upload",
-    ),
-    path(
-        "profile/image/",
-        profile_views.delete_profile_image,
-        name="account-profile-image-delete",
-    ),
-
-    # ========================================================
     # PASSWORD
     # ========================================================
 
@@ -100,9 +85,6 @@ urlpatterns = [
         google_views.google_auth,
         name="account-google-auth",
     ),
-    # ===========================================================
-    # Userinterests
-    # ===========================================================
 
     # ========================================================
     # USER LOOKUP (superadmin only)

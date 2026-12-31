@@ -1,6 +1,6 @@
 // src/pages/Join.tsx
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useGoogleLogin } from '@react-oauth/google'
 
@@ -27,6 +27,45 @@ function GoogleIcon() {
 
 
 // ============================================================
+// PASSWORD RULES
+// ============================================================
+
+type PasswordRule = {
+  id: string
+  label: string
+  test: (value: string) => boolean
+}
+
+const PASSWORD_RULES: PasswordRule[] = [
+  {
+    id: 'length',
+    label: 'At least 8 characters',
+    test: (v) => v.length >= 8,
+  },
+  {
+    id: 'uppercase',
+    label: 'One uppercase letter (A-Z)',
+    test: (v) => /[A-Z]/.test(v),
+  },
+  {
+    id: 'lowercase',
+    label: 'One lowercase letter (a-z)',
+    test: (v) => /[a-z]/.test(v),
+  },
+  {
+    id: 'digit',
+    label: 'One number (0-9)',
+    test: (v) => /\d/.test(v),
+  },
+  {
+    id: 'special',
+    label: 'One special character (! @ # $ % ^ & *)',
+    test: (v) => /[^A-Za-z0-9]/.test(v),
+  },
+]
+
+
+// ============================================================
 // COMPONENT
 // ============================================================
 
@@ -49,9 +88,20 @@ function Join() {
   const [password, setPassword] = useState('')
   const [password2, setPassword2] = useState('')
 
+  // ── Live rule checks ─────────────────────────────────────
+  const ruleResults = useMemo(
+    () =>
+      PASSWORD_RULES.map((rule) => ({
+        ...rule,
+        passed: rule.test(password),
+      })),
+    [password]
+  )
+
+  const allRulesPassed = ruleResults.every((r) => r.passed)
+  const passwordsMatch = password.length > 0 && password === password2
+
   // ── Google: custom button, auth-code flow ────────────────
-  // The client only ever gets a short-lived `code`.
-  // The backend exchanges it for an ID token using its secret.
   const googleLogin = useGoogleLogin({
     flow: 'auth-code',
     scope: 'openid email profile',
@@ -69,6 +119,10 @@ function Join() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+
+    // Both password fields are always sent to the backend.
+    // The server is the single source of truth for strength
+    // and match validation — do not short-circuit here.
     register({
       first_name: first_name.trim(),
       last_name: last_name.trim(),
@@ -175,6 +229,7 @@ function Join() {
                     onChange={(e) => setPassword(e.target.value)}
                     required
                     disabled={isSubmitting}
+                    aria-describedby="join-password-rules"
                   />
                   <button
                     type="button"
@@ -185,6 +240,31 @@ function Join() {
                     {showPassword ? 'Hide' : 'Show'}
                   </button>
                 </div>
+
+                {/* Live password rules — 2-column grid */}
+                <ul
+                  id="join-password-rules"
+                  className="join-password-rules"
+                  aria-live="polite"
+                >
+                  {ruleResults.map((rule) => (
+                    <li
+                      key={rule.id}
+                      className={
+                        rule.passed
+                          ? 'join-password-rule join-password-rule--passed'
+                          : 'join-password-rule'
+                      }
+                    >
+                      <span className="join-password-rule-icon" aria-hidden="true">
+                        {rule.passed ? '✓' : '✕'}
+                      </span>
+                      <span className="join-password-rule-label">
+                        {rule.label}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
               </div>
 
               {/* Confirm Password */}
@@ -200,6 +280,7 @@ function Join() {
                     onChange={(e) => setPassword2(e.target.value)}
                     required
                     disabled={isSubmitting}
+                    aria-describedby="join-password2-match"
                   />
                   <button
                     type="button"
@@ -210,6 +291,28 @@ function Join() {
                     {showPassword2 ? 'Hide' : 'Show'}
                   </button>
                 </div>
+
+                {/* Live match indicator */}
+                {password2.length > 0 && (
+                  <p
+                    id="join-password2-match"
+                    className={
+                      passwordsMatch
+                        ? 'join-password-match join-password-match--passed'
+                        : 'join-password-match'
+                    }
+                    aria-live="polite"
+                  >
+                    <span className="join-password-rule-icon" aria-hidden="true">
+                      {passwordsMatch ? '✓' : '✕'}
+                    </span>
+                    <span>
+                      {passwordsMatch
+                        ? 'Passwords match'
+                        : 'Passwords do not match'}
+                    </span>
+                  </p>
+                )}
               </div>
 
               {/* Legal */}
@@ -224,7 +327,7 @@ function Join() {
               <button
                 type="submit"
                 className="join-submit-btn"
-                disabled={isSubmitting}
+                disabled={isSubmitting || !allRulesPassed || !passwordsMatch}
               >
                 {isRegistering ? (
                   <span className="join-btn-loading">

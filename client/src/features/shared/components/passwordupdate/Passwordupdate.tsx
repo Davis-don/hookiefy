@@ -79,7 +79,6 @@ function Passwordupdate() {
     )
   }
 
-  // Client-side hints — do NOT block submission; the server is the source of truth.
   const mismatch =
     form.new_password.length > 0 &&
     form.new_password2.length > 0 &&
@@ -115,7 +114,6 @@ function Passwordupdate() {
           </div>
         )}
 
-        {/* ── Current password ───────────────────────── */}
         <div className="cpu-field">
           <label htmlFor="cpu-old" className="cpu-label">
             Current password
@@ -138,7 +136,6 @@ function Passwordupdate() {
           )}
         </div>
 
-        {/* ── New password ───────────────────────────── */}
         <div className="cpu-field">
           <label htmlFor="cpu-new" className="cpu-label">
             New password
@@ -166,7 +163,6 @@ function Passwordupdate() {
           )}
         </div>
 
-        {/* ── Confirm new password ───────────────────── */}
         <div className="cpu-field">
           <label htmlFor="cpu-new2" className="cpu-label">
             Confirm new password
@@ -194,7 +190,6 @@ function Passwordupdate() {
           )}
         </div>
 
-        {/* ── Show passwords toggle ──────────────────── */}
         <label className="cpu-toggle">
           <input
             type="checkbox"
@@ -205,11 +200,7 @@ function Passwordupdate() {
         </label>
 
         <div className="cpu-actions">
-          <button
-            type="submit"
-            className="cpu-btn"
-            disabled={busy}
-          >
+          <button type="submit" className="cpu-btn" disabled={busy}>
             {busy ? <Spinner /> : 'Update password'}
           </button>
         </div>

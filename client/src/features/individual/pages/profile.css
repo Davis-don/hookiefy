@@ -1,14 +1,14 @@
 /* src/pages/individual/profile.css
  *
  * Profile page layout.
- * Avatar on top, three-card zigzag grid below.
- * Uses full viewport width with a soft upper cap for very large screens.
+ * Two-card grid: user account + password update.
+ * Smooth shimmer skeletons while data loads.
  */
 
 .profile-page {
   padding: 40px 40px 56px;
   width: 100%;
-  max-width: 1600px;        /* generous cap for ultra-wide monitors */
+  max-width: 1600px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -17,41 +17,23 @@
 }
 
 /* ════════════════════════════════════════════════════════
-   AVATAR BLOCK — unchanged
-   ════════════════════════════════════════════════════════ */
-
-.profile-avatar-block {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.profile-avatar-block > * {
-  width: 100%;
-}
-
-/* ════════════════════════════════════════════════════════
-   ZIGZAG GRID — 2 cards top (uneven), 1 full below
-   Flows with the viewport; cards stretch to their column.
+   GRID — 2 cards, equal columns
    ════════════════════════════════════════════════════════ */
 
 .bottom_container_profile {
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
-  grid-template-areas:
-    'card-a card-b'
-    'card-c card-c';
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: 'card-a card-c';
   gap: 32px;
   width: 100%;
+  align-items: start;
 }
 
 .profile-card--a { grid-area: card-a; }
-.profile-card--b { grid-area: card-b; }
 .profile-card--c { grid-area: card-c; }
 
 .profile-card {
-  min-width: 0;              /* prevents grid blowout */
+  min-width: 0;
   display: flex;
   flex-direction: column;
 }
@@ -61,56 +43,120 @@
 }
 
 /* ════════════════════════════════════════════════════════
+   SKELETON LOADER — smooth shimmer
+   ════════════════════════════════════════════════════════ */
+
+.profile-skeleton-card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px;
+  border: 1px solid var(--dash-border, #e5e5e8);
+  border-radius: 14px;
+  background: var(--dash-header-bg, #ffffff);
+  min-height: 420px;
+  box-sizing: border-box;
+}
+
+.profile-skeleton-header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.profile-skeleton-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+}
+
+.profile-skeleton-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.profile-skeleton-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 4px;
+}
+
+.profile-skeleton-line {
+  border-radius: 8px;
+  background: linear-gradient(
+    90deg,
+    #ececef 0%,
+    #ececef 35%,
+    #f7f7f9 50%,
+    #ececef 65%,
+    #ececef 100%
+  );
+  background-size: 200% 100%;
+  animation: profile-skeleton-shimmer 1.8s ease-in-out infinite;
+  will-change: background-position;
+}
+
+.profile-skeleton-line--title {
+  height: 22px;
+  width: 55%;
+}
+
+.profile-skeleton-line--subtitle {
+  height: 14px;
+  width: 70%;
+}
+
+.profile-skeleton-line--label {
+  height: 12px;
+  width: 30%;
+}
+
+.profile-skeleton-line--input {
+  height: 44px;
+  width: 100%;
+  border-radius: 10px;
+}
+
+.profile-skeleton-line--button {
+  height: 42px;
+  width: 150px;
+  border-radius: 10px;
+}
+
+@keyframes profile-skeleton-shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ════════════════════════════════════════════════════════
    RESPONSIVE
    ════════════════════════════════════════════════════════ */
 
-/* Large desktops — widen padding with the screen */
 @media (min-width: 1400px) {
-  .profile-page {
-    padding: 48px 64px 64px;
-    gap: 40px;
-  }
-
+  .profile-page { padding: 48px 64px 64px; gap: 40px; }
   .bottom_container_profile { gap: 36px; }
 }
 
-/* Tablet — 50/50 top row, third card full width */
 @media (max-width: 1024px) {
-  .profile-page {
-    padding: 28px 20px 40px;
-    gap: 24px;
-  }
-
-  .bottom_container_profile {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas:
-      'card-a card-b'
-      'card-c card-c';
-    gap: 20px;
-  }
+  .profile-page { padding: 28px 20px 40px; gap: 24px; }
+  .bottom_container_profile { gap: 20px; }
 }
 
-/* Small tablet / large phone — stack everything */
 @media (max-width: 768px) {
-  .profile-page {
-    padding: 24px 16px 36px;
-    gap: 22px;
-  }
-
+  .profile-page { padding: 24px 16px 36px; gap: 22px; }
   .bottom_container_profile {
     grid-template-columns: 1fr;
     grid-template-areas:
       'card-a'
-      'card-b'
       'card-c';
     gap: 18px;
   }
 }
 
-/* Phone */
 @media (max-width: 480px) {
-  .profile-page {
-    padding: 18px 12px 28px;
-    gap: 18px;
-  }
+  .profile-page { padding: 18px 12px 28px; gap: 18px; }
+  .profile-skeleton-card { min-height: 320px; padding: 18px; }
 }

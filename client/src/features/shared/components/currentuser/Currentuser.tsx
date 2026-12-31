@@ -50,7 +50,6 @@ function Currentuser() {
   const { data, isLoading, isError, error, refetch } = useCurrentUser()
   const updateUser = useUpdateUser()
 
-  // ── Form state (first name + last name only) ──────────
   const [form, setForm] = useState({
     first_name: '',
     last_name: '',
@@ -77,7 +76,9 @@ function Currentuser() {
     })
   }
 
-  // ── Loading shell ──────────────────────────────────────
+  // Profile.tsx only mounts this component once the data is
+  // ready, so there is no loading shell here — just guard
+  // for the brief moment when a refetch runs.
   if (isLoading) {
     return (
       <div className="cu-page cu-page--center">
@@ -86,7 +87,6 @@ function Currentuser() {
     )
   }
 
-  // ── Error shell ────────────────────────────────────────
   if (isError) {
     return (
       <div className="cu-page">
@@ -107,7 +107,6 @@ function Currentuser() {
     )
   }
 
-  // ── UI ─────────────────────────────────────────────────
   return (
     <div className="cu-page">
       <header className="cu-header">
@@ -170,7 +169,6 @@ function Currentuser() {
           )}
         </div>
 
-        {/* Email is read-only — shown for context, not editable here */}
         <div className="cu-field">
           <label htmlFor="cu-email" className="cu-label">
             Email
@@ -184,9 +182,7 @@ function Currentuser() {
             disabled
             autoComplete="email"
           />
-          <span className="cu-hint">
-            Email cannot be changed here.
-          </span>
+          <span className="cu-hint">Email cannot be changed here.</span>
         </div>
 
         <div className="cu-actions">

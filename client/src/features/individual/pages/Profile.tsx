@@ -1,30 +1,71 @@
 // src/pages/individual/Profile.tsx
-import Currentprofileimg from '../../shared/components/currentprofile/Currentprofileimg'
+
 import Currentuser from '../../shared/components/currentuser/Currentuser'
-import Currentprofiledata from '../../shared/components/currentprofile/Currentprofiledata'
 import Passwordupdate from '../../shared/components/passwordupdate/Passwordupdate'
+import { useCurrentUser } from '../../shared/hooks/useCurrentUser'
 import './profile.css'
 
-function Profile() {
+function CardSkeleton({
+  fieldCount = 3,
+  hasReadonly = false,
+}: {
+  fieldCount?: number
+  hasReadonly?: boolean
+}) {
   return (
-    <section className="dash-page profile-page">
-      {/* ── Avatar on top — unchanged ────────────────────── */}
-      <div className="profile-avatar-block">
-        <Currentprofileimg />
+    <div className="profile-skeleton-card" aria-hidden="true">
+      <div className="profile-skeleton-header">
+        <div className="profile-skeleton-line profile-skeleton-line--title" />
+        <div className="profile-skeleton-line profile-skeleton-line--subtitle" />
       </div>
 
-      {/* ── Bottom grid — zigzag ──────────────────────────── */}
+      <div className="profile-skeleton-fields">
+        {Array.from({ length: fieldCount }).map((_, i) => (
+          <div key={i} className="profile-skeleton-field">
+            <div className="profile-skeleton-line profile-skeleton-line--label" />
+            <div className="profile-skeleton-line profile-skeleton-line--input" />
+          </div>
+        ))}
+
+        {hasReadonly && (
+          <div className="profile-skeleton-field">
+            <div className="profile-skeleton-line profile-skeleton-line--label" />
+            <div className="profile-skeleton-line profile-skeleton-line--input" />
+          </div>
+        )}
+      </div>
+
+      <div className="profile-skeleton-actions">
+        <div className="profile-skeleton-line profile-skeleton-line--button" />
+      </div>
+    </div>
+  )
+}
+
+function Profile() {
+  // Same query Currentuser uses — one source of truth for
+  // "is the data ready?". No context, no toggling.
+  const { data, isLoading } = useCurrentUser()
+
+  const ready = !isLoading && !!data
+
+  return (
+    <section className="dash-page profile-page">
       <div className="bottom_container_profile">
         <div className="profile-card profile-card--a">
-          <Currentuser />
-        </div>
-
-        <div className="profile-card profile-card--b">
-          <Currentprofiledata />
+          {ready ? (
+            <Currentuser />
+          ) : (
+            <CardSkeleton fieldCount={2} hasReadonly />
+          )}
         </div>
 
         <div className="profile-card profile-card--c">
-          <Passwordupdate />
+          {ready ? (
+            <Passwordupdate />
+          ) : (
+            <CardSkeleton fieldCount={3} />
+          )}
         </div>
       </div>
     </section>

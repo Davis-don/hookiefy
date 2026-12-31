@@ -1,4 +1,3 @@
-# account/admin.py
 
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
@@ -7,7 +6,7 @@ from .models import Accounts, UserProfile
 
 
 # ============================================================
-# USER PROFILE  —  inline inside Accounts
+# USER PROFILE INLINE — INSIDE ACCOUNTS
 # ============================================================
 
 class UserProfileInline(admin.StackedInline):
@@ -23,11 +22,6 @@ class UserProfileInline(admin.StackedInline):
         "role",
         "auth_provider",
         "google_id",
-        "phone_number",
-        "bio",
-        "location",
-        "profile_image_url",
-        "profile_image_public_id",
         "created_at",
         "updated_at",
     )
@@ -39,20 +33,23 @@ class UserProfileInline(admin.StackedInline):
 
 
 # ============================================================
-# ACCOUNTS ADMIN  —  ONLY ONE registration
+# ACCOUNTS ADMIN
 # ============================================================
 
 @admin.register(Accounts)
 class AccountsAdmin(UserAdmin):
     model = Accounts
 
-    # ── List view ─────────────────────────────────────────
+    # --------------------------------------------------------
+    # LIST VIEW
+    # --------------------------------------------------------
+
     list_display = (
         "email",
         "first_name",
         "last_name",
-        "get_role",            # ← role from profile
-        "get_auth_provider",   # ← auth provider from profile
+        "get_role",
+        "get_auth_provider",
         "is_active",
         "is_staff",
         "is_superuser",
@@ -63,27 +60,33 @@ class AccountsAdmin(UserAdmin):
         "is_active",
         "is_staff",
         "is_superuser",
-        "profile__role",          # ← filter by profile role
-        "profile__auth_provider", # ← filter by auth provider
+        "profile__role",
+        "profile__auth_provider",
     )
 
     search_fields = (
         "email",
         "first_name",
         "last_name",
-        "profile__phone_number",
+        "profile__google_id",
     )
 
     ordering = ("-date_joined",)
 
-    # ── Read-only fields ──────────────────────────────────
+    # --------------------------------------------------------
+    # READ-ONLY FIELDS
+    # --------------------------------------------------------
+
     readonly_fields = (
         "id",
         "date_joined",
         "last_login",
     )
 
-    # ── Detail page layout ────────────────────────────────
+    # --------------------------------------------------------
+    # DETAIL PAGE LAYOUT
+    # --------------------------------------------------------
+
     fieldsets = (
         ("Identity", {
             "fields": (
@@ -93,7 +96,8 @@ class AccountsAdmin(UserAdmin):
                 "last_name",
             ),
         }),
-        ("Authentication", {
+
+        ("Authentication & Permissions", {
             "fields": (
                 "password",
                 "is_active",
@@ -101,6 +105,7 @@ class AccountsAdmin(UserAdmin):
                 "is_superuser",
             ),
         }),
+
         ("Important dates", {
             "fields": (
                 "last_login",
@@ -109,6 +114,10 @@ class AccountsAdmin(UserAdmin):
             "classes": ("collapse",),
         }),
     )
+
+    # --------------------------------------------------------
+    # ADD USER FORM
+    # --------------------------------------------------------
 
     add_fieldsets = (
         ("New user", {
@@ -125,16 +134,28 @@ class AccountsAdmin(UserAdmin):
         }),
     )
 
-    # ── Inline profile ────────────────────────────────────
+    # --------------------------------------------------------
+    # PROFILE INLINE
+    # --------------------------------------------------------
+
     inlines = (UserProfileInline,)
 
-    # ── Query optimisation ────────────────────────────────
+    # --------------------------------------------------------
+    # QUERY OPTIMIZATION
+    # --------------------------------------------------------
+
     def get_queryset(self, request):
         qs = super().get_queryset(request)
         return qs.select_related("profile")
 
-    # ── Computed columns ──────────────────────────────────
-    @admin.display(description="Role", ordering="profile__role")
+    # --------------------------------------------------------
+    # COMPUTED COLUMNS
+    # --------------------------------------------------------
+
+    @admin.display(
+        description="Role",
+        ordering="profile__role",
+    )
     def get_role(self, obj):
         profile = getattr(obj, "profile", None)
         return profile.role if profile else "—"
@@ -145,46 +166,71 @@ class AccountsAdmin(UserAdmin):
     )
     def get_auth_provider(self, obj):
         profile = getattr(obj, "profile", None)
+
         if not profile:
             return "—"
+
         return profile.get_auth_provider_display()
 
-    # ── Auto-create profile on save ───────────────────────
+    # --------------------------------------------------------
+    # ENSURE PROFILE EXISTS WHEN SAVING
+    # --------------------------------------------------------
+
     def save_model(self, request, obj, form, change):
-        """
-        Save the user, then ensure a UserProfile exists.
-        """
         super().save_model(request, obj, form, change)
-        UserProfile.objects.get_or_create(user=obj)
 
-    # ── Auto-create profile on add (when form saves the inline) ──
+        UserProfile.objects.get_or_create(
+            user=obj,
+            defaults={
+                "role": (
+                    "superadmin"
+                    if obj.is_superuser
+                    else "user"
+                )
+            },
+        )
+
     def save_related(self, request, form, formsets, change):
-        """
-        Save the user + inlines, then ensure a profile exists
-        even if the inline didn't create one.
-        """
         super().save_related(request, form, formsets, change)
-        UserProfile.objects.get_or_create(user=form.instance)
 
-    # ── Protect superusers from deletion ──────────────────
+        UserProfile.objects.get_or_create(
+            user=form.instance,
+            defaults={
+                "role": (
+                    "superadmin"
+                    if form.instance.is_superuser
+                    else "user"
+                )
+            },
+        )
+
+    # --------------------------------------------------------
+    # PROTECT SUPERUSERS FROM DELETION
+    # --------------------------------------------------------
+
     def has_delete_permission(self, request, obj=None):
         if obj is not None and obj.is_superuser:
             return False
+
         return super().has_delete_permission(request, obj)
 
 
 # ============================================================
-# USER PROFILE  —  standalone admin (optional but useful)
+# USER PROFILE ADMIN
 # ============================================================
 
 @admin.register(UserProfile)
 class UserProfileAdmin(admin.ModelAdmin):
+
+    # --------------------------------------------------------
+    # LIST VIEW
+    # --------------------------------------------------------
+
     list_display = (
         "user",
         "role",
         "auth_provider",
-        "phone_number",
-        "location",
+        "google_id",
         "created_at",
     )
 
@@ -197,8 +243,6 @@ class UserProfileAdmin(admin.ModelAdmin):
         "user__email",
         "user__first_name",
         "user__last_name",
-        "phone_number",
-        "location",
         "google_id",
     )
 
@@ -206,41 +250,44 @@ class UserProfileAdmin(admin.ModelAdmin):
 
     list_select_related = ("user",)
 
+    # --------------------------------------------------------
+    # READ-ONLY FIELDS
+    # --------------------------------------------------------
+
     readonly_fields = (
         "created_at",
         "updated_at",
     )
 
+    # --------------------------------------------------------
+    # DETAIL PAGE LAYOUT
+    # --------------------------------------------------------
+
     fieldsets = (
         ("User", {
-            "fields": ("user",),
-        }),
-        ("Role & contact", {
             "fields": (
-                "role",
-                "phone_number",
-                "location",
+                "user",
             ),
         }),
+
+        ("Platform Role", {
+            "fields": (
+                "role",
+            ),
+        }),
+
         ("Authentication", {
             "fields": (
                 "auth_provider",
                 "google_id",
             ),
             "description": (
-                "auth_provider and google_id are normally set "
-                "automatically by the Google sign-in flow. "
-                "Only edit them manually if you're fixing a "
-                "misconfigured account."
+                "auth_provider and google_id are normally "
+                "managed by the authentication system. "
+                "Only edit them manually when necessary."
             ),
         }),
-        ("Profile details", {
-            "fields": (
-                "bio",
-                "profile_image_url",
-                "profile_image_public_id",
-            ),
-        }),
+
         ("Timestamps", {
             "fields": (
                 "created_at",

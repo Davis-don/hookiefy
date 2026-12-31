@@ -554,3 +554,90 @@
     font-size: 1.45rem;
   }
 }
+/* ============================================================
+   PASSWORD RULES CHECKLIST — 2-COLUMN GRID
+   ============================================================ */
+
+.join-password-rules {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;   /* two equal columns */
+  gap: 14px 22px;                   /* row gap / column gap */
+}
+
+.join-password-rule {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 1.1rem;                /* was 0.95rem — now larger */
+  line-height: 1.45;
+  font-weight: 500;
+  color: #d93025;                   /* red — not yet satisfied */
+  transition: color 0.15s ease;
+}
+
+.join-password-rule--passed {
+  color: #137333;                   /* green — satisfied */
+}
+
+.join-password-rule-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;                      /* was 20px */
+  height: 26px;                     /* was 20px */
+  flex-shrink: 0;
+  font-size: 1rem;                  /* was 0.8rem */
+  font-weight: 700;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  margin-top: 1px;
+}
+
+.join-password-rule--passed .join-password-rule-icon {
+  background: #137333;
+  color: #fff;
+  border-color: #137333;
+}
+
+.join-password-rule-label {
+  flex: 1;
+}
+
+/* Match indicator under confirm password */
+.join-password-match {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 14px 0 0;
+  font-size: 1.1rem;                /* was 0.95rem — now larger */
+  font-weight: 500;
+  line-height: 1.45;
+  color: #d93025;
+  transition: color 0.15s ease;
+}
+
+.join-password-match--passed {
+  color: #137333;
+}
+
+.join-password-match .join-password-rule-icon {
+  width: 26px;
+  height: 26px;
+  font-size: 1rem;
+}
+
+.join-password-match--passed .join-password-rule-icon {
+  background: #137333;
+  color: #fff;
+  border-color: #137333;
+}
+
+/* Stack to one column on narrow screens */
+@media (max-width: 480px) {
+  .join-password-rules {
+    grid-template-columns: 1fr;
+  }
+}

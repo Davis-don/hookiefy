@@ -60,20 +60,16 @@ class AccountsManager(UserManager):
 
 
 # ============================================================
-# ACCOUNTS MODEL — matches `auth_user` exactly
+# ACCOUNTS MODEL
 # ============================================================
 
 class Accounts(AbstractUser):
     """
-    Authentication table — mirrors `auth_user`.
+    Authentication table.
 
-    No role, no profile fields, no personal info.
-    Everything product-facing lives in UserProfile.
+    Handles user authentication and basic identity.
+    Product-specific information is stored separately.
     """
-
-    # --------------------------------------------------------
-    # PRIMARY KEY
-    # --------------------------------------------------------
 
     id = models.UUIDField(
         primary_key=True,
@@ -81,15 +77,7 @@ class Accounts(AbstractUser):
         editable=False,
     )
 
-    # --------------------------------------------------------
-    # REMOVE USERNAME (login is via email)
-    # --------------------------------------------------------
-
     username = None
-
-    # --------------------------------------------------------
-    # EMAIL
-    # --------------------------------------------------------
 
     email = models.EmailField(
         max_length=254,
@@ -98,19 +86,11 @@ class Accounts(AbstractUser):
         blank=False,
     )
 
-    # --------------------------------------------------------
-    # FIRST NAME
-    # --------------------------------------------------------
-
     first_name = models.CharField(
         max_length=150,
         null=False,
         blank=False,
     )
-
-    # --------------------------------------------------------
-    # LAST NAME
-    # --------------------------------------------------------
 
     last_name = models.CharField(
         max_length=150,
@@ -118,55 +98,31 @@ class Accounts(AbstractUser):
         blank=False,
     )
 
-    # --------------------------------------------------------
-    # PASSWORD
-    # --------------------------------------------------------
-
     password = models.CharField(
         max_length=128,
         null=False,
         blank=False,
     )
 
-    # --------------------------------------------------------
-    # LAST LOGIN
-    # --------------------------------------------------------
-
     last_login = models.DateTimeField(
         null=True,
         blank=True,
     )
-
-    # --------------------------------------------------------
-    # IS SUPERUSER
-    # --------------------------------------------------------
 
     is_superuser = models.BooleanField(
         default=False,
         null=False,
     )
 
-    # --------------------------------------------------------
-    # IS STAFF
-    # --------------------------------------------------------
-
     is_staff = models.BooleanField(
         default=False,
         null=False,
     )
 
-    # --------------------------------------------------------
-    # IS ACTIVE
-    # --------------------------------------------------------
-
     is_active = models.BooleanField(
         default=True,
         null=False,
     )
-
-    # --------------------------------------------------------
-    # DATE JOINED
-    # --------------------------------------------------------
 
     date_joined = models.DateTimeField(
         default=timezone.now,
@@ -174,38 +130,18 @@ class Accounts(AbstractUser):
         editable=False,
     )
 
-    # --------------------------------------------------------
-    # DJANGO AUTHENTICATION
-    # --------------------------------------------------------
-
     USERNAME_FIELD = "email"
 
     REQUIRED_FIELDS = ["first_name", "last_name"]
 
-    # --------------------------------------------------------
-    # MANAGER
-    # --------------------------------------------------------
-
     objects = AccountsManager()
-
-    # --------------------------------------------------------
-    # META
-    # --------------------------------------------------------
 
     class Meta:
         db_table = "auth_user"
 
-    # --------------------------------------------------------
-    # STRING REPRESENTATION
-    # --------------------------------------------------------
-
     def __str__(self):
         name = f"{self.first_name} {self.last_name}".strip()
         return f"{name} ({self.email})" if name else self.email
-
-    # --------------------------------------------------------
-    # HELPERS
-    # --------------------------------------------------------
 
     @property
     def full_name(self):
@@ -216,20 +152,17 @@ class Accounts(AbstractUser):
 
 
 # ============================================================
-# USER PROFILE — one-to-one extension of Accounts
+# USER PROFILE — ONE-TO-ONE EXTENSION OF ACCOUNTS
 # ============================================================
 
 class UserProfile(models.Model):
     """
-    Stores additional personal information for a user.
+    Stores essential user profile and authentication metadata.
 
-    One-to-one with Accounts. Holds the system role, Google
-    identity, and all product-facing personal data.
+    One-to-one relationship with Accounts.
 
-    Business ownership is managed separately through the
-    Business model.
-
-    Profile images are hosted on Cloudinary.
+    Business information is managed separately through
+    the Business model.
     """
 
     # --------------------------------------------------------
@@ -243,7 +176,7 @@ class UserProfile(models.Model):
     )
 
     # --------------------------------------------------------
-    # USER — one-to-one link back to auth_user
+    # USER RELATIONSHIP
     # --------------------------------------------------------
 
     user = models.OneToOneField(
@@ -302,57 +235,6 @@ class UserProfile(models.Model):
     )
 
     # --------------------------------------------------------
-    # PHONE NUMBER
-    # --------------------------------------------------------
-
-    phone_number = models.CharField(
-        max_length=20,
-        blank=True,
-        null=True,
-    )
-
-    # --------------------------------------------------------
-    # PROFILE IMAGE
-    # --------------------------------------------------------
-
-    profile_image_url = models.URLField(
-        max_length=500,
-        blank=True,
-        null=True,
-        help_text="Cloudinary profile image URL.",
-    )
-
-    # --------------------------------------------------------
-    # CLOUDINARY PUBLIC ID
-    # --------------------------------------------------------
-
-    profile_image_public_id = models.CharField(
-        max_length=255,
-        blank=True,
-        null=True,
-        help_text="Cloudinary public ID for the profile image.",
-    )
-
-    # --------------------------------------------------------
-    # BIO
-    # --------------------------------------------------------
-
-    bio = models.TextField(
-        blank=True,
-        null=True,
-    )
-
-    # --------------------------------------------------------
-    # LOCATION
-    # --------------------------------------------------------
-
-    location = models.CharField(
-        max_length=255,
-        blank=True,
-        null=True,
-    )
-
-    # --------------------------------------------------------
     # TIMESTAMPS
     # --------------------------------------------------------
 
@@ -379,52 +261,35 @@ class UserProfile(models.Model):
         return f"{self.user.full_name} — {self.role}"
 
     # --------------------------------------------------------
-    # HELPERS
+    # HELPER PROPERTIES
     # --------------------------------------------------------
 
     @property
-    def has_profile_image(self):
-        return bool(self.profile_image_url)
-
-    @property
     def is_superadmin(self):
-        """True if this profile has the superadmin role."""
         return self.role == "superadmin"
 
     @property
     def is_admin(self):
-        """True if this profile has the admin role."""
         return self.role == "admin"
 
     @property
     def is_user(self):
-        """True if this profile has the ordinary user role."""
         return self.role == "user"
 
     @property
     def is_google_user(self):
-        """True if this account was created or linked through Google."""
         return self.auth_provider == "google"
 
 
 # ============================================================
-# AUTO-CREATE USER PROFILE (post_save signal)
-# ============================================================
-#
-# Every time a new Accounts row is inserted, a matching
-# UserProfile row is created automatically.
-#
-# Default role:
-#   - "superadmin" if the account is a Django superuser
-#   - "user" otherwise
-#
-# Idempotent — get_or_create prevents duplicate profiles.
+# AUTO-CREATE USER PROFILE
 # ============================================================
 
 @receiver(post_save, sender=Accounts)
 def create_user_profile(sender, instance, created, **kwargs):
     """
-    Auto-create a UserProfile whenever a new Accounts row is inserted.
+    Automatically create a UserProfile whenever a new
+    Accounts record is inserted.
     """
 
     if not created:
