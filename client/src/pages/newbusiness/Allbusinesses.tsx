@@ -3,8 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { FiBriefcase } from "react-icons/fi";
 
 import { ApiError } from "../../features/individual/api/businesses";
-import { useMyBusinesses } from "../../features/individual/hooks/useBusinesses";
-
+import { useMyBusinesses } from "../../features/individual/hooks/useBusinesses"
 import "./allbusinesses.css";
 
 function initials(name: string): string {
@@ -90,11 +89,11 @@ export default function Allbusinesses() {
       {!isLoading && !isError && businesses.length > 0 && (
         <ul className="allbiz-grid">
           {businesses.map((b) => {
-            const followersCount = b.followers_count ?? b.follows_count ?? 0;
+            const followersCount = b.followers_count ?? 0;
             const listingsCount = b.listings_count ?? 0;
             const activeListings = b.active_listings_count ?? 0;
             const isActive = b.status === "active";
-            const slug = b.category?.slug ?? "uncategorised";
+            const slug = b.categories?.[0]?.slug ?? "uncategorised";
 
             return (
               <li key={b.id}>

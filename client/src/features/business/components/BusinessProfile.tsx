@@ -1,9 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+// src/pages/newbusiness/BusinessProfile.tsx
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import type { Business } from "../../individual/api/businesses";
 import {
   useUpdateBusiness,
   useCategories,
+  useCountries,
+  useAdministrativeAreas,
+  useLocalities,
 } from "../../individual/hooks/useBusinesses";
 import "./businessprofile.css";
 
@@ -12,9 +16,13 @@ type Ctx = { business: Business | undefined };
 type FormState = {
   name: string;
   description: string;
-  category_id: string;
-  location: string;
-  address: string;
+  category_ids: string[];
+  business_type: "online" | "physical" | "hybrid";
+  country: string;
+  administrative_area: string;
+  locality: string;
+  physical_address: string;
+  serves_nationwide: boolean;
   phone_number: string;
   email: string;
   website: string;
@@ -23,9 +31,13 @@ type FormState = {
 const emptyForm: FormState = {
   name: "",
   description: "",
-  category_id: "",
-  location: "",
-  address: "",
+  category_ids: [],
+  business_type: "physical",
+  country: "",
+  administrative_area: "",
+  locality: "",
+  physical_address: "",
+  serves_nationwide: false,
   phone_number: "",
   email: "",
   website: "",
@@ -56,22 +68,48 @@ export default function BusinessProfile() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [dirty, setDirty] = useState(false);
 
+  // Location lookups — hydrated from current values
+  const { data: countries = [] } = useCountries();
+  const { data: areas = [] } = useAdministrativeAreas(form.country || undefined);
+  const { data: localities = [] } = useLocalities(
+    form.administrative_area || undefined,
+  );
+
+  // Hydrate form when business loads
   useEffect(() => {
     if (!business) return;
     setForm({
       name: business.name ?? "",
-      description: (business as any).description ?? "",
-      category_id:
-        (business as any).category?.id ?? (business as any).category_id ?? "",
-      location: business.location ?? "",
-      address: (business as any).address ?? "",
-      phone_number: (business as any).phone_number ?? "",
+      description: business.description ?? "",
+      category_ids: (business.categories ?? []).map((c) => c.id),
+      business_type: business.business_type ?? "physical",
+      country: business.country ?? "",
+      administrative_area: business.administrative_area ?? "",
+      locality: business.locality ?? "",
+      physical_address: business.physical_address ?? "",
+      serves_nationwide: !!business.serves_nationwide,
+      phone_number: business.phone_number ?? "",
       email: business.email ?? "",
-      website: (business as any).website ?? "",
+      website: business.website ?? "",
     });
     setLogoFile(null);
-    setLogoPreview((business as any).logo_url ?? null);
+    setLogoPreview(business.logo_url || null);
     setDirty(false);
+  }, [business]);
+
+  // Current business display info for header
+  const headerCategories = useMemo(
+    () => (business?.categories ?? []).map((c) => c.name).join(", ") || "Uncategorised",
+    [business],
+  );
+  const headerLocation = useMemo(() => {
+    if (!business) return "";
+    const parts = [
+      business.locality_name,
+      business.administrative_area_name,
+      business.country_name,
+    ].filter(Boolean);
+    return parts.join(", ");
   }, [business]);
 
   if (!business) return null;
@@ -81,15 +119,44 @@ export default function BusinessProfile() {
       HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
     >,
   ) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
+    const { name, value, type } = e.target;
+    const isCheckbox =
+      (e.target as HTMLInputElement).type === "checkbox";
+    const nextValue = isCheckbox
+      ? (e.target as HTMLInputElement).checked
+      : value;
+
+    setForm((prev) => ({ ...prev, [name]: nextValue }));
     setDirty(true);
     setSavedMsg(null);
     setErrorMsg(null);
+
+    // Reset dependent location fields
+    if (name === "country") {
+      setForm((prev) => ({
+        ...prev,
+        country: value,
+        administrative_area: "",
+        locality: "",
+      }));
+    } else if (name === "administrative_area") {
+      setForm((prev) => ({
+        ...prev,
+        administrative_area: value,
+        locality: "",
+      }));
+    }
+    // Silence unused `type` warning
+    void type;
   };
 
-  const handleCategorySelect = (id: string) => {
-    setForm((prev) => ({ ...prev, category_id: id }));
+  const toggleCategory = (id: string) => {
+    setForm((prev) => ({
+      ...prev,
+      category_ids: prev.category_ids.includes(id)
+        ? prev.category_ids.filter((x) => x !== id)
+        : [...prev.category_ids, id],
+    }));
     setDirty(true);
     setSavedMsg(null);
     setErrorMsg(null);
@@ -105,19 +172,23 @@ export default function BusinessProfile() {
   };
 
   const handleReset = () => {
+    if (!business) return;
     setForm({
       name: business.name ?? "",
-      description: (business as any).description ?? "",
-      category_id:
-        (business as any).category?.id ?? (business as any).category_id ?? "",
-      location: business.location ?? "",
-      address: (business as any).address ?? "",
-      phone_number: (business as any).phone_number ?? "",
+      description: business.description ?? "",
+      category_ids: (business.categories ?? []).map((c) => c.id),
+      business_type: business.business_type ?? "physical",
+      country: business.country ?? "",
+      administrative_area: business.administrative_area ?? "",
+      locality: business.locality ?? "",
+      physical_address: business.physical_address ?? "",
+      serves_nationwide: !!business.serves_nationwide,
+      phone_number: business.phone_number ?? "",
       email: business.email ?? "",
-      website: (business as any).website ?? "",
+      website: business.website ?? "",
     });
     setLogoFile(null);
-    setLogoPreview((business as any).logo_url ?? null);
+    setLogoPreview(business.logo_url || null);
     setDirty(false);
     setSavedMsg(null);
     setErrorMsg(null);
@@ -133,8 +204,18 @@ export default function BusinessProfile() {
       setErrorMsg("Business name is required.");
       return;
     }
-    if (!form.category_id.trim()) {
-      setErrorMsg("Please select a category.");
+    if (form.category_ids.length === 0) {
+      setErrorMsg("Please select at least one category.");
+      return;
+    }
+    if (!form.country.trim()) {
+      setErrorMsg("Please select a country.");
+      return;
+    }
+    const needsLocal =
+      form.business_type === "physical" || form.business_type === "hybrid";
+    if (needsLocal && !form.locality) {
+      setErrorMsg("Please select a locality for physical or hybrid businesses.");
       return;
     }
 
@@ -144,12 +225,16 @@ export default function BusinessProfile() {
         payload: {
           name: form.name.trim(),
           description: form.description.trim(),
-          category: form.category_id.trim(),
-          location: form.location.trim(),
-          address: form.address.trim(),
-          phone_number: form.phone_number.trim(),
-          email: form.email.trim(),
-          website: normalizeUrl(form.website),
+          business_type: form.business_type,
+          category_ids: form.category_ids,
+          country: form.country,
+          administrative_area: form.administrative_area || undefined,
+          locality: form.locality || undefined,
+          physical_address: form.physical_address.trim() || undefined,
+          serves_nationwide: form.serves_nationwide,
+          phone_number: form.phone_number.trim() || undefined,
+          email: form.email.trim() || undefined,
+          website: normalizeUrl(form.website) || undefined,
           logo: logoFile ?? undefined,
         },
       },
@@ -174,9 +259,9 @@ export default function BusinessProfile() {
       <header className="bp-header">
         <h2 className="bp-title">{business.name}</h2>
         <p className="bp-meta">
-          Category: {business.category?.name ?? "Uncategorised"} · Status:{" "}
-          {(business as any).status ?? "—"} · Verification:{" "}
-          {(business as any).verification_status ?? "—"}
+          Categories: {headerCategories} · Location:{" "}
+          {headerLocation || "—"} · Status: {business.status} ·
+          Verification: {business.verification_status}
         </p>
       </header>
 
@@ -252,10 +337,28 @@ export default function BusinessProfile() {
           />
         </div>
 
+        {/* ── Business type ── */}
+        <div className="bp-field">
+          <label className="bp-label" htmlFor="business_type">
+            Business Type <span className="bp-required">*</span>
+          </label>
+          <select
+            id="business_type"
+            name="business_type"
+            className="bp-input"
+            value={form.business_type}
+            onChange={handleChange}
+          >
+            <option value="physical">Physical</option>
+            <option value="online">Online</option>
+            <option value="hybrid">Hybrid</option>
+          </select>
+        </div>
+
         {/* ── Category chip grid ── */}
         <div className="bp-field">
           <label className="bp-label">
-            Category <span className="bp-required">*</span>
+            Categories <span className="bp-required">*</span>
           </label>
 
           {catLoading ? (
@@ -276,9 +379,14 @@ export default function BusinessProfile() {
               No categories available yet. Ask an admin to create one.
             </div>
           ) : (
-            <ul className="bp-chips" role="listbox" aria-label="Category">
+            <ul
+              className="bp-chips"
+              role="listbox"
+              aria-label="Categories"
+              aria-multiselectable="true"
+            >
               {categories.map((c) => {
-                const isSelected = form.category_id === c.id;
+                const isSelected = form.category_ids.includes(c.id);
                 return (
                   <li key={c.id}>
                     <button
@@ -286,7 +394,7 @@ export default function BusinessProfile() {
                       role="option"
                       aria-selected={isSelected}
                       className={`bp-chip${isSelected ? " is-selected" : ""}`}
-                      onClick={() => handleCategorySelect(c.id)}
+                      onClick={() => toggleCategory(c.id)}
                       disabled={saving}
                     >
                       {c.name}
@@ -298,21 +406,103 @@ export default function BusinessProfile() {
           )}
         </div>
 
+        {/* ── Location ── */}
         <div className="bp-row">
           <div className="bp-field">
-            <label className="bp-label" htmlFor="location">
-              Location
+            <label className="bp-label" htmlFor="country">
+              Country <span className="bp-required">*</span>
+            </label>
+            <select
+              id="country"
+              name="country"
+              className="bp-input"
+              value={form.country}
+              onChange={handleChange}
+              disabled={saving}
+            >
+              <option value="">— Select a country —</option>
+              {countries.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="bp-field">
+            <label className="bp-label" htmlFor="administrative_area">
+              County / State / Region
+            </label>
+            <select
+              id="administrative_area"
+              name="administrative_area"
+              className="bp-input"
+              value={form.administrative_area}
+              onChange={handleChange}
+              disabled={!form.country || saving}
+            >
+              <option value="">— Select an area —</option>
+              {areas.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="bp-row">
+          <div className="bp-field">
+            <label className="bp-label" htmlFor="locality">
+              Town / City
+            </label>
+            <select
+              id="locality"
+              name="locality"
+              className="bp-input"
+              value={form.locality}
+              onChange={handleChange}
+              disabled={!form.administrative_area || saving}
+            >
+              <option value="">— Select a locality —</option>
+              {localities.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="bp-field">
+            <label className="bp-label" htmlFor="physical_address">
+              Physical Address
             </label>
             <input
-              id="location"
-              name="location"
+              id="physical_address"
+              name="physical_address"
               className="bp-input"
-              value={form.location}
+              value={form.physical_address}
               onChange={handleChange}
               maxLength={255}
             />
           </div>
+        </div>
 
+        <div className="bp-field">
+          <label className="bp-checkbox">
+            <input
+              type="checkbox"
+              name="serves_nationwide"
+              checked={form.serves_nationwide}
+              onChange={handleChange}
+              disabled={saving}
+            />
+            <span>Serves customers nationwide</span>
+          </label>
+        </div>
+
+        {/* ── Contact ── */}
+        <div className="bp-row">
           <div className="bp-field">
             <label className="bp-label" htmlFor="phone_number">
               Phone Number
@@ -327,23 +517,7 @@ export default function BusinessProfile() {
               maxLength={20}
             />
           </div>
-        </div>
 
-        <div className="bp-field">
-          <label className="bp-label" htmlFor="address">
-            Address
-          </label>
-          <textarea
-            id="address"
-            name="address"
-            className="bp-input bp-textarea"
-            value={form.address}
-            onChange={handleChange}
-            rows={2}
-          />
-        </div>
-
-        <div className="bp-row">
           <div className="bp-field">
             <label className="bp-label" htmlFor="email">
               Email
@@ -358,22 +532,22 @@ export default function BusinessProfile() {
               maxLength={254}
             />
           </div>
+        </div>
 
-          <div className="bp-field">
-            <label className="bp-label" htmlFor="website">
-              Website
-            </label>
-            <input
-              id="website"
-              name="website"
-              className="bp-input"
-              type="text"
-              value={form.website}
-              onChange={handleChange}
-              maxLength={255}
-              placeholder="example.com or https://example.com"
-            />
-          </div>
+        <div className="bp-field">
+          <label className="bp-label" htmlFor="website">
+            Website
+          </label>
+          <input
+            id="website"
+            name="website"
+            className="bp-input"
+            type="text"
+            value={form.website}
+            onChange={handleChange}
+            maxLength={500}
+            placeholder="example.com or https://example.com"
+          />
         </div>
 
         <div className="bp-actions">

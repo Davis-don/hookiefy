@@ -2,8 +2,8 @@
 import { useMemo, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
-import type { Business } from "../../individual/api/businesses";
-import { useCategories } from "../../individual/hooks/useBusinesses";
+import type { Business } from "../../individual/api/businesses"
+import { useCategories } from "../../individual/hooks/useBusinesses"
 import "./listingnewniche.css";
 
 type Props = {
@@ -18,15 +18,16 @@ export default function ListingNewNiche({ business, onNext, onBack }: Props) {
   const [subcategory, setSubcategory] = useState<string>("");
   const [error, setError] = useState<string | null>(null);
 
-  // The listing category is LOCKED to the business's category — backend
-  // enforces this in ListingWriteSerializer.validate ("Listing category
-  // must match the business category").
-  const categoryId = business.category.id;
+  // The listing's category is locked to the business's PRIMARY category.
+  // If the business has multiple categories, we use the first one — the
+  // backend’s ListingWriteSerializer validates “Listing category must match
+  // a business category”, so the first is always a safe pick.
+  const primaryCategoryId = business.categories?.[0]?.id ?? "";
 
   // Find the full category object so we can show its name + subcategories.
   const category = useMemo(
-    () => categories.find((c) => c.id === categoryId),
-    [categories, categoryId],
+    () => categories.find((c) => c.id === primaryCategoryId),
+    [categories, primaryCategoryId],
   );
 
   const subcategories = useMemo(
@@ -44,8 +45,29 @@ export default function ListingNewNiche({ business, onNext, onBack }: Props) {
       return;
     }
 
-    onNext(categoryId, subcategory);
+    onNext(primaryCategoryId, subcategory);
   };
+
+  // No category on the business — cannot proceed.
+  if (!primaryCategoryId) {
+    return (
+      <div className="lnn">
+        <div className="lnn__alert" role="alert">
+          This business has no categories yet. Add at least one category to the
+          business before creating listings.
+        </div>
+        <div className="lnn__actions">
+          <button
+            type="button"
+            className="lnn__btn lnn__btn--ghost"
+            onClick={onBack}
+          >
+            Back to details
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   if (isLoading) {
     return (
@@ -85,7 +107,7 @@ export default function ListingNewNiche({ business, onNext, onBack }: Props) {
     return (
       <div className="lnn">
         <div className="lnn__alert" role="alert">
-          This business's category is not active. Please pick a different
+          This business’s category is not active. Please pick a different
           category for the business before adding listings.
         </div>
         <div className="lnn__actions">
