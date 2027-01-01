@@ -2,12 +2,18 @@
 import type { PhaseProps } from "./shared";
 import "./ContactPhase.css";
 
+const PHONE_MAX = 16;
+const EMAIL_MAX = 254;
+
 export default function ContactPhase({
   form,
   setField,
   fieldErrors,
   disabled,
 }: PhaseProps) {
+  const phoneLen = (form.phone_number ?? "").length;
+  const emailLen = (form.email ?? "").length;
+
   return (
     <div className="contact-phase">
       <div className="nbiz-wizard-field contact-phase__phone">
@@ -22,12 +28,15 @@ export default function ContactPhase({
           onChange={(e) => setField("phone_number", e.target.value)}
           placeholder="+254 700 000 000"
           autoComplete="tel"
-          maxLength={20}
+          maxLength={PHONE_MAX}
           disabled={disabled}
           autoFocus
         />
         <span className="nbiz-wizard-hint">
-          Kenyan number. We'll normalise it to +254.
+          Kenyan number — try 0712345678 or +254712345678.
+        </span>
+        <span className="nbiz-wizard-counter">
+          {phoneLen}/{PHONE_MAX}
         </span>
         {fieldErrors.phone_number && (
           <span className="nbiz-wizard-field-error">
@@ -48,9 +57,12 @@ export default function ContactPhase({
           onChange={(e) => setField("email", e.target.value)}
           placeholder="hello@business.com"
           autoComplete="email"
-          maxLength={254}
+          maxLength={EMAIL_MAX}
           disabled={disabled}
         />
+        <span className="nbiz-wizard-counter">
+          {emailLen}/{EMAIL_MAX}
+        </span>
         {fieldErrors.email && (
           <span className="nbiz-wizard-field-error">
             {fieldErrors.email}

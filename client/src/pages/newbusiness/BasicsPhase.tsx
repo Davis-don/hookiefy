@@ -3,6 +3,9 @@ import type { PhaseProps } from "../newbusiness/shared";
 import type { BusinessType } from "../newbusiness/shared";
 import './basicphase.css'
 
+const NAME_MAX = 80;
+const DESCRIPTION_MAX = 750;
+
 const BUSINESS_TYPES: { value: BusinessType; label: string; hint: string }[] = [
   { value: 'physical', label: 'Physical', hint: 'Customers visit a premises' },
   { value: 'online',   label: 'Online',   hint: 'Sells online only' },
@@ -15,6 +18,11 @@ export default function BasicsPhase({
   fieldErrors,
   disabled,
 }: PhaseProps) {
+  const nameLen = (form.name ?? "").length;
+  const descLen = (form.description ?? "").length;
+  const nameOver = nameLen > NAME_MAX;
+  const descOver = descLen > DESCRIPTION_MAX;
+
   return (
     <div className="basics-phase">
       <div className="nbiz-wizard-field basics-phase__name">
@@ -28,10 +36,17 @@ export default function BasicsPhase({
           value={form.name}
           onChange={(e) => setField("name", e.target.value)}
           placeholder="e.g. Mama Ngina's Kitchen"
-          maxLength={200}
+          maxLength={NAME_MAX}
           disabled={disabled}
           autoFocus
         />
+        <span
+          className={`nbiz-wizard-counter${
+            nameOver ? " nbiz-wizard-counter--over" : ""
+          }`}
+        >
+          {nameLen}/{NAME_MAX}
+        </span>
         {fieldErrors.name && (
           <span className="nbiz-wizard-field-error">{fieldErrors.name}</span>
         )}
@@ -39,7 +54,7 @@ export default function BasicsPhase({
 
       <div className="nbiz-wizard-field basics-phase__description">
         <label htmlFor="nb-description" className="nbiz-wizard-label">
-          Description
+          Description <span className="nbiz-wizard-req">*</span>
         </label>
         <textarea
           id="nb-description"
@@ -47,9 +62,17 @@ export default function BasicsPhase({
           value={form.description}
           onChange={(e) => setField("description", e.target.value)}
           rows={4}
+          maxLength={DESCRIPTION_MAX}
           placeholder="Describe what your business does, who it serves, and what makes it unique. For example: “Mama Ngina’s Kitchen serves fresh, home-cooked Kenyan meals made with locally sourced ingredients. We offer takeaway, delivery, and catering for events across Nairobi.”"
           disabled={disabled}
         />
+        <span
+          className={`nbiz-wizard-counter${
+            descOver ? " nbiz-wizard-counter--over" : ""
+          }`}
+        >
+          {descLen}/{DESCRIPTION_MAX}
+        </span>
         {fieldErrors.description && (
           <span className="nbiz-wizard-field-error">
             {fieldErrors.description}

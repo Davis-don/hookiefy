@@ -21,6 +21,10 @@ import {
   type FormState,
   type Phase,
 } from "../../../../pages/newbusiness/shared";
+import {
+  normalizeKenyanPhone,
+  isValidEmail,
+} from "../../../../pages/newbusiness/validators";
 
 import "./newbusiness.css";
 
@@ -182,11 +186,15 @@ export default function NewBusiness() {
   const validateBasics = (): boolean => {
     const errs: FieldErrors = {};
     const name = (form.name ?? "").trim();
+    const description = (form.description ?? "").trim();
+
     if (!name) errs.name = "Business name is required.";
     if (name.length > 0 && name.length < 2) {
       errs.name = "Business name must be at least 2 characters.";
     }
+    if (!description) errs.description = "Description is required.";
     if (!form.business_type) errs.business_type = "Business type is required.";
+
     if (Object.keys(errs).length) {
       setLocalErrors(errs);
       return false;
@@ -235,10 +243,35 @@ export default function NewBusiness() {
     return true;
   };
 
+  const validateContact = (): boolean => {
+    const errs: FieldErrors = {};
+
+    const rawPhone = (form.phone_number ?? "").trim();
+    if (rawPhone && normalizeKenyanPhone(rawPhone) === null) {
+      errs.phone_number =
+        "That doesn't look like a Kenyan number — try " +
+        "0712345678 or +254712345678.";
+    }
+
+    const rawEmail = (form.email ?? "").trim();
+    if (rawEmail && !isValidEmail(rawEmail)) {
+      errs.email =
+        "That email doesn't look right — try something like hello@yourbusiness.com.";
+    }
+
+    if (Object.keys(errs).length) {
+      setLocalErrors(errs);
+      return false;
+    }
+    setLocalErrors({});
+    return true;
+  };
+
   const validateCurrentPhase = (): boolean => {
     if (phase === 1) return validateBasics();
     if (phase === 2) return validateCategories();
     if (phase === 3) return validateLocation();
+    if (phase === 4) return validateContact();
     return true;
   };
 
@@ -271,6 +304,10 @@ export default function NewBusiness() {
     if (!validateBasics()) { setPhase(1); return; }
     if (!validateCategories()) { setPhase(2); return; }
     if (!validateLocation()) { setPhase(3); return; }
+    if (!validateContact()) { setPhase(4); return; }
+
+    const rawPhone = (form.phone_number ?? "").trim();
+    const normalisedPhone = rawPhone ? normalizeKenyanPhone(rawPhone) : "";
 
     createMutation.mutate(
       {
@@ -287,7 +324,7 @@ export default function NewBusiness() {
         physical_address: (form.physical_address ?? "").trim() || undefined,
         serves_nationwide: !!form.serves_nationwide,
         service_areas: form.service_area_ids ?? [],
-        phone_number: (form.phone_number ?? "").trim() || undefined,
+        phone_number: normalisedPhone || undefined,
         email: (form.email ?? "").trim() || undefined,
         website: (form.website ?? "").trim() || undefined,
         logo: logoFile,

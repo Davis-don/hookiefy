@@ -6,6 +6,8 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
+import { toast } from "sonner";
+
 import {
   createBusiness,
   deleteBusiness,
@@ -68,12 +70,6 @@ export function useLocalities(areaId?: string) {
   });
 }
 
-/**
- * Searchable localities for a country.
- *
- * @example
- *   useLocalitiesByCountry("KE", { search: "nai", limit: 20 })
- */
 export function useLocalitiesByCountry(
   countryId?: string,
   opts?: { search?: string; limit?: number },
@@ -142,10 +138,18 @@ export function useCreateBusiness() {
 
   return useMutation<CreateBusinessResponse, Error, CreateBusinessPayload>({
     mutationFn: createBusiness,
-    onSuccess: () => {
+    onSuccess: (data) => {
       qc.invalidateQueries({ queryKey: ["business-usage"] });
       qc.invalidateQueries({ queryKey: ["my-businesses"] });
       qc.invalidateQueries({ queryKey: ["all-businesses"] });
+
+      // Success toast — shown before the redirect
+      toast.success(
+        data?.message || "Business created successfully.",
+      );
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || "Couldn't create the business. Please try again.");
     },
   });
 }
@@ -158,6 +162,10 @@ export function useDeleteBusiness() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["my-businesses"] });
       qc.invalidateQueries({ queryKey: ["business-usage"] });
+      toast.success("Business deleted.");
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || "Couldn't delete the business.");
     },
   });
 }
@@ -175,6 +183,10 @@ export function useUpdateBusiness() {
       qc.invalidateQueries({ queryKey: ["business", vars.id] });
       qc.invalidateQueries({ queryKey: ["my-businesses"] });
       qc.invalidateQueries({ queryKey: ["all-businesses"] });
+      toast.success("Business updated successfully.");
+    },
+    onError: (err: Error) => {
+      toast.error(err.message || "Couldn't update the business.");
     },
   });
 }

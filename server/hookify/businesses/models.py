@@ -1,4 +1,3 @@
-
 import uuid
 
 from django.conf import settings
@@ -234,11 +233,12 @@ class Businesses(models.Model):
     )
 
     name = models.CharField(
-        max_length=200,
+        max_length=80,
         help_text="Official or commonly used business name.",
     )
 
     description = models.TextField(
+        max_length=750,
         help_text="Description of the business and its activities.",
     )
 
@@ -332,7 +332,7 @@ class Businesses(models.Model):
     # --------------------------------------------------------
 
     phone_number = models.CharField(
-        max_length=20,
+        max_length=16,
         blank=True,
         default="",
     )

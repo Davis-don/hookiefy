@@ -1,6 +1,8 @@
 // src/pages/NewBusiness/OnlinePhase.tsx
 import type { OnlinePhaseProps } from "./shared";
-import './OnlinePhase.css'
+import "./OnlinePhase.css";
+
+const WEBSITE_MAX = 500;
 
 export default function OnlinePhase({
   form,
@@ -20,6 +22,8 @@ export default function OnlinePhase({
   onCoverChange,
   onClearCover,
 }: OnlinePhaseProps) {
+  const websiteLen = (form.website ?? "").length;
+
   return (
     <div className="online-phase">
       {/* ── Website ──────────────────────────────────── */}
@@ -33,10 +37,17 @@ export default function OnlinePhase({
           type="url"
           value={form.website}
           onChange={(e) => setField("website", e.target.value)}
-          placeholder="https://example.com"
+          placeholder="example.com or https://example.com"
+          maxLength={WEBSITE_MAX}
           disabled={disabled}
           autoFocus
         />
+        <span className="nbiz-wizard-hint">
+          You can type example.com or https://example.com — we'll normalise it.
+        </span>
+        <span className="nbiz-wizard-counter">
+          {websiteLen}/{WEBSITE_MAX}
+        </span>
         {fieldErrors.website && (
           <span className="nbiz-wizard-field-error">
             {fieldErrors.website}
