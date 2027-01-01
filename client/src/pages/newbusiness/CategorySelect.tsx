@@ -3,30 +3,38 @@ import { useCategories } from "../../features/individual/hooks/useBusinesses";
 import './categoryselect.css'
 
 type Props = {
-  value: string;
-  onChange: (value: string) => void;
-  error?: string;
-  disabled: boolean;
-};
+  value: string[]
+  onChange: (value: string[]) => void
+  error?: string
+  disabled: boolean
+}
 
 export default function CategorySelect({
-  value,
+  value = [],
   onChange,
   error,
   disabled,
 }: Props) {
   const { data: categories = [], isLoading, isError, refetch } = useCategories();
 
+  const toggle = (id: string) => {
+    if (value.includes(id)) {
+      onChange(value.filter((v) => v !== id))
+    } else {
+      onChange([...value, id])
+    }
+  }
+
   return (
     <div className="category-select">
       <p className="category-select__intro">
-        Pick the category that best describes your business. This helps
-        customers find you in search and browse.
+        Pick one or more categories that describe your business. This
+        helps customers find you in search and browse.
       </p>
 
       <div className="nbiz-wizard-field">
         <label className="nbiz-wizard-label">
-          Category <span className="nbiz-wizard-req">*</span>
+          Categories <span className="nbiz-wizard-req">*</span>
         </label>
 
         {isLoading ? (
@@ -50,10 +58,11 @@ export default function CategorySelect({
           <ul
             className="category-select__chips"
             role="listbox"
-            aria-label="Business category"
+            aria-label="Business categories"
+            aria-multiselectable="true"
           >
             {categories.map((c) => {
-              const isSelected = value === c.id;
+              const isSelected = value.includes(c.id)
               return (
                 <li key={c.id}>
                   <button
@@ -63,13 +72,13 @@ export default function CategorySelect({
                     }`}
                     role="option"
                     aria-selected={isSelected}
-                    onClick={() => onChange(c.id)}
+                    onClick={() => toggle(c.id)}
                     disabled={disabled}
                   >
                     {c.name}
                   </button>
                 </li>
-              );
+              )
             })}
           </ul>
         )}

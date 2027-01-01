@@ -1,10 +1,10 @@
 /* src/pages/NewBusiness/basicphase.css */
 
 /* ════════════════════════════════════════════════════════════
-   BASICS PHASE
-   Larger fonts everywhere. Phones get the biggest relative
-   boost since base sizes were reading too small there.
-   Theme-aware — inherits --dash-* from the dashboard shell.
+   BASICS PHASE — redesigned layout
+   Same colors, same font sizes, same tokens.
+   Layout reworked so the description is compact and the
+   business-type section reads as its own block.
    ════════════════════════════════════════════════════════════ */
 
 .basics-phase {
@@ -20,9 +20,17 @@
   --bp-focus-ring: rgba(15, 23, 42, 0.10);
   --bp-error: #dc2626;
 
+  --bp-type-bg: #ffffff;
+  --bp-type-bg-hover: #f8fafc;
+  --bp-type-border: #cbd5e1;
+  --bp-type-border-hover: #94a3b8;
+  --bp-type-selected-bg: #0f172a;
+  --bp-type-selected-fg: #ffffff;
+  --bp-type-selected-border: #0f172a;
+
   display: flex;
   flex-direction: column;
-  gap: 2.5rem;
+  gap: 1.75rem;
   width: 100%;
 }
 
@@ -38,10 +46,19 @@
   --bp-input-disabled-bg: #151517;
   --bp-focus-ring: rgba(255, 255, 255, 0.14);
   --bp-error: #f87171;
+
+  --bp-type-bg: #1a1a1c;
+  --bp-type-bg-hover: #232327;
+  --bp-type-border: #3a3a3f;
+  --bp-type-border-hover: #4a4a50;
+  --bp-type-selected-bg: #f5f5f5;
+  --bp-type-selected-fg: #0f172a;
+  --bp-type-selected-border: #f5f5f5;
 }
 
 .basics-phase__name,
-.basics-phase__description {
+.basics-phase__description,
+.basics-phase__type {
   width: 100%;
 }
 
@@ -49,7 +66,7 @@
 .basics-phase .nbiz-wizard-field {
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  gap: 0.6rem;
   min-width: 0;
 }
 
@@ -107,13 +124,13 @@
   cursor: not-allowed;
 }
 
-/* ── Textarea ───────────────────────────────────────────── */
+/* ── Textarea — compact ─────────────────────────────────── */
 .basics-phase .nbiz-wizard-textarea {
   resize: vertical;
-  min-height: 260px;
-  padding-top: 1.4rem;
-  padding-bottom: 1.4rem;
-  line-height: 1.6;
+  min-height: 130px;
+  padding-top: 1.2rem;
+  padding-bottom: 1.2rem;
+  line-height: 1.55;
 }
 
 /* ── Field errors ───────────────────────────────────────── */
@@ -121,16 +138,138 @@
   font-size: 1.15rem;
   color: var(--bp-error);
   font-weight: 500;
-  margin-top: 0.45rem;
+  margin-top: 0.35rem;
 }
 
 /* ════════════════════════════════════════════════════════════
-   LARGE SCREENS (≥1024px) — additional breathing room
+   SECTION DIVIDER
+   ════════════════════════════════════════════════════════════ */
+
+.basics-phase__type {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--bp-border);
+}
+
+/* ════════════════════════════════════════════════════════════
+   BUSINESS TYPE — RADIO CARDS
+   Desktop: 3 columns, clear selected state.
+   Phone: compact 3-column grid — tappable, clean.
+   ════════════════════════════════════════════════════════════ */
+
+.basics-phase__type-options {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.basics-phase__type-options li {
+  min-width: 0;
+}
+
+.basics-phase__type-card {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 1.15rem 1.2rem;
+  min-height: 92px;
+  text-align: left;
+  font-family: inherit;
+  color: var(--bp-text);
+  background: var(--bp-type-bg);
+  border: 2px solid var(--bp-type-border);
+  border-radius: 14px;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.08s ease;
+}
+
+/* Hover — only border + subtle bg tint.
+   Text stays visible (var(--bp-text)). */
+.basics-phase__type-card:hover:not(:disabled):not(.is-selected) {
+  border-color: var(--bp-type-border-hover);
+  background: var(--bp-type-bg-hover);
+}
+
+.basics-phase__type-card:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.basics-phase__type-card:focus-visible {
+  outline: none;
+  border-color: var(--bp-text-strong);
+  box-shadow: 0 0 0 6px var(--bp-focus-ring);
+}
+
+.basics-phase__type-card:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Selected — dark fill, white text, check badge. */
+.basics-phase__type-card.is-selected {
+  background: var(--bp-type-selected-bg);
+  color: var(--bp-type-selected-fg);
+  border-color: var(--bp-type-selected-border);
+}
+
+/* Selected check mark — top-right badge */
+.basics-phase__type-card.is-selected::after {
+  content: "✓";
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  width: 1.4rem;
+  height: 1.4rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1;
+  border-radius: 50%;
+  background: var(--bp-type-selected-fg);
+  color: var(--bp-type-selected-bg);
+}
+
+.basics-phase__type-label {
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: inherit;
+}
+
+.basics-phase__type-hint {
+  font-size: 0.98rem;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--bp-muted);
+  transition: color 0.15s ease;
+}
+
+.basics-phase__type-card.is-selected .basics-phase__type-hint {
+  color: inherit;
+  opacity: 0.82;
+}
+
+/* ════════════════════════════════════════════════════════════
+   LARGE SCREENS (≥1024px)
    ════════════════════════════════════════════════════════════ */
 
 @media (min-width: 1024px) {
   .basics-phase {
-    gap: 3rem;
+    gap: 2rem;
   }
 
   .basics-phase .nbiz-wizard-label {
@@ -149,21 +288,47 @@
   }
 
   .basics-phase .nbiz-wizard-textarea {
-    min-height: 320px;
+    min-height: 160px;
   }
 
   .basics-phase .nbiz-wizard-field-error {
     font-size: 1.2rem;
   }
+
+  .basics-phase__type-options {
+    gap: 1.15rem;
+  }
+
+  .basics-phase__type-card {
+    padding: 1.5rem 1.5rem;
+    min-height: 120px;
+    border-radius: 16px;
+  }
+
+  .basics-phase__type-label {
+    font-size: 1.55rem;
+  }
+
+  .basics-phase__type-hint {
+    font-size: 1.05rem;
+  }
+
+  .basics-phase__type-card.is-selected::after {
+    top: 0.75rem;
+    right: 0.75rem;
+    width: 1.6rem;
+    height: 1.6rem;
+    font-size: 0.95rem;
+  }
 }
 
 /* ════════════════════════════════════════════════════════════
-   TABLET (641px – 1023px)
+   TABLET (≤1023px)
    ════════════════════════════════════════════════════════════ */
 
 @media (max-width: 1023px) {
   .basics-phase {
-    gap: 2.25rem;
+    gap: 1.6rem;
   }
 
   .basics-phase .nbiz-wizard-label {
@@ -181,25 +346,44 @@
   }
 
   .basics-phase .nbiz-wizard-textarea {
-    min-height: 230px;
+    min-height: 120px;
   }
 
   .basics-phase .nbiz-wizard-field-error {
     font-size: 1.05rem;
   }
+
+  .basics-phase__type-options {
+    gap: 0.7rem;
+  }
+
+  .basics-phase__type-card {
+    padding: 1rem 0.95rem;
+    min-height: 88px;
+  }
+
+  .basics-phase__type-label {
+    font-size: 1.15rem;
+  }
+
+  .basics-phase__type-hint {
+    font-size: 0.92rem;
+  }
 }
 
 /* ════════════════════════════════════════════════════════════
-   PHONES (≤640px) — significantly larger
+   PHONES (≤640px)
+   — business-type cards become a compact, tappable 3-column
+     grid with the hint hidden on very narrow screens.
    ════════════════════════════════════════════════════════════ */
 
 @media (max-width: 640px) {
   .basics-phase {
-    gap: 2rem;
+    gap: 1.5rem;
   }
 
   .basics-phase .nbiz-wizard-field {
-    gap: 0.9rem;
+    gap: 0.55rem;
   }
 
   .basics-phase .nbiz-wizard-label {
@@ -220,14 +404,51 @@
   }
 
   .basics-phase .nbiz-wizard-textarea {
-    min-height: 220px;
-    padding-top: 1.35rem;
-    padding-bottom: 1.35rem;
+    min-height: 110px;
+    padding-top: 1.2rem;
+    padding-bottom: 1.2rem;
   }
 
   .basics-phase .nbiz-wizard-field-error {
     font-size: 1.15rem;
-    margin-top: 0.5rem;
+    margin-top: 0.4rem;
+  }
+
+  .basics-phase__type {
+    padding-top: 0.75rem;
+  }
+
+  /* Keep 3 columns on phones — more compact cards */
+  .basics-phase__type-options {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  .basics-phase__type-card {
+    padding: 0.9rem 0.75rem;
+    min-height: 88px;
+    align-items: center;
+    text-align: center;
+    gap: 0.25rem;
+    border-radius: 12px;
+  }
+
+  .basics-phase__type-label {
+    font-size: 1rem;
+    line-height: 1.2;
+  }
+
+  /* Hide the hint on phones — labels are enough */
+  .basics-phase__type-hint {
+    display: none;
+  }
+
+  .basics-phase__type-card.is-selected::after {
+    top: 0.35rem;
+    right: 0.35rem;
+    width: 1.15rem;
+    height: 1.15rem;
+    font-size: 0.7rem;
   }
 }
 
@@ -237,7 +458,7 @@
 
 @media (max-width: 380px) {
   .basics-phase {
-    gap: 1.75rem;
+    gap: 1.35rem;
   }
 
   .basics-phase .nbiz-wizard-label {
@@ -255,10 +476,31 @@
   }
 
   .basics-phase .nbiz-wizard-textarea {
-    min-height: 200px;
+    min-height: 100px;
   }
 
   .basics-phase .nbiz-wizard-field-error {
     font-size: 1.1rem;
+  }
+
+  .basics-phase__type-options {
+    gap: 0.4rem;
+  }
+
+  .basics-phase__type-card {
+    padding: 0.75rem 0.5rem;
+    min-height: 78px;
+  }
+
+  .basics-phase__type-label {
+    font-size: 0.9rem;
+  }
+
+  .basics-phase__type-card.is-selected::after {
+    top: 0.25rem;
+    right: 0.25rem;
+    width: 1rem;
+    height: 1rem;
+    font-size: 0.65rem;
   }
 }

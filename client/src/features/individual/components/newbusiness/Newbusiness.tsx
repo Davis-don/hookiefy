@@ -12,6 +12,7 @@ import { ApiError } from "../../api/businesses";
 import { useCreateBusiness } from "../../hooks/useBusinesses";
 import BasicsPhase from "../../../../pages/newbusiness/BasicsPhase";
 import CategorySelect from "../../../../pages/newbusiness/CategorySelect";
+import LocationPhase from "../../../../pages/newbusiness/LocationPhase";
 import ContactPhase from "../../../../pages/newbusiness/ContactPhase";
 import OnlinePhase from "../../../../pages/newbusiness/OnlinePhase";
 import {
@@ -27,13 +28,14 @@ const MAX_LOGO_BYTES = 8 * 1024 * 1024;
 const ALLOWED_LOGO_TYPES = ["image/png", "image/jpeg", "image/webp"];
 
 const PHASES: { key: Phase; label: string; required: boolean }[] = [
-  { key: 1, label: "Basics",        required: true  },
-  { key: 2, label: "Category",      required: true  },
-  { key: 3, label: "Contact",       required: false },
-  { key: 4, label: "Online & logo", required: false },
+  { key: 1, label: "Basics",         required: true  },
+  { key: 2, label: "Categories",     required: true  },
+  { key: 3, label: "Location",       required: true  },
+  { key: 4, label: "Contact",        required: false },
+  { key: 5, label: "Online & images", required: false },
 ];
 
-const LAST_PHASE: Phase = 4;
+const LAST_PHASE: Phase = 5;
 
 function collectFieldErrors(err: unknown): FieldErrors {
   const out: FieldErrors = {};
@@ -65,14 +67,24 @@ function firstError(err: unknown): string {
 
 export default function NewBusiness() {
   const navigate = useNavigate();
+
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const coverInputRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
   const [phase, setPhase] = useState<Phase>(1);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
+
+  // Logo state
   const [logoFile, setLogoFile] = useState<File | null>(null);
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [logoError, setLogoError] = useState<string | null>(null);
+
+  // Cover image state
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [coverPreview, setCoverPreview] = useState<string | null>(null);
+  const [coverError, setCoverError] = useState<string | null>(null);
+
   const [localErrors, setLocalErrors] = useState<FieldErrors>({});
 
   const createMutation = useCreateBusiness();
@@ -94,6 +106,7 @@ export default function NewBusiness() {
     }
   };
 
+  // ── Logo handlers ─────────────────────────────────────────
   const onLogoChange = (e: ChangeEvent<HTMLInputElement>) => {
     setLogoError(null);
     const file = e.target.files?.[0] ?? null;
@@ -129,11 +142,63 @@ export default function NewBusiness() {
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
+  // ── Cover handlers ────────────────────────────────────────
+  const onCoverChange = (e: ChangeEvent<HTMLInputElement>) => {
+    setCoverError(null);
+    const file = e.target.files?.[0] ?? null;
+
+    if (!file) {
+      setCoverFile(null);
+      setCoverPreview(null);
+      return;
+    }
+    if (!ALLOWED_LOGO_TYPES.includes(file.type)) {
+      setCoverError("Cover must be PNG, JPEG, or WEBP.");
+      setCoverFile(null);
+      setCoverPreview(null);
+      if (coverInputRef.current) coverInputRef.current.value = "";
+      return;
+    }
+    if (file.size > MAX_LOGO_BYTES) {
+      setCoverError("Cover is too large. Maximum 8 MB.");
+      setCoverFile(null);
+      setCoverPreview(null);
+      if (coverInputRef.current) coverInputRef.current.value = "";
+      return;
+    }
+    setCoverFile(file);
+    setCoverPreview(URL.createObjectURL(file));
+  };
+
+  const clearCover = () => {
+    setCoverFile(null);
+    if (coverPreview) URL.revokeObjectURL(coverPreview);
+    setCoverPreview(null);
+    setCoverError(null);
+    if (coverInputRef.current) coverInputRef.current.value = "";
+  };
+
+  // ── Phase validators ──────────────────────────────────────
   const validateBasics = (): boolean => {
     const errs: FieldErrors = {};
-    if (!form.name.trim()) errs.name = "Business name is required.";
-    if (form.name.trim().length > 0 && form.name.trim().length < 2) {
+    const name = (form.name ?? "").trim();
+    if (!name) errs.name = "Business name is required.";
+    if (name.length > 0 && name.length < 2) {
       errs.name = "Business name must be at least 2 characters.";
+    }
+    if (!form.business_type) errs.business_type = "Business type is required.";
+    if (Object.keys(errs).length) {
+      setLocalErrors(errs);
+      return false;
+    }
+    setLocalErrors({});
+    return true;
+  };
+
+  const validateCategories = (): boolean => {
+    const errs: FieldErrors = {};
+    if (!Array.isArray(form.category_ids) || form.category_ids.length === 0) {
+      errs.category_ids = "Select at least one category.";
     }
     if (Object.keys(errs).length) {
       setLocalErrors(errs);
@@ -143,9 +208,25 @@ export default function NewBusiness() {
     return true;
   };
 
-  const validateCategory = (): boolean => {
+  const validateLocation = (): boolean => {
     const errs: FieldErrors = {};
-    if (!form.category) errs.category = "Please choose a category.";
+    if (!form.country) errs.country = "Select a country.";
+
+    const needsLocal =
+      form.business_type === "physical" || form.business_type === "hybrid";
+    if (needsLocal && !form.administrative_area) {
+      errs.administrative_area = "Select an administrative area.";
+    }
+    if (needsLocal && !form.locality) {
+      errs.locality = "Select a locality.";
+    }
+
+    const address = (form.physical_address ?? "").trim();
+    if (form.business_type === "online" && address) {
+      errs.physical_address =
+        "Online businesses should not have a physical address.";
+    }
+
     if (Object.keys(errs).length) {
       setLocalErrors(errs);
       return false;
@@ -156,7 +237,8 @@ export default function NewBusiness() {
 
   const validateCurrentPhase = (): boolean => {
     if (phase === 1) return validateBasics();
-    if (phase === 2) return validateCategory();
+    if (phase === 2) return validateCategories();
+    if (phase === 3) return validateLocation();
     return true;
   };
 
@@ -177,67 +259,71 @@ export default function NewBusiness() {
 
   const skipPhase = () => {
     if (createMutation.isPending) return;
-    if (phase === 1 || phase === 2) return;
+    if (phase === 1 || phase === 2 || phase === 3) return;
     if (phase < LAST_PHASE) setPhase((p) => (p + 1) as Phase);
   };
 
-  // Called by the "Create business" button. No form submit event
-  // is involved — this is invoked directly via onClick.
+  // ── Final create ──────────────────────────────────────────
   const handleCreate = () => {
     if (createMutation.isPending) return;
     if (phase !== LAST_PHASE) return;
 
-    if (!validateBasics()) {
-      setPhase(1);
-      return;
-    }
-    if (!form.category) {
-      setPhase(2);
-      setLocalErrors({ category: "Please choose a category." });
-      return;
-    }
+    if (!validateBasics()) { setPhase(1); return; }
+    if (!validateCategories()) { setPhase(2); return; }
+    if (!validateLocation()) { setPhase(3); return; }
 
     createMutation.mutate(
       {
-        name: form.name,
-        description: form.description || undefined,
-        category: form.category,
-        location: form.location || undefined,
-        address: form.address || undefined,
-        phone_number: form.phone_number || undefined,
-        email: form.email || undefined,
-        website: form.website || undefined,
+        name: (form.name ?? "").trim(),
+        description: (form.description ?? "").trim() || undefined,
+        business_type: (form.business_type || "physical") as
+          | "online"
+          | "physical"
+          | "hybrid",
+        category_ids: form.category_ids ?? [],
+        country: form.country ?? "",
+        administrative_area: form.administrative_area || undefined,
+        locality: form.locality || undefined,
+        physical_address: (form.physical_address ?? "").trim() || undefined,
+        serves_nationwide: !!form.serves_nationwide,
+        service_areas: form.service_area_ids ?? [],
+        phone_number: (form.phone_number ?? "").trim() || undefined,
+        email: (form.email ?? "").trim() || undefined,
+        website: (form.website ?? "").trim() || undefined,
         logo: logoFile,
+        cover_image: coverFile,
       },
       {
         onSuccess: () => {
-          // Hard reload so the businesses page mounts fresh as its
-          // default component (clears wizard state + query cache).
           window.location.href = "/account/individual/businesses";
         },
         onError: (err) => {
-          const serverErrs = collectFieldErrors(err);
-          if (serverErrs.name || serverErrs.description) {
+          const sErrs = collectFieldErrors(err);
+          if (sErrs.name || sErrs.description || sErrs.business_type) {
             setPhase(1);
-          } else if (serverErrs.category) {
+          } else if (sErrs.category_ids) {
             setPhase(2);
           } else if (
-            serverErrs.location ||
-            serverErrs.address ||
-            serverErrs.phone_number ||
-            serverErrs.email
+            sErrs.country ||
+            sErrs.administrative_area ||
+            sErrs.locality ||
+            sErrs.physical_address
           ) {
             setPhase(3);
-          } else if (serverErrs.website || serverErrs.logo) {
+          } else if (
+            sErrs.phone_number ||
+            sErrs.email ||
+            sErrs.website
+          ) {
             setPhase(4);
+          } else if (sErrs.logo || sErrs.cover_image) {
+            setPhase(5);
           }
         },
       },
     );
   };
 
-  // Only fires if some element INSIDE the form triggers submit.
-  // Kept as a safety net that prevents the page from reloading.
   const onSubmitGuard = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     e.stopPropagation();
@@ -253,7 +339,7 @@ export default function NewBusiness() {
       <div className="nbiz-wizard-header">
         <h1 className="nbiz-wizard-title">Create a new business</h1>
         <p className="nbiz-wizard-subtitle">
-          One step at a time — swipe or tap Next to move forward.
+          One step at a time — tap Next to move forward.
         </p>
       </div>
 
@@ -279,7 +365,6 @@ export default function NewBusiness() {
         </div>
       )}
 
-      {/* ─── FORM contains ONLY the phase fields ─────────── */}
       <form
         ref={formRef}
         className="nbiz-wizard-form"
@@ -298,14 +383,14 @@ export default function NewBusiness() {
             )}
             {phase === 2 && (
               <CategorySelect
-                value={form.category}
-                onChange={(v) => setField("category", v)}
-                error={fieldErrors.category}
+                value={form.category_ids ?? []}
+                onChange={(v) => setField("category_ids", v)}
+                error={fieldErrors.category_ids}
                 disabled={isPending}
               />
             )}
             {phase === 3 && (
-              <ContactPhase
+              <LocationPhase
                 form={form}
                 setField={setField}
                 fieldErrors={fieldErrors}
@@ -313,6 +398,14 @@ export default function NewBusiness() {
               />
             )}
             {phase === 4 && (
+              <ContactPhase
+                form={form}
+                setField={setField}
+                fieldErrors={fieldErrors}
+                disabled={isPending}
+              />
+            )}
+            {phase === 5 && (
               <OnlinePhase
                 form={form}
                 setField={setField}
@@ -324,14 +417,18 @@ export default function NewBusiness() {
                 logoError={logoError}
                 onLogoChange={onLogoChange}
                 onClearLogo={clearLogo}
+                coverInputRef={coverInputRef}
+                coverFile={coverFile}
+                coverPreview={coverPreview}
+                coverError={coverError}
+                onCoverChange={onCoverChange}
+                onClearCover={clearCover}
               />
             )}
           </div>
         </div>
       </form>
 
-      {/* ─── ACTIONS live OUTSIDE the form ────────────────
-          No button here can trigger a form submission. */}
       <div className="nbiz-wizard-actions">
         <button
           type="button"
@@ -343,7 +440,7 @@ export default function NewBusiness() {
         </button>
 
         <div className="nbiz-wizard-actions__right">
-          {!isFirstPhase && !isLastPhase && phase !== 2 && (
+          {!isFirstPhase && !isLastPhase && phase !== 2 && phase !== 3 && (
             <button
               type="button"
               className="nbiz-wizard-btn nbiz-wizard-btn--ghost"

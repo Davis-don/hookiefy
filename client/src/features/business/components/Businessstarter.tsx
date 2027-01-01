@@ -1,56 +1,36 @@
 // Businessstarter.tsx
+//
+// Short intro screen shown before the business menu.
+// One background image, three copy snippets that swap every
+// SEGMENT_MS. Hands off via onDone() after TOTAL_MS.
+
 import { useEffect, useRef, useState } from "react";
 import "./businessstarter.css";
 
-import bsnprofile1 from "../../../assets/images/bsnprofil1.jpg";     // African clothes
-import bsnprofile3 from "../../../assets/images/bsnprofil2.jpg";     // Hotel
-import bsnprofile4 from "../../../assets/images/chssbsnprofile3.jpg"; // Chess
-import carmarketplace from "../../../assets/images/carmarketplace.jpg";
-import houses from "../../../assets/images/houses_selling.jpg";
-import manymore from "../../../assets/images/many_more.jpg";
+import bsnprofile1 from "../../../assets/images/bsnprofil1.jpg";
 
-const SCENES = [
+// ── Copy snippets — short, 3 beats ────────────────────
+const COPY = [
   {
-    image: bsnprofile1,
-    kicker: "Step 1 — Your brand",
-    title: "Sell African fashion to the world.",
-    sub: "Showcase your clothes. Get discovered by buyers who love the culture.",
+    kicker: "Step 1 — Sign in",
+    title: "Sign in to your account.",
+    sub: "Use the account that owns the business.",
   },
   {
-    image: bsnprofile3,
-    kicker: "Step 2 — Your space",
-    title: "List your hotel. Fill every room.",
-    sub: "Turn views into bookings with a storefront that works while you sleep.",
+    kicker: "Step 2 — Business details",
+    title: "Tell us about your business.",
+    sub: "Name, category, location — a few quick fields.",
   },
   {
-    image: bsnprofile4,
-    kicker: "Step 3 — Your strategy",
-    title: "Move like a chess master.",
-    sub: "Every listing is a move. We help you play the right one.",
-  },
-  {
-    image: carmarketplace,
-    kicker: "Step 4 — Your wheels",
-    title: "Turn cars into cash.",
-    sub: "List vehicles buyers are already searching for. Sell faster.",
-  },
-  {
-    image: houses,
-    kicker: "Step 5 — Your property",
-    title: "List homes. Close deals.",
-    sub: "Put your houses in front of serious buyers and renters.",
-  },
-  {
-    image: manymore,
-    kicker: "Step 6 — And beyond",
-    title: "There's more where that came from.",
-    sub: "Any business, any product. Your storefront, your rules.",
+    kicker: "Step 3 — You're live",
+    title: "Your storefront is ready.",
+    sub: "Add listings whenever you're ready.",
   },
 ];
 
 // ── Timing — tweak these two numbers only ──────────────
-const SCENE_MS = 2600;                     // each scene stays on screen this long
-const TOTAL_MS = SCENE_MS * SCENES.length; // 15600ms — starter hands off to menu here
+const SEGMENT_MS = 1500;                     // each copy beat stays on screen this long
+const TOTAL_MS = SEGMENT_MS * COPY.length;   // 4500ms — hands off to menu here
 
 type Props = {
   onDone?: () => void;
@@ -61,18 +41,12 @@ export default function Businessstarter({ onDone }: Props) {
   const [progress, setProgress] = useState(0);
   const doneRef = useRef(false);
 
-  // Advance scenes smoothly
+  // Advance copy beats smoothly
   useEffect(() => {
-    if (SCENES.length <= 1) return;
+    if (COPY.length <= 1) return;
     const id = setInterval(() => {
-      setIndex((i) => {
-        if (i + 1 >= SCENES.length) {
-          // last scene stays until TOTAL_MS fires onDone
-          return i;
-        }
-        return i + 1;
-      });
-    }, SCENE_MS);
+      setIndex((i) => (i + 1 >= COPY.length ? i : i + 1));
+    }, SEGMENT_MS);
     return () => clearInterval(id);
   }, []);
 
@@ -98,6 +72,8 @@ export default function Businessstarter({ onDone }: Props) {
     return () => cancelAnimationFrame(raf);
   }, [onDone]);
 
+  const active = COPY[index];
+
   return (
     <div className="bs-root">
       {/* Brand mark */}
@@ -106,25 +82,17 @@ export default function Businessstarter({ onDone }: Props) {
         <span>Your Business</span>
       </div>
 
-      {/* Scenes */}
-      {SCENES.map((scene, i) => {
-        const active = i === index;
-        return (
-          <div
-            key={scene.kicker}
-            className={`bs-scene ${active ? "is-active" : ""}`}
-          >
-            <img src={scene.image} alt={scene.title} />
-            {active && (
-              <div className="bs-copy" key={`copy-${scene.kicker}`}>
-                <span className="bs-kicker">{scene.kicker}</span>
-                <h1 className="bs-title">{scene.title}</h1>
-                <p className="bs-sub">{scene.sub}</p>
-              </div>
-            )}
-          </div>
-        );
-      })}
+      {/* Single scene image */}
+      <div className="bs-scene is-active">
+        <img src={bsnprofile1} alt={active.title} />
+
+        {/* Copy beat — keyed by kicker so it re-mounts and fades in */}
+        <div className="bs-copy" key={active.kicker}>
+          <span className="bs-kicker">{active.kicker}</span>
+          <h1 className="bs-title">{active.title}</h1>
+          <p className="bs-sub">{active.sub}</p>
+        </div>
+      </div>
 
       {/* Progress bar */}
       <div className="bs-progress">

@@ -10,47 +10,6 @@ export default function ContactPhase({
 }: PhaseProps) {
   return (
     <div className="contact-phase">
-      <div className="nbiz-wizard-field contact-phase__location">
-        <label htmlFor="nb-location" className="nbiz-wizard-label">
-          Location
-        </label>
-        <input
-          id="nb-location"
-          className="nbiz-wizard-input"
-          type="text"
-          value={form.location}
-          onChange={(e) => setField("location", e.target.value)}
-          placeholder="Nairobi, Kenya"
-          disabled={disabled}
-          autoFocus
-        />
-        {fieldErrors.location && (
-          <span className="nbiz-wizard-field-error">
-            {fieldErrors.location}
-          </span>
-        )}
-      </div>
-
-      <div className="nbiz-wizard-field contact-phase__address">
-        <label htmlFor="nb-address" className="nbiz-wizard-label">
-          Address
-        </label>
-        <input
-          id="nb-address"
-          className="nbiz-wizard-input"
-          type="text"
-          value={form.address}
-          onChange={(e) => setField("address", e.target.value)}
-          placeholder="Street, building, etc."
-          disabled={disabled}
-        />
-        {fieldErrors.address && (
-          <span className="nbiz-wizard-field-error">
-            {fieldErrors.address}
-          </span>
-        )}
-      </div>
-
       <div className="nbiz-wizard-field contact-phase__phone">
         <label htmlFor="nb-phone" className="nbiz-wizard-label">
           Phone number
@@ -62,8 +21,14 @@ export default function ContactPhase({
           value={form.phone_number}
           onChange={(e) => setField("phone_number", e.target.value)}
           placeholder="+254 700 000 000"
+          autoComplete="tel"
+          maxLength={20}
           disabled={disabled}
+          autoFocus
         />
+        <span className="nbiz-wizard-hint">
+          Kenyan number. We'll normalise it to +254.
+        </span>
         {fieldErrors.phone_number && (
           <span className="nbiz-wizard-field-error">
             {fieldErrors.phone_number}
@@ -82,6 +47,8 @@ export default function ContactPhase({
           value={form.email}
           onChange={(e) => setField("email", e.target.value)}
           placeholder="hello@business.com"
+          autoComplete="email"
+          maxLength={254}
           disabled={disabled}
         />
         {fieldErrors.email && (

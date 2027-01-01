@@ -1,0 +1,539 @@
+/* src/pages/newbusiness/locationphase.css */
+
+/* ════════════════════════════════════════════════════════════
+   LOCATION PHASE
+   Progressive disclosure + searchable autocomplete for
+   service areas.
+   ════════════════════════════════════════════════════════════ */
+
+.location-phase {
+  --lp-text: #0f172a;
+  --lp-text-strong: #0f172a;
+  --lp-muted: #64748b;
+  --lp-subtle: #94a3b8;
+  --lp-border: #cbd5e1;
+  --lp-border-hover: #94a3b8;
+  --lp-input-bg: #ffffff;
+  --lp-input-disabled-bg: #f8fafc;
+  --lp-focus-ring: rgba(15, 23, 42, 0.10);
+  --lp-error: #dc2626;
+  --lp-chip-bg: #f1f5f9;
+  --lp-chip-selected-bg: #0f172a;
+  --lp-chip-selected-fg: #ffffff;
+  --lp-coverage-bg: #f8fafc;
+  --lp-menu-bg: #ffffff;
+  --lp-menu-shadow: 0 10px 30px rgba(15, 23, 42, 0.12);
+
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+  width: 100%;
+}
+
+.dash-shell.is-dark .location-phase {
+  --lp-text: #f5f5f5;
+  --lp-text-strong: #ffffff;
+  --lp-muted: #9a9aa0;
+  --lp-subtle: #64748b;
+  --lp-border: #3a3a3f;
+  --lp-border-hover: #4a4a50;
+  --lp-input-bg: #1a1a1c;
+  --lp-input-disabled-bg: #151517;
+  --lp-focus-ring: rgba(255, 255, 255, 0.14);
+  --lp-error: #f87171;
+  --lp-chip-bg: #232327;
+  --lp-chip-selected-bg: #f5f5f5;
+  --lp-chip-selected-fg: #0f172a;
+  --lp-coverage-bg: #1a1a1c;
+  --lp-menu-bg: #1f1f22;
+  --lp-menu-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+/* ── Field wrapper ──────────────────────────────────────── */
+.location-phase .nbiz-wizard-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+/* ── Labels ─────────────────────────────────────────────── */
+.location-phase .nbiz-wizard-label {
+  font-size: 1.55rem;
+  font-weight: 600;
+  color: var(--lp-text-strong);
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.location-phase .nbiz-wizard-req {
+  color: var(--lp-error);
+  font-weight: 700;
+}
+
+/* ── Selects and inputs ─────────────────────────────────── */
+.location-phase .nbiz-wizard-input {
+  width: 100%;
+  padding: 1.4rem 1.55rem;
+  font-size: 1.6rem;
+  line-height: 1.5;
+  color: var(--lp-text);
+  background: var(--lp-input-bg);
+  border: 2px solid var(--lp-border);
+  border-radius: 16px;
+  outline: none;
+  font-family: inherit;
+  min-height: 82px;
+  box-sizing: border-box;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    background 0.15s ease;
+}
+
+.location-phase select.nbiz-wizard-input {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    calc(100% - 1.4rem) 50%,
+    calc(100% - 0.95rem) 50%;
+  background-size:
+    0.55rem 0.55rem,
+    0.55rem 0.55rem;
+  background-repeat: no-repeat;
+  padding-right: 3.2rem;
+  cursor: pointer;
+}
+
+.location-phase .nbiz-wizard-input::placeholder {
+  color: var(--lp-subtle);
+  font-size: 1.45rem;
+}
+
+.location-phase .nbiz-wizard-input:hover:not(:disabled) {
+  border-color: var(--lp-border-hover);
+}
+
+.location-phase .nbiz-wizard-input:focus {
+  border-color: var(--lp-text-strong);
+  box-shadow: 0 0 0 6px var(--lp-focus-ring);
+}
+
+.location-phase .nbiz-wizard-input:disabled {
+  background: var(--lp-input-disabled-bg);
+  color: var(--lp-subtle);
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+
+/* ── Hints ──────────────────────────────────────────────── */
+.location-phase .nbiz-wizard-hint {
+  font-size: 1.1rem;
+  color: var(--lp-muted);
+  line-height: 1.5;
+  margin: 0;
+}
+
+/* ── Field errors ───────────────────────────────────────── */
+.location-phase .nbiz-wizard-field-error {
+  font-size: 1.15rem;
+  color: var(--lp-error);
+  font-weight: 500;
+  margin-top: 0.35rem;
+}
+
+/* ── Serves-nationwide checkbox ─────────────────────────── */
+.location-phase .nbiz-wizard-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: 1.45rem;
+  font-weight: 500;
+  color: var(--lp-text);
+  cursor: pointer;
+  user-select: none;
+}
+
+.location-phase .nbiz-wizard-checkbox input[type="checkbox"] {
+  width: 1.75rem;
+  height: 1.75rem;
+  accent-color: var(--lp-text-strong);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* ── Coverage block ─────────────────────────────────────── */
+.location-phase__coverage {
+  padding: 1.25rem 1.35rem;
+  background: var(--lp-coverage-bg);
+  border: 2px solid var(--lp-border);
+  border-radius: 16px;
+}
+
+.location-phase__picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  margin-top: 0.5rem;
+}
+
+/* ── Autocomplete ──────────────────────────────────────── */
+.lp-autocomplete {
+  position: relative;
+  width: 100%;
+}
+
+.lp-autocomplete__menu {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: 320px;
+  overflow-y: auto;
+  background: var(--lp-menu-bg);
+  border: 2px solid var(--lp-border);
+  border-radius: 14px;
+  box-shadow: var(--lp-menu-shadow);
+  padding: 0.4rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.lp-autocomplete__item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.85rem 1rem;
+  font-size: 1.2rem;
+  font-family: inherit;
+  text-align: left;
+  color: var(--lp-text);
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.lp-autocomplete__item:hover:not(:disabled),
+.lp-autocomplete__item:focus-visible {
+  background: var(--lp-chip-bg);
+  outline: none;
+}
+
+.lp-autocomplete__item:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.lp-autocomplete__item.is-selected {
+  background: var(--lp-chip-selected-bg);
+  color: var(--lp-chip-selected-fg);
+}
+
+.lp-autocomplete__item-name {
+  flex: 1;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.lp-autocomplete__item-meta {
+  font-size: 0.95rem;
+  color: var(--lp-muted);
+  white-space: nowrap;
+}
+
+.lp-autocomplete__item.is-selected .lp-autocomplete__item-meta {
+  color: inherit;
+  opacity: 0.8;
+}
+
+.lp-autocomplete__item-check {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.lp-autocomplete__empty {
+  padding: 0.85rem 1rem;
+  font-size: 1.05rem;
+  color: var(--lp-muted);
+  text-align: center;
+}
+
+/* ── Selected chips area ────────────────────────────────── */
+.location-phase__selected {
+  margin-top: 0.5rem;
+  padding-top: 0.85rem;
+  border-top: 1px dashed var(--lp-border);
+}
+
+.location-phase__selected-label {
+  display: block;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--lp-muted);
+  margin-bottom: 0.6rem;
+}
+
+.location-phase__selected-chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.location-phase__selected-chips .category-select__chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1.2rem;
+  font-size: 1.1rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--lp-chip-selected-fg);
+  background: var(--lp-chip-selected-bg);
+  border: 2px solid var(--lp-chip-selected-bg);
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: inherit;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.08s ease;
+}
+
+.location-phase__selected-chips .category-select__chip:hover:not(:disabled) {
+  opacity: 0.85;
+}
+
+.location-phase__selected-chips .category-select__chip:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.location-phase__selected-chips .category-select__chip:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ════════════════════════════════════════════════════════════
+   LARGE SCREENS (≥1024px)
+   ════════════════════════════════════════════════════════════ */
+
+@media (min-width: 1024px) {
+  .location-phase {
+    gap: 2rem;
+  }
+
+  .location-phase .nbiz-wizard-label {
+    font-size: 1.75rem;
+  }
+
+  .location-phase .nbiz-wizard-input {
+    padding: 1.6rem 1.8rem;
+    font-size: 1.8rem;
+    min-height: 92px;
+    border-radius: 18px;
+  }
+
+  .location-phase .nbiz-wizard-input::placeholder {
+    font-size: 1.6rem;
+  }
+
+  .location-phase .nbiz-wizard-field-error {
+    font-size: 1.2rem;
+  }
+
+  .location-phase .nbiz-wizard-checkbox {
+    font-size: 1.6rem;
+  }
+
+  .location-phase .nbiz-wizard-checkbox input[type="checkbox"] {
+    width: 1.9rem;
+    height: 1.9rem;
+  }
+
+  .location-phase .nbiz-wizard-hint {
+    font-size: 1.2rem;
+  }
+
+  .location-phase__coverage {
+    padding: 1.5rem 1.75rem;
+  }
+
+  .lp-autocomplete__item {
+    padding: 1rem 1.15rem;
+    font-size: 1.35rem;
+  }
+
+  .lp-autocomplete__item-meta {
+    font-size: 1.05rem;
+  }
+
+  .lp-autocomplete__menu {
+    max-height: 360px;
+  }
+
+  .location-phase__selected-chips .category-select__chip {
+    padding: 0.85rem 1.4rem;
+    font-size: 1.2rem;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   TABLET (≤1023px)
+   ════════════════════════════════════════════════════════════ */
+
+@media (max-width: 1023px) {
+  .location-phase {
+    gap: 1.6rem;
+  }
+
+  .location-phase .nbiz-wizard-label {
+    font-size: 1.35rem;
+  }
+
+  .location-phase .nbiz-wizard-input {
+    padding: 1.2rem 1.35rem;
+    font-size: 1.4rem;
+    min-height: 72px;
+  }
+
+  .location-phase .nbiz-wizard-input::placeholder {
+    font-size: 1.3rem;
+  }
+
+  .location-phase .nbiz-wizard-field-error {
+    font-size: 1.05rem;
+  }
+
+  .location-phase .nbiz-wizard-checkbox {
+    font-size: 1.3rem;
+  }
+
+  .location-phase .nbiz-wizard-checkbox input[type="checkbox"] {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .location-phase__selected-chips .category-select__chip {
+    padding: 0.7rem 1.15rem;
+    font-size: 1.05rem;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   PHONES (≤640px)
+   ════════════════════════════════════════════════════════════ */
+
+@media (max-width: 640px) {
+  .location-phase {
+    gap: 1.5rem;
+  }
+
+  .location-phase .nbiz-wizard-field {
+    gap: 0.55rem;
+  }
+
+  .location-phase .nbiz-wizard-label {
+    font-size: 1.55rem;
+    font-weight: 700;
+  }
+
+  .location-phase .nbiz-wizard-input {
+    padding: 1.35rem 1.4rem;
+    font-size: 1.6rem;
+    min-height: 74px;
+    border-radius: 16px;
+  }
+
+  .location-phase .nbiz-wizard-input::placeholder {
+    font-size: 1.4rem;
+  }
+
+  .location-phase select.nbiz-wizard-input {
+    padding-right: 3rem;
+  }
+
+  .location-phase .nbiz-wizard-field-error {
+    font-size: 1.15rem;
+    margin-top: 0.4rem;
+  }
+
+  .location-phase .nbiz-wizard-checkbox {
+    font-size: 1.5rem;
+  }
+
+  .location-phase .nbiz-wizard-checkbox input[type="checkbox"] {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+
+  .location-phase .nbiz-wizard-hint {
+    font-size: 1.15rem;
+  }
+
+  .location-phase__coverage {
+    padding: 1rem 1.15rem;
+  }
+
+  .lp-autocomplete__menu {
+    max-height: 260px;
+  }
+
+  .location-phase__selected-chips .category-select__chip {
+    padding: 0.8rem 1.25rem;
+    font-size: 1.2rem;
+  }
+}
+
+/* ════════════════════════════════════════════════════════════
+   VERY SMALL PHONES (≤380px)
+   ════════════════════════════════════════════════════════════ */
+
+@media (max-width: 380px) {
+  .location-phase {
+    gap: 1.35rem;
+  }
+
+  .location-phase .nbiz-wizard-label {
+    font-size: 1.45rem;
+  }
+
+  .location-phase .nbiz-wizard-input {
+    padding: 1.25rem 1.3rem;
+    font-size: 1.5rem;
+    min-height: 70px;
+  }
+
+  .location-phase .nbiz-wizard-input::placeholder {
+    font-size: 1.3rem;
+  }
+
+  .location-phase .nbiz-wizard-field-error {
+    font-size: 1.1rem;
+  }
+
+  .location-phase .nbiz-wizard-checkbox {
+    font-size: 1.35rem;
+  }
+
+  .location-phase .nbiz-wizard-checkbox input[type="checkbox"] {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .location-phase__selected-chips .category-select__chip {
+    padding: 0.7rem 1.1rem;
+    font-size: 1.1rem;
+  }
+}

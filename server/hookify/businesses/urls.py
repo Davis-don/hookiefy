@@ -1,29 +1,34 @@
 # businesses/urls.py
+#
+# PHASE 1 — CREATE BUSINESS + LOCATION LOOKUP.
 
 from django.urls import path
 from . import views
 
+
 urlpatterns = [
-    # Businesses — public (no auth)
+    # ── Business creation ─────────────────────────────────
     path(
-        "public/businesses/<uuid:business_id>/",
-        views.public_business_detail,
-        name="public-business-detail",
+        "create/",
+        views.create_business,
+        name="create-business",
     ),
 
-    # Businesses — owner / authenticated
-    path("create/", views.create_business, name="create-business"),
+    # ── Location lookups (public) ─────────────────────────
+    path(
+        "countries/",
+        views.list_countries,
+        name="list-countries",
+    ),
+    path(
+        "administrative-areas/",
+        views.list_administrative_areas,
+        name="list-administrative-areas",
+    ),
+    path(
+        "localities/",
+        views.list_localities,
+        name="list-localities",
+    ),
     path("businesses/mine/", views.list_my_businesses, name="list-my-businesses"),
-    path("businesses/all/", views.list_all_businesses, name="list-all-businesses"),
-
-    path("businesses/<uuid:business_id>/", views.retrieve_business,
-         name="retrieve-business"),
-    path("businesses/<uuid:business_id>/details/",
-         views.retrieve_business_details, name="retrieve-business-details"),
-    path("businesses/<uuid:business_id>/update/",
-         views.update_business, name="update-business"),
-    path("businesses/<uuid:business_id>/status/",
-         views.update_business_status, name="update-business-status"),
-    path("businesses/<uuid:business_id>/delete/",
-         views.delete_business, name="delete-business"),
 ]

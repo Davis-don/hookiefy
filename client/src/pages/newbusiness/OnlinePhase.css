@@ -2,13 +2,11 @@
 
 /* ════════════════════════════════════════════════════════════
    ONLINE PHASE
-   Website + logo upload. Larger fonts, generous spacing,
-   comfortable file picker and logo preview.
-   Theme-aware — inherits --dash-* from the dashboard shell.
+   Website + logo + cover image upload. Larger fonts,
+   generous spacing, comfortable file picker and previews.
    ════════════════════════════════════════════════════════════ */
 
 .online-phase {
-  /* Light theme tokens */
   --op-text: #0f172a;
   --op-text-strong: #0f172a;
   --op-text-soft: #334155;
@@ -33,7 +31,6 @@
   width: 100%;
 }
 
-/* Dark theme overrides */
 .dash-shell.is-dark .online-phase {
   --op-text: #f5f5f5;
   --op-text-strong: #ffffff;
@@ -55,11 +52,11 @@
 }
 
 .online-phase__website,
-.online-phase__logo {
+.online-phase__logo,
+.online-phase__cover {
   width: 100%;
 }
 
-/* ── Field wrapper ──────────────────────────────────────── */
 .online-phase .nbiz-wizard-field {
   display: flex;
   flex-direction: column;
@@ -67,7 +64,6 @@
   min-width: 0;
 }
 
-/* ── Labels ─────────────────────────────────────────────── */
 .online-phase .nbiz-wizard-label {
   font-size: 1.55rem;
   font-weight: 600;
@@ -81,7 +77,6 @@
   font-weight: 700;
 }
 
-/* ── Text input (website) ──────────────────────────────── */
 .online-phase .nbiz-wizard-input {
   width: 100%;
   padding: 1.4rem 1.55rem;
@@ -121,7 +116,6 @@
   cursor: not-allowed;
 }
 
-/* ── File picker ───────────────────────────────────────── */
 .online-phase .nbiz-wizard-file {
   width: 100%;
   font-size: 1.35rem;
@@ -154,14 +148,12 @@
   opacity: 0.6;
 }
 
-/* ── Hints ─────────────────────────────────────────────── */
 .online-phase .nbiz-wizard-hint {
   font-size: 1.05rem;
   color: var(--op-muted);
   line-height: 1.5;
 }
 
-/* ── Field errors ──────────────────────────────────────── */
 .online-phase .nbiz-wizard-field-error {
   font-size: 1.15rem;
   color: var(--op-error);
@@ -169,7 +161,7 @@
   margin-top: 0.45rem;
 }
 
-/* ── Logo preview card ─────────────────────────────────── */
+/* ── Preview card (shared) ─────────────────────────────── */
 .online-phase .nbiz-wizard-logo-preview {
   display: flex;
   align-items: center;
@@ -183,8 +175,6 @@
 }
 
 .online-phase .nbiz-wizard-logo-preview__img {
-  width: 140px;
-  height: 140px;
   border-radius: 16px;
   object-fit: cover;
   background: var(--op-logo-bg);
@@ -192,7 +182,20 @@
   flex-shrink: 0;
 }
 
-/* Remove button inside preview */
+/* Square logo preview */
+.online-phase .nbiz-wizard-logo-preview--square .nbiz-wizard-logo-preview__img {
+  width: 140px;
+  height: 140px;
+}
+
+/* Wide cover preview */
+.online-phase .nbiz-wizard-logo-preview--wide .nbiz-wizard-logo-preview__img {
+  width: 280px;
+  height: 140px;
+  aspect-ratio: 2 / 1;
+  border-radius: 14px;
+}
+
 .online-phase .nbiz-wizard-logo-preview .nbiz-wizard-btn {
   padding: 1rem 1.6rem;
   font-size: 1.1rem;
@@ -202,7 +205,7 @@
 }
 
 /* ════════════════════════════════════════════════════════════
-   LARGE SCREENS (≥1024px) — additional breathing room
+   LARGE SCREENS (≥1024px)
    ════════════════════════════════════════════════════════════ */
 
 @media (min-width: 1024px) {
@@ -247,8 +250,13 @@
     border-radius: 20px;
   }
 
-  .online-phase .nbiz-wizard-logo-preview__img {
+  .online-phase .nbiz-wizard-logo-preview--square .nbiz-wizard-logo-preview__img {
     width: 168px;
+    height: 168px;
+  }
+
+  .online-phase .nbiz-wizard-logo-preview--wide .nbiz-wizard-logo-preview__img {
+    width: 336px;
     height: 168px;
   }
 }
@@ -293,14 +301,19 @@
     font-size: 1.05rem;
   }
 
-  .online-phase .nbiz-wizard-logo-preview__img {
+  .online-phase .nbiz-wizard-logo-preview--square .nbiz-wizard-logo-preview__img {
     width: 120px;
+    height: 120px;
+  }
+
+  .online-phase .nbiz-wizard-logo-preview--wide .nbiz-wizard-logo-preview__img {
+    width: 240px;
     height: 120px;
   }
 }
 
 /* ════════════════════════════════════════════════════════════
-   PHONES (≤640px) — significantly larger
+   PHONES (≤640px)
    ════════════════════════════════════════════════════════════ */
 
 @media (max-width: 640px) {
@@ -355,9 +368,16 @@
     border-radius: 16px;
   }
 
-  .online-phase .nbiz-wizard-logo-preview__img {
+  .online-phase .nbiz-wizard-logo-preview--square .nbiz-wizard-logo-preview__img {
     width: 112px;
     height: 112px;
+    border-radius: 14px;
+  }
+
+  .online-phase .nbiz-wizard-logo-preview--wide .nbiz-wizard-logo-preview__img {
+    width: 100%;
+    max-width: 240px;
+    height: 120px;
     border-radius: 14px;
   }
 
@@ -396,9 +416,13 @@
     font-size: 1.15rem;
   }
 
-  .online-phase .nbiz-wizard-logo-preview__img {
+  .online-phase .nbiz-wizard-logo-preview--square .nbiz-wizard-logo-preview__img {
     width: 96px;
     height: 96px;
+  }
+
+  .online-phase .nbiz-wizard-logo-preview--wide .nbiz-wizard-logo-preview__img {
+    height: 100px;
   }
 
   .online-phase .nbiz-wizard-field-error {

@@ -9,22 +9,91 @@ import {
 import {
   createBusiness,
   deleteBusiness,
+  fetchAdministrativeAreas,
   fetchBusiness,
   fetchBusinessUsage,
   fetchCategories,
+  fetchCountries,
+  fetchLocalitiesByArea,
+  fetchLocalitiesByCountry,
   fetchMyBusinesses,
   updateBusiness,
+  type AdministrativeArea,
   type Business,
   type BusinessFollower,
+  type Country,
   type CreateBusinessPayload,
   type CreateBusinessResponse,
+  type Locality,
   type UpdateBusinessPayload,
 } from "../api/businesses";
 
-export type { BusinessFollower };
+export type {
+  AdministrativeArea,
+  BusinessFollower,
+  Country,
+  Locality,
+};
 
 // ════════════════════════════════════════════════════════
-// QUERIES
+// LOCATION QUERIES
+// ════════════════════════════════════════════════════════
+
+export function useCountries() {
+  return useQuery({
+    queryKey: ["countries"],
+    queryFn: fetchCountries,
+    staleTime: 60 * 60 * 1000,
+    retry: 1,
+  });
+}
+
+export function useAdministrativeAreas(countryId?: string) {
+  return useQuery({
+    queryKey: ["administrative-areas", countryId],
+    queryFn: () => fetchAdministrativeAreas(countryId!),
+    enabled: !!countryId,
+    staleTime: 60 * 60 * 1000,
+    retry: 1,
+  });
+}
+
+export function useLocalities(areaId?: string) {
+  return useQuery({
+    queryKey: ["localities", areaId],
+    queryFn: () => fetchLocalitiesByArea(areaId!),
+    enabled: !!areaId,
+    staleTime: 60 * 60 * 1000,
+    retry: 1,
+  });
+}
+
+/**
+ * Searchable localities for a country.
+ *
+ * @example
+ *   useLocalitiesByCountry("KE", { search: "nai", limit: 20 })
+ */
+export function useLocalitiesByCountry(
+  countryId?: string,
+  opts?: { search?: string; limit?: number },
+) {
+  return useQuery({
+    queryKey: [
+      "localities-by-country",
+      countryId,
+      opts?.search ?? "",
+      opts?.limit ?? 0,
+    ],
+    queryFn: () => fetchLocalitiesByCountry(countryId!, opts),
+    enabled: !!countryId,
+    staleTime: 60 * 60 * 1000,
+    retry: 1,
+  });
+}
+
+// ════════════════════════════════════════════════════════
+// QUERIES (business + categories)
 // ════════════════════════════════════════════════════════
 
 export function useCategories() {
@@ -45,10 +114,6 @@ export function useBusinessUsage() {
   });
 }
 
-/**
- * Returns enriched businesses — each includes:
- *   listings_count, active_listings_count, followers_count, followers[]
- */
 export function useMyBusinesses() {
   return useQuery({
     queryKey: ["my-businesses"],
@@ -58,10 +123,6 @@ export function useMyBusinesses() {
   });
 }
 
-/**
- * Returns an enriched business — includes:
- *   listings_count, active_listings_count, followers_count, followers[]
- */
 export function useBusiness(id: string | undefined) {
   return useQuery({
     queryKey: ["business", id],

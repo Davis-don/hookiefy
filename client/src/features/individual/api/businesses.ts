@@ -9,7 +9,6 @@ import { useAuthStore } from "../../../store/authStore";
 // Types — mirror the Django serializers
 // ════════════════════════════════════════════════════════
 
-/** What `Business.category` carries (nested inside a business row). */
 export type BusinessCategory = {
   id: string;
   name: string;
@@ -18,7 +17,6 @@ export type BusinessCategory = {
   is_active: boolean;
 };
 
-/** What `/categories/all/` returns — the full tree node. */
 export type CategoryFull = BusinessCategory & {
   subcategories: Subcategory[];
   subcategories_count: number;
@@ -44,7 +42,6 @@ export type SubcategoryListResponse = {
   results: Subcategory[];
 };
 
-/** A single follower row embedded in an enriched business response. */
 export type BusinessFollower = {
   id: string;
   user_id: string;
@@ -53,27 +50,64 @@ export type BusinessFollower = {
   created_at: string;
 };
 
+export type Country = {
+  id: string;
+  name: string;
+  iso2_code: string;
+  iso3_code: string;
+  phone_code: string;
+  is_active: boolean;
+};
+
+export type AdministrativeArea = {
+  id: string;
+  name: string;
+  country: string;
+  area_type: string;
+  is_active: boolean;
+};
+
+export type Locality = {
+  id: string;
+  name: string;
+  administrative_area: string;
+  administrative_area_name?: string;
+  locality_type: string;
+  is_active: boolean;
+};
+
 export type Business = {
   id: string;
   owner: string;
   name: string;
   description: string;
-  category: BusinessCategory;
-  location: string | null;
-  address: string | null;
-  phone_number: string | null;
-  email: string | null;
-  website: string | null;
-  logo_url: string | null;
+
+  categories: BusinessCategory[];
+  business_type: "online" | "physical" | "hybrid";
+
+  country: string;
+  country_name: string;
+  administrative_area: string | null;
+  administrative_area_name: string | null;
+  locality: string | null;
+  locality_name: string | null;
+  physical_address: string;
+
+  serves_nationwide: boolean;
+
+  phone_number: string;
+  email: string;
+  website: string;
+
+  logo_url: string;
+  cover_image_url: string;
+
   verification_status: "pending" | "verified" | "rejected";
   status: "active" | "paused" | "draft" | "closed" | "suspended";
-  likes_count: number;
-  follows_count: number;
+
   created_at: string;
   updated_at: string;
 
-  // ── Enriched fields (present on /businesses/mine/, /businesses/all/,
-  //    and /businesses/<id>/ — not on create/update responses) ──
   listings_count?: number;
   active_listings_count?: number;
   followers_count?: number;
@@ -97,25 +131,37 @@ export type BusinessUsage = {
 export type CreateBusinessPayload = {
   name: string;
   description?: string;
-  category: string;              // category UUID
-  location?: string;
-  address?: string;
+  business_type: "online" | "physical" | "hybrid";
+  category_ids: string[];
+  country: string;
+  administrative_area?: string;
+  locality?: string;
+  physical_address?: string;
+  serves_nationwide?: boolean;
+  service_areas?: string[];
   phone_number?: string;
   email?: string;
   website?: string;
   logo?: File | null;
+  cover_image?: File | null;
 };
 
 export type UpdateBusinessPayload = {
   name?: string;
   description?: string;
-  category?: string;             // category UUID  (NOT category_id)
-  location?: string;
-  address?: string;
+  business_type?: "online" | "physical" | "hybrid";
+  category_ids?: string[];
+  country?: string;
+  administrative_area?: string;
+  locality?: string;
+  physical_address?: string;
+  serves_nationwide?: boolean;
+  service_areas?: string[];
   phone_number?: string;
   email?: string;
   website?: string;
   logo?: File | null;
+  cover_image?: File | null;
 };
 
 // ════════════════════════════════════════════════════════
@@ -124,8 +170,7 @@ export type UpdateBusinessPayload = {
 
 const API_BASE = import.meta.env.VITE_API_URL;
 
-/** Max logo size accepted by the client (and the server). */
-export const MAX_LOGO_BYTES = 8 * 1024 * 1024; // 8 MB
+export const MAX_LOGO_BYTES = 8 * 1024 * 1024;
 export const MAX_LOGO_LABEL = "8 MB";
 
 const ALLOWED_LOGO_MIME = [
@@ -151,9 +196,7 @@ function authHeaders(extra: Record<string, string> = {}): HeadersInit {
 export class ApiError extends Error {
   status: number;
   data: unknown;
-  /** Human-readable, already-flattened messages — safe to show in UI. */
   messages: string[];
-  /** Field-specific errors, e.g. { logo: ["too big"], email: ["invalid"] }. */
   fieldErrors: Record<string, string[]>;
 
   constructor(status: number, data: unknown) {
@@ -302,11 +345,22 @@ function preflightBusiness(payload: CreateBusinessPayload) {
     fieldErrors.name = ["Business name must be at least 2 characters."];
   }
 
-  if (!payload.category?.trim()) {
-    fieldErrors.category = ["Please select a category."];
+  if (!payload.category_ids || payload.category_ids.length === 0) {
+    fieldErrors.category_ids = ["Select at least one category."];
   }
 
-  if (payload.email?.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email.trim())) {
+  if (!payload.country?.trim()) {
+    fieldErrors.country = ["Select a country."];
+  }
+
+  if (!payload.business_type) {
+    fieldErrors.business_type = ["Select a business type."];
+  }
+
+  if (
+    payload.email?.trim() &&
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email.trim())
+  ) {
     fieldErrors.email = ["Enter a valid email address."];
   }
 
@@ -316,14 +370,9 @@ function preflightBusiness(payload: CreateBusinessPayload) {
 }
 
 // ════════════════════════════════════════════════════════
-// Categories — public, from the `categories` app
+// Categories — public
 // ════════════════════════════════════════════════════════
 
-/**
- * GET /categories/all/
- * Public — no auth required.
- * Returns the full category tree (subcategories nested).
- */
 export async function fetchCategories(): Promise<CategoryFull[]> {
   const res = await fetch(`${API_BASE}/categories/all/`, {
     method: "GET",
@@ -334,11 +383,6 @@ export async function fetchCategories(): Promise<CategoryFull[]> {
   return data.results ?? [];
 }
 
-/**
- * GET /categories/<category_id>/subcategories/
- * Public — no auth required.
- * Useful if you want to refresh one category's subcategories in isolation.
- */
 export async function fetchSubcategories(
   categoryId: string,
 ): Promise<Subcategory[]> {
@@ -352,6 +396,80 @@ export async function fetchSubcategories(
   );
   const data = await handleJson<SubcategoryListResponse>(res);
   return data.results ?? [];
+}
+
+// ════════════════════════════════════════════════════════
+// Location lookups — public (no auth)
+// ════════════════════════════════════════════════════════
+
+export async function fetchCountries(): Promise<Country[]> {
+  const res = await fetch(`${API_BASE}/businesses/countries/`, {
+    method: "GET",
+    headers: { Accept: "application/json" },
+    cache: "no-store",
+  });
+  const data = await handleJson<Country[] | { results: Country[] }>(res);
+  return Array.isArray(data) ? data : data.results ?? [];
+}
+
+export async function fetchAdministrativeAreas(
+  countryId: string,
+): Promise<AdministrativeArea[]> {
+  const res = await fetch(
+    `${API_BASE}/businesses/administrative-areas/?country=${encodeURIComponent(countryId)}`,
+    {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      cache: "no-store",
+    },
+  );
+  const data = await handleJson<
+    AdministrativeArea[] | { results: AdministrativeArea[] }
+  >(res);
+  return Array.isArray(data) ? data : data.results ?? [];
+}
+
+export async function fetchLocalitiesByArea(
+  areaId: string,
+): Promise<Locality[]> {
+  const res = await fetch(
+    `${API_BASE}/businesses/localities/?administrative_area=${encodeURIComponent(areaId)}`,
+    {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      cache: "no-store",
+    },
+  );
+  const data = await handleJson<Locality[] | { results: Locality[] }>(res);
+  return Array.isArray(data) ? data : data.results ?? [];
+}
+
+/**
+ * GET /businesses/localities/?country=<uuid>[&search=<q>][&limit=<n>]
+ *
+ * When `search` is set, the backend filters by name (icontains).
+ * When `limit` is set, the backend caps the number of rows
+ * returned — used by the service-area picker to keep the
+ * result set small (20 at a time).
+ */
+export async function fetchLocalitiesByCountry(
+  countryId: string,
+  opts?: { search?: string; limit?: number },
+): Promise<Locality[]> {
+  const params = new URLSearchParams({ country: countryId });
+  if (opts?.search) params.set("search", opts.search);
+  if (opts?.limit) params.set("limit", String(opts.limit));
+
+  const res = await fetch(
+    `${API_BASE}/businesses/localities/?${params.toString()}`,
+    {
+      method: "GET",
+      headers: { Accept: "application/json" },
+      cache: "no-store",
+    },
+  );
+  const data = await handleJson<Locality[] | { results: Locality[] }>(res);
+  return Array.isArray(data) ? data : data.results ?? [];
 }
 
 // ════════════════════════════════════════════════════════
@@ -380,25 +498,48 @@ export async function createBusiness(
   const fd = new FormData();
 
   fd.append("name", payload.name.trim());
-  fd.append("category", payload.category);
+  fd.append("description", (payload.description ?? "").trim());
+  fd.append("business_type", payload.business_type);
+  fd.append("country", payload.country);
 
-  if (payload.description?.trim())
-    fd.append("description", payload.description.trim());
-  if (payload.location?.trim())
-    fd.append("location", payload.location.trim());
-  if (payload.address?.trim())
-    fd.append("address", payload.address.trim());
-  if (payload.phone_number?.trim())
+  for (const id of payload.category_ids ?? []) {
+    fd.append("category_ids", id);
+  }
+
+  if (payload.administrative_area) {
+    fd.append("administrative_area", payload.administrative_area);
+  }
+  if (payload.locality) {
+    fd.append("locality", payload.locality);
+  }
+  if (payload.physical_address?.trim()) {
+    fd.append("physical_address", payload.physical_address.trim());
+  }
+
+  fd.append(
+    "serves_nationwide",
+    payload.serves_nationwide ? "true" : "false",
+  );
+  for (const id of payload.service_areas ?? []) {
+    fd.append("service_areas", id);
+  }
+
+  if (payload.phone_number?.trim()) {
     fd.append("phone_number", payload.phone_number.trim());
-  if (payload.email?.trim())
+  }
+  if (payload.email?.trim()) {
     fd.append("email", payload.email.trim());
-  if (payload.website?.trim())
+  }
+  if (payload.website?.trim()) {
     fd.append("website", payload.website.trim());
+  }
+
   if (payload.logo) fd.append("logo", payload.logo);
+  if (payload.cover_image) fd.append("cover_image", payload.cover_image);
 
   const res = await fetch(`${API_BASE}/businesses/create/`, {
     method: "POST",
-    headers: authHeaders(), // NO Content-Type — browser sets multipart boundary
+    headers: authHeaders(),
     body: fd,
     cache: "no-store",
   });
@@ -410,11 +551,6 @@ type MyBusinessesResponse =
   | { count: number; results: Business[] }
   | Business[];
 
-/**
- * GET /businesses/businesses/mine/
- * Enriched response — each row includes:
- *   listings_count, active_listings_count, followers_count, followers[]
- */
 export async function fetchMyBusinesses(): Promise<Business[]> {
   const res = await fetch(`${API_BASE}/businesses/businesses/mine/`, {
     method: "GET",
@@ -448,11 +584,6 @@ export async function deleteBusiness(id: string): Promise<void> {
   if (!res.ok) throw new ApiError(res.status, json);
 }
 
-/**
- * GET /businesses/businesses/<id>/
- * Enriched response — includes listings_count, active_listings_count,
- * followers_count, followers[].
- */
 export async function fetchBusiness(id: string): Promise<Business> {
   const res = await fetch(`${API_BASE}/businesses/businesses/${id}/`, {
     method: "GET",
@@ -474,9 +605,30 @@ export async function updateBusiness(
 
   push("name", payload.name?.trim());
   push("description", payload.description?.trim());
-  push("category", payload.category?.trim());
-  push("location", payload.location?.trim());
-  push("address", payload.address?.trim());
+  push("business_type", payload.business_type);
+  push("country", payload.country?.trim());
+  push("administrative_area", payload.administrative_area);
+  push("locality", payload.locality);
+  push("physical_address", payload.physical_address?.trim());
+
+  if (payload.serves_nationwide !== undefined) {
+    fd.append(
+      "serves_nationwide",
+      payload.serves_nationwide ? "true" : "false",
+    );
+  }
+
+  if (payload.category_ids) {
+    for (const id of payload.category_ids) {
+      fd.append("category_ids", id);
+    }
+  }
+  if (payload.service_areas) {
+    for (const id of payload.service_areas) {
+      fd.append("service_areas", id);
+    }
+  }
+
   push("phone_number", payload.phone_number?.trim());
   push("email", payload.email?.trim());
   push("website", payload.website?.trim());
@@ -499,11 +651,15 @@ export async function updateBusiness(
     fd.append("logo", payload.logo);
   }
 
+  if (payload.cover_image) {
+    fd.append("cover_image", payload.cover_image);
+  }
+
   const res = await fetch(
     `${API_BASE}/businesses/businesses/${id}/update/`,
     {
       method: "PATCH",
-      headers: authHeaders(), // NO Content-Type — let browser set multipart boundary
+      headers: authHeaders(),
       body: fd,
       cache: "no-store",
     },
